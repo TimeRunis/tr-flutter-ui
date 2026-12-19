@@ -1,0 +1,347 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:tr_flutter_ui/tr_flutter_ui.dart';
+
+import 'catalog.dart';
+
+class PageHeading extends StatelessWidget {
+  const PageHeading(this.title, this.description, {super.key, this.subtitle});
+  final String title, description;
+  final String? subtitle;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Wrap(
+        spacing: 14,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: context.ui.heading.copyWith(
+                fontSize: 30,
+                letterSpacing: -.5,
+              ),
+            ),
+          ),
+          if (subtitle != null)
+            Text(
+              subtitle!,
+              style: TextStyle(color: context.ui.muted, fontSize: 17),
+            ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text(
+        description,
+        style: TextStyle(color: context.ui.muted, fontSize: 15, height: 1.65),
+      ),
+    ],
+  );
+}
+
+class Gallery extends StatelessWidget {
+  const Gallery({
+    super.key,
+    required this.group,
+    required this.onFilter,
+    required this.go,
+  });
+  final String group;
+  final ValueChanged<String> onFilter, go;
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final cases = group == '案例';
+    final all = entries.where((e) => e.group != '案例');
+    final items = group == '全部' ? all : entries.where((e) => e.group == group);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        cases
+            ? const PageHeading('组合案例', '通过登录、偏好设置和数据列表，查看多个组件如何协作。案例仅使用本地数据。')
+            : PageHeading(
+                '组件总览',
+                '${all.length} 组通用 Flutter 组件。选择组件，查看交互示例、源码与参数。',
+              ),
+        const SizedBox(height: 22),
+        if (!cases) ...[
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final g in ['全部', ...groups.where((g) => g != '案例')])
+                Semantics(
+                  selected: group == g,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      backgroundColor: g == group ? ui.ink : ui.panel,
+                      foregroundColor: g == group ? ui.canvas : ui.muted,
+                      minimumSize: const Size(60, 34),
+                      visualDensity: VisualDensity.standard,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      shape: const StadiumBorder(),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    onPressed: () => onFilter(g),
+                    child: Text(g),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 26),
+        ],
+        LayoutBuilder(
+          builder: (context, box) {
+            final columns = box.maxWidth >= 790
+                ? 3
+                : box.maxWidth >= 510
+                ? 2
+                : 1;
+            const gap = 20.0;
+            final width = (box.maxWidth - (columns - 1) * gap) / columns;
+            return Wrap(
+              spacing: gap,
+              runSpacing: 26,
+              children: [
+                for (final item in items)
+                  SizedBox(
+                    key: ValueKey(item.id),
+                    width: width,
+                    child: _Tile(item, () => go(item.id)),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _Tile extends StatefulWidget {
+  const _Tile(this.item, this.open);
+  final Entry item;
+  final VoidCallback open;
+  @override
+  State<_Tile> createState() => _TileState();
+}
+
+class _TileState extends State<_Tile> {
+  bool hover = false;
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final item = widget.item;
+    final cases = item.group == '案例';
+    return Semantics(
+      button: true,
+      label: '${item.title} ${item.api}',
+      onTap: widget.open,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        hoverColor: Colors.transparent,
+        onTap: widget.open,
+        onHover: (v) => setState(() => hover = v),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedContainer(
+              duration: context.feedbackTime,
+              height: cases ? 220 : 154,
+              decoration: BoxDecoration(
+                color: Color.lerp(ui.canvas, ui.panel, .57),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: hover ? ui.muted : ui.line),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: IgnorePointer(
+                  child: ExcludeFocus(
+                    child: TickerMode(
+                      enabled: false,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SizedBox(
+                              width: cases ? 292 : 232,
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: MediaQuery.withNoTextScaling(
+                                  child: _Sample(item),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Row(
+                children: [
+                  Text(
+                    item.title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      item.api,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, color: ui.muted),
+                    ),
+                  ),
+                  if (hover)
+                    Icon(LucideIcons.arrowUpRight, size: 16, color: ui.muted),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact compositions for the index. Live examples are mounted on detail pages.
+class _Sample extends StatelessWidget {
+  const _Sample(this.item);
+  final Entry item;
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    Widget row(List<Widget> children) => Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 10,
+      children: children,
+    );
+    Widget column(List<Widget> children) =>
+        Column(mainAxisSize: MainAxisSize.min, spacing: 10, children: children);
+    return switch (item.id) {
+      'button' => row([
+        TrButton('新建', icon: LucideIcons.plus, onPressed: () {}),
+        TrButton('取消', style: TrButtonStyle.secondary, onPressed: () {}),
+      ]),
+      'input' => const TrInput(hint: '请输入名称', icon: LucideIcons.userRound),
+      'avatar' => row(const [
+        Avatar('林夏', size: 46),
+        Avatar('Alex', size: 46),
+        Stack(
+          children: [
+            Avatar('周', size: 46),
+            Positioned(bottom: 0, right: 0, child: PresenceDot(true)),
+          ],
+        ),
+        Avatar('团队', size: 46, icon: LucideIcons.users),
+      ]),
+      'switch' => column([
+        TrSwitch('接收通知', value: true, onChanged: (_) {}),
+        TrSwitch('显示预览', value: false, onChanged: (_) {}),
+      ]),
+      'tabs' => Tabs(const ['全部', '待办', '完成'], 1, (_) {}),
+      'tag' => row(const [
+        TrTag('已完成', tone: TrTone.success, icon: LucideIcons.check),
+        TrTag('进行中', tone: TrTone.info),
+        TrTag('草稿'),
+      ]),
+      'progress' => const TrProgress(value: .68, label: '导入数据'),
+      'checkbox' => column([
+        TrCheckbox('图片', value: true, onChanged: (_) {}),
+        TrCheckbox('文件', value: false, onChanged: (_) {}),
+      ]),
+      'radio' => TrRadioGroup(
+        options: const {0: '所有人可见', 1: '团队可见'},
+        value: 0,
+        onChanged: (_) {},
+      ),
+      'slider' => TrSlider(value: .4, onChanged: (_) {}),
+      'badge' => row(const [Icon(LucideIcons.inbox), TrBadge(8), TrBadge(128)]),
+      'scroll' => column([
+        for (int i = 1; i <= 3; i++)
+          Row(
+            children: [
+              Text('0$i', style: ui.caption),
+              const SizedBox(width: 12),
+              Expanded(child: Container(height: 8, color: ui.line)),
+            ],
+          ),
+      ]),
+      'filters' => SizedBox(
+        height: 100,
+        child: FloatingFilters(
+          const [
+            FilterTab('全部', LucideIcons.inbox),
+            FilterTab('待办', LucideIcons.clock, badge: 3),
+            FilterTab('完成', LucideIcons.check),
+          ],
+          0,
+          (_) {},
+          glass: false,
+          pageBuilder: (_, _) => const SizedBox.shrink(),
+        ),
+      ),
+      'notice' => const TrNotice('已保存所有更改', tone: TrTone.success),
+      'empty' => const EmptyView('暂无数据', icon: LucideIcons.inbox),
+      'dialog' => TrCard(
+        child: column([
+          Text('删除草稿？', style: ui.title),
+          row([
+            TrButton('取消', style: TrButtonStyle.ghost, onPressed: () {}),
+            TrButton('删除', style: TrButtonStyle.danger, onPressed: () {}),
+          ]),
+        ]),
+      ),
+      'login' => column([
+        const Icon(LucideIcons.lockKeyhole, size: 36),
+        Text('欢迎回来', style: ui.title),
+        const TrInput(hint: '账号', icon: LucideIcons.userRound),
+        TrButton('登录', onPressed: () {}),
+      ]),
+      'settings' => TrCard(
+        child: column([
+          TrSwitch('播放提示音', value: true, onChanged: (_) {}),
+          TrSwitch('显示正文', value: false, onChanged: (_) {}),
+          const TrNotice('已保存本次预览', tone: TrTone.success),
+        ]),
+      ),
+      'records' || 'table' => TrTable<String>(
+        columns: [
+          TrColumn('名称', (v) => Text(v)),
+          TrColumn('状态', (_) => const TrTag('可用', tone: TrTone.success)),
+        ],
+        rows: const ['设计系统', '图标库'],
+      ),
+      'grid' => const TrGrid(
+        minWidth: 68,
+        gap: 8,
+        children: [
+          TrCard(child: Center(child: Text('A'))),
+          TrCard(child: Center(child: Text('B'))),
+          TrCard(child: Center(child: Text('C'))),
+        ],
+      ),
+      _ => item.demo,
+    };
+  }
+}

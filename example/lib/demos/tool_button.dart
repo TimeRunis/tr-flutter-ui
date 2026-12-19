@@ -1,0 +1,30 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:tr_flutter_ui/tr_flutter_ui.dart';
+
+class ToolButtonDemo extends StatefulWidget {
+  const ToolButtonDemo({super.key});
+  @override
+  State<ToolButtonDemo> createState() => _ToolButtonDemoState();
+}
+
+class _ToolButtonDemoState extends State<ToolButtonDemo> {
+  bool pinned = false, starred = false;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 8,
+    children: [
+      ToolButton(
+        pinned ? LucideIcons.pinOff : LucideIcons.pin,
+        pinned ? '取消置顶' : '置顶',
+        () => setState(() => pinned = !pinned),
+      ),
+      ToolButton(LucideIcons.star, starred ? '取消星标' : '添加星标', () {
+        setState(() => starred = !starred);
+        showTrToast(context, starred ? '已添加星标' : '已取消星标');
+      }),
+      const ToolButton(LucideIcons.trash2, '删除', null),
+    ],
+  );
+}

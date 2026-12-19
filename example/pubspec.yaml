@@ -1,0 +1,31 @@
+name: tr_ui_docs
+description: TR Flutter UI 文档与交互示例
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.2
+  flutter: '>=3.50.2'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tr_flutter_ui:
+    path: ../
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - lib/demos/
+    - assets/OFL.txt
+    - assets/agent.md
+  fonts:
+    - family: Noto Sans CJK SC
+      fonts:
+        - asset: assets/noto-sc.ttf

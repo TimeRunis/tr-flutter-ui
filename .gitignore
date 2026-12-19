@@ -1,0 +1,10 @@
+.dart_tool/
+.fvm/
+.idea/
+build/
+coverage/
+.flutter-plugins-dependencies
+*.log
+*.iml
+/pubspec.lock
+doc/api/

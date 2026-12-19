@@ -1,0 +1,109 @@
+# TR Flutter UI
+
+这是我在个人项目中自用的 Flutter UI 组件库，包名为 `tr_flutter_ui`。我把常用的控件、主题和交互整理在这里，方便在不同项目中复用。组件和 API 会随我的项目需求调整。
+
+界面沿用 Codex 风格，采用灰阶表面、细边框、圆角与轻量动效，支持明暗主题、自定义主色和背景色。组件库独立运行，不依赖特定业务服务或状态管理框架。
+
+[公开入口](lib/tr_flutter_ui.dart) · [组件目录与参数](example/lib/catalog.dart) · [示例源码](example/lib/demos) · [AI Agent 指南](example/assets/agent.md)
+
+## 组件目录
+
+文档站包含 50 组通用组件。每组均有可交互预览、可复制 Dart 源码和参数说明。
+
+| 分类 | 组件 |
+| --- | --- |
+| 基础 | 按钮、文字链接、图标按钮 |
+| 布局 | 自适应栅格、分割线 |
+| 表单 | 输入框、开关、复选框、日期选择、滑块、下拉选择、多选标签、单选组、搜索框、自动补全、密码框、时间选择、日期范围、数字步进器、评分、区间滑块、取色器 |
+| 导航 | 分段选择、顶部栏、导航栏、面包屑、步骤条、分页、菜单行、弹出菜单、浮动导航、快速滚动 |
+| 展示 | 头像、标签、数据表格、数字徽标、卡片、折叠面板、时间线、树形列表、轮播 |
+| 反馈 | 进度条、骨架屏、空状态、提示条、弹窗、抽屉、底部面板、轻提示、文字提示 |
+
+[登录表单](example/lib/demos/login.dart)、[偏好设置](example/lib/demos/settings.dart) 和 [数据列表](example/lib/demos/records.dart) 演示校验、联动、搜索、排序及分页。案例仅使用本地状态，不会连接服务器。登录演示请使用测试数据。
+
+## 接入应用
+
+使用 Flutter 3.50.2 和 Dart 3.14.2。在应用的 `pubspec.yaml` 中通过 GitHub 引用组件库。
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.13.0
+  tr_flutter_ui:
+    git:
+      url: https://github.com/TimeRunis/tr-flutter-ui.git
+      ref: main
+
+flutter:
+  uses-material-design: true
+```
+
+需要固定版本时，可将 `ref` 换成具体的提交哈希。若在本地同时开发应用和组件库，可将上面的 `tr_flutter_ui` 依赖替换为相对路径。以下示例假设两个项目目录同级。
+
+```yaml
+  tr_flutter_ui:
+    path: ../tr-flutter-ui
+```
+
+在应用目录运行 `flutter pub get`。以下为可运行的 lib/main.dart，切换系统外观可查看深色主题。
+
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:tr_flutter_ui/tr_flutter_ui.dart';
+
+void main() => runApp(MaterialApp(
+  theme: trTheme(),
+  darkTheme: trTheme(dark: true),
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  supportedLocales: const [Locale('zh', 'CN')],
+  home: Scaffold(
+    body: Center(
+      child: Builder(
+        builder: (context) => TrButton(
+          '保存',
+          icon: LucideIcons.check,
+          onPressed: () => showTrToast(context, '已保存'),
+        ),
+      ),
+    ),
+  ),
+));
+```
+
+通过 `trTheme(primary: const Color(0xff23735e), background: const Color(0xfffcfcfc))` 指定主题。提供背景色时会根据亮度选择前景色与明暗模式。用 `context.ui` 获取语义颜色和文字样式。自定义主题可直接查看 [实现](lib/src/theme.dart)。
+
+## 本地文档站
+
+在本包根目录启动。已通过 `.fvmrc` 固定 Flutter 版本。如果直接使用对应版本的 Flutter，可以省略命令中的 `fvm`。
+
+```powershell
+fvm install 3.50.2
+fvm flutter pub get
+Set-Location example
+fvm flutter pub get
+fvm flutter run -d chrome
+```
+
+按 Ctrl+K 或 ⌘K 搜索中文名和 Dart 类型。路由包括 `#/start`、`#/design`、`#/examples`、`#/records` 和 `#/agent`。站点通过 Flutter 资源系统读取 example/lib/demos 与 example/assets/agent.md，预览与复制使用同一份示例。
+
+## 检查与构建
+
+从本包根目录执行以下命令。构建完成后，可用任意静态服务器托管 example/build/web 下的所有文件。预览地址为 [http://127.0.0.1:8176/](http://127.0.0.1:8176/)。
+
+```powershell
+fvm dart format --output=none --set-exit-if-changed lib test example/lib example/test
+fvm flutter analyze --no-pub
+fvm flutter test --no-pub
+Set-Location example
+fvm flutter test --no-pub
+fvm flutter build web --release --no-pub --no-web-resources-cdn
+python -m http.server 8176 --bind 127.0.0.1 --directory build/web
+```
+
+组件测试在 [test](test)，站点测试在 [example/test](example/test)。新增组件时同步更新公开导出、示例、目录元数据和测试。具体流程见 [AGENTS.md](AGENTS.md)。
+
+## 资源与许可
+
+- 文档站内置 Noto Sans SC 中文字体子集，采用 SIL Open Font License 1.1，见 [OFL.txt](example/assets/OFL.txt)。该字体仅由 example 加载。
+- 图标通过 lucide_icons_flutter 和 Material 图标提供，依赖版本见 [pubspec.yaml](pubspec.yaml)。浮动筛选器使用随组件包注册的 [片段着色器](shaders/tab_lens.frag)。

@@ -1,0 +1,190 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tr_flutter_ui/tr_flutter_ui.dart';
+import 'package:tr_ui_docs/catalog.dart';
+import 'package:tr_ui_docs/main.dart';
+import 'package:tr_ui_docs/pages.dart';
+
+void setSize(WidgetTester tester, double width) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, 850);
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'Every catalog id resolves to its compiled demo and source asset',
+    () async {
+      expect(catalog, hasLength(entries.length));
+      for (final item in entries) {
+        expect(groups, contains(item.group));
+        expect(item.properties, isNotEmpty);
+        final source = await rootBundle.loadString(item.source);
+        expect(
+          source,
+          contains('class ${item.demo.runtimeType} '),
+          reason: item.id,
+        );
+      }
+      expect(
+        await rootBundle.loadString('assets/agent.md'),
+        contains('tr_flutter_ui'),
+      );
+    },
+  );
+
+  for (final width in [320.0, 1280.0]) {
+    testWidgets(
+      'Gallery at $width, filters, component routing and color mode',
+      (tester) async {
+        setSize(tester, width);
+        await tester.pumpWidget(const DocsApp());
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('avatar')), findsOneWidget);
+        await tester.tap(find.widgetWithText(TextButton, '基础'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('avatar')), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('button')));
+        await tester.pumpAndSettle();
+        expect(find.byType(DetailPage), findsOneWidget);
+        await tester.tap(find.byTooltip('切换深色'));
+        await tester.pumpAndSettle();
+        expect(tester.element(find.byType(DetailPage)).ui.dark, isTrue);
+        await tester.runAsync(() async {
+          await rootBundle.loadString(catalog['button']!.source);
+        });
+        await tester.tap(find.text('源码'));
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pumpAndSettle();
+        expect(find.byType(SelectableText), findsWidgets);
+      },
+    );
+  }
+
+  testWidgets(
+    'Shortcut searches class names, opens result and resets example',
+    (tester) async {
+      setSize(tester, 1160);
+      await tester.pumpWidget(const DocsApp());
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(TextField),
+        ),
+        'TrCheckbox',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuRow, '复选框'));
+      await tester.pumpAndSettle();
+      expect(find.text('全选'), findsOneWidget);
+      await tester.tap(find.text('全选'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TrCheckbox>(find.byType(TrCheckbox).first).value,
+        isTrue,
+      );
+      await tester.tap(find.byTooltip('重置示例'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TrCheckbox>(find.byType(TrCheckbox).first).value,
+        isNull,
+      );
+    },
+  );
+
+  testWidgets('Deep links, panel route and browser navigation', (tester) async {
+    setSize(tester, 375);
+    await tester.pumpWidget(const DocsApp());
+    await tester.pumpAndSettle();
+    Future<void> route(String path) async {
+      final router = tester.widget<Router<Object>>(find.byType(Router<Object>));
+      await (router.routeInformationProvider!
+              as PlatformRouteInformationProvider)
+          .didPushRouteInformation(RouteInformation(uri: Uri.parse(path)));
+      await tester.pumpAndSettle();
+    }
+
+    await route('/dialog');
+    await tester.tap(find.text('编辑名称'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PanelDialog), findsOneWidget);
+    await tester.tap(find.byTooltip('关闭'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PanelDialog), findsNothing);
+    await route('/examples');
+    await tester.tap(find.byKey(const ValueKey('login')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('登录'));
+    await tester.pumpAndSettle();
+    expect(find.text('请填写账号和密码'), findsOneWidget);
+    await route('/');
+    expect(find.byKey(const ValueKey('button')), findsOneWidget);
+  });
+
+  testWidgets(
+    'Table sorting, filtering, empty results and pagination stay in sync',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: trTheme(),
+          home: Scaffold(body: catalog['records']!.demo),
+        ),
+      );
+      expect(find.text('照片'), findsOneWidget);
+      await tester.tap(find.byTooltip('下一页'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 3'), findsOneWidget);
+      await tester.tap(find.text('数量'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 3'), findsOneWidget);
+      expect(find.text('音效'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '图标');
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 1'), findsOneWidget);
+      expect(find.text('32'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'none');
+      await tester.pumpAndSettle();
+      expect(find.text('没有匹配的记录'), findsOneWidget);
+      expect(find.byType(TrPagination), findsNothing);
+      await tester.tap(find.byTooltip('清空搜索'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 3'), findsOneWidget);
+    },
+  );
+  for (final item in entries) {
+    testWidgets('${item.id} fits the narrow detail page in both themes', (
+      tester,
+    ) async {
+      setSize(tester, 320);
+      for (final dark in [false, true]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: Palette(dark).theme,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(dark ? 1.4 : 1)),
+              child: child!,
+            ),
+            themeAnimationDuration: Duration.zero,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(18),
+                child: DetailPage(entry: item, go: (_) {}),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: item.id);
+      }
+    });
+  }
+}

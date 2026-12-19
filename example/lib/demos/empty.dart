@@ -1,0 +1,26 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:tr_flutter_ui/tr_flutter_ui.dart';
+
+class EmptyDemo extends StatefulWidget {
+  const EmptyDemo({super.key});
+  @override
+  State<EmptyDemo> createState() => _EmptyDemoState();
+}
+
+class _EmptyDemoState extends State<EmptyDemo> {
+  bool failed = false;
+
+  @override
+  Widget build(BuildContext context) => failed
+      ? ErrorLine('暂时无法连接', retry: () => setState(() => failed = false))
+      : EmptyView(
+          '暂无数据',
+          hint: '新建项目后将在这里显示',
+          icon: LucideIcons.inbox,
+          action: TrButton(
+            '模拟连接失败',
+            style: TrButtonStyle.secondary,
+            onPressed: () => setState(() => failed = true),
+          ),
+        );
+}

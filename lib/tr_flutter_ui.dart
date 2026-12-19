@@ -1,0 +1,23 @@
+/// 通用主题和界面控件。通过 trTheme() 配置 MaterialApp。
+library;
+
+export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
+
+export 'src/color_picker.dart';
+export 'src/controls.dart';
+export 'src/fast_scroll_view.dart';
+export 'src/floating_filters.dart';
+export 'src/menu_row.dart';
+export 'src/motion.dart';
+export 'src/password_field.dart';
+export 'src/theme.dart';
+export 'src/buttons.dart';
+export 'src/fields.dart';
+export 'src/choices.dart';
+export 'src/surfaces.dart';
+export 'src/layout.dart';
+export 'src/pickers.dart';
+export 'src/navigation.dart';
+export 'src/overlays.dart';
+export 'src/collection.dart';
+export 'src/bars.dart';

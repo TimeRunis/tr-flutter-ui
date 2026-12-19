@@ -1,0 +1,30 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:tr_flutter_ui/tr_flutter_ui.dart';
+
+class DrawerDemo extends StatelessWidget {
+  const DrawerDemo({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: TrButton(
+      '打开抽屉',
+      icon: LucideIcons.panelRight,
+      onPressed: () async {
+        final result = await showTrDrawer<String>(
+          context,
+          title: '排列方式',
+          builder: (ctx) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final option in ['按名称', '按创建时间', '按大小'])
+                MenuRow(option, onTap: () => Navigator.pop(ctx, option)),
+            ],
+          ),
+        );
+        if (context.mounted && result != null) {
+          showTrToast(context, '已选择$result');
+        }
+      },
+    ),
+  );
+}

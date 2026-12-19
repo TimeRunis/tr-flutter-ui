@@ -4,7 +4,7 @@
 
 界面沿用 Codex 风格，采用灰阶表面、细边框、圆角与轻量动效，支持明暗主题、自定义主色和背景色。组件库独立运行，不依赖特定业务服务或状态管理框架。
 
-[公开入口](lib/tr_flutter_ui.dart) · [组件目录与参数](example/lib/catalog.dart) · [示例源码](example/lib/demos) · [AI Agent 指南](example/assets/agent.md)
+**[在线示例与文档](https://timerunis.cn/trui/)** · [公开入口](lib/tr_flutter_ui.dart) · [组件目录与参数](example/lib/catalog.dart) · [示例源码](example/lib/demos) · [AI Agent 指南](example/assets/agent.md)
 
 ## 组件目录
 

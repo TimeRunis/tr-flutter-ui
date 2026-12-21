@@ -39,6 +39,11 @@ class _ButtonDemoState extends State<ButtonDemo> {
         onPressed: () => showTrToast(context, '此操作不改变数据'),
       ),
       TrButton(
+        '自定义文字色',
+        foregroundColor: const Color(0xffffde72),
+        onPressed: () => showTrToast(context, '已使用自定义文字颜色'),
+      ),
+      TrButton(
         '删除',
         style: TrButtonStyle.danger,
         onPressed: () => confirm(context, '删除草稿？', '此操作仅用于预览。', '删除'),

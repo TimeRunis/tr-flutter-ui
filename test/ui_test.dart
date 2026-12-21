@@ -23,6 +23,28 @@ void main() {
       expect(ratio >= 4.5 || ratio <= 1 / 4.5, isTrue);
     }
   });
+  test('Readable ink prefers white on saturated mid-tone fills', () {
+    expect(readableOn(const Color(0xff1478e8)), Colors.white);
+    expect(readableOn(const Color(0xffe53935)), Colors.white);
+    expect(readableOn(const Color(0xff3b9cff)), const Color(0xff202020));
+    expect(readableOn(const Color(0xffffde72)), const Color(0xff202020));
+    for (final fill in [
+      const Color(0xff1478e8),
+      const Color(0xffe53935),
+      const Color(0xff3b9cff),
+      const Color(0xff23735e),
+      const Color(0xff69d3a1),
+      const Color(0xffffde72),
+      Colors.black,
+      Colors.white,
+    ]) {
+      final ink = readableOn(fill);
+      final a = fill.computeLuminance();
+      final b = ink.computeLuminance();
+      final ratio = (a > b ? a + .05 : b + .05) / (a > b ? b + .05 : a + .05);
+      expect(ratio, greaterThanOrEqualTo(4));
+    }
+  });
 
   testWidgets('Custom primary fill keeps a legible foreground', (tester) async {
     await tester.pumpWidget(
@@ -34,6 +56,144 @@ void main() {
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.style!.backgroundColor!.resolve({}), const Color(0xffffde72));
     expect(button.style!.foregroundColor!.resolve({}), const Color(0xff202020));
+  });
+  testWidgets('Blue primary buttons automatically use white text', (
+    tester,
+  ) async {
+    const blue = Color(0xff1478e8);
+    final theme = trTheme(primary: blue);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TrButton('登录 pixiv', onPressed: () {}),
+                FilledButton(onPressed: () {}, child: const Text('手动填写')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final button = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('登录 pixiv'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(button.style!.backgroundColor!.resolve({}), blue);
+    expect(button.style!.foregroundColor!.resolve({}), Colors.white);
+    expect(
+      theme.filledButtonTheme.style!.foregroundColor!.resolve({}),
+      Colors.white,
+    );
+    for (final label in ['登录 pixiv', '手动填写']) {
+      final richText = tester.widget<RichText>(
+        find.descendant(of: find.text(label), matching: find.byType(RichText)),
+      );
+      expect(richText.text.style?.color, Colors.white);
+    }
+  });
+  testWidgets('Custom foreground colors override automatic contrast', (
+    tester,
+  ) async {
+    const themeColor = Color(0xff9ee6ff);
+    const paramColor = Color(0xffffde72);
+    final theme = trTheme(primary: const Color(0xff1478e8));
+    final customTheme = theme.copyWith(
+      filledButtonTheme: FilledButtonThemeData(
+        style: theme.filledButtonTheme.style!.copyWith(
+          foregroundColor: const WidgetStatePropertyAll(themeColor),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: customTheme,
+        home: Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TrButton(
+                  '按钮自定义',
+                  foregroundColor: paramColor,
+                  onPressed: () {},
+                ),
+                TrButton('主题自定义', onPressed: () {}),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final customButton = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('按钮自定义'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    final themedButton = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('主题自定义'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(customButton.style!.foregroundColor!.resolve({}), paramColor);
+    expect(themedButton.style!.foregroundColor!.resolve({}), themeColor);
+  });
+  testWidgets('Filled buttons follow the text theme font and fallback', (
+    tester,
+  ) async {
+    final base = trTheme();
+    final customTheme = base.copyWith(
+      textTheme: base.textTheme.apply(
+        fontFamily: 'Microsoft YaHei',
+        fontFamilyFallback: const ['Microsoft YaHei UI', 'PingFang SC'],
+      ),
+    );
+    for (final theme in [
+      base,
+      trTheme(dark: true),
+      trTheme(primary: const Color(0xff1f6feb)),
+      customTheme,
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton(onPressed: () {}, child: const Text('登录 pixiv')),
+                  TrButton('手动填写 Session ID', onPressed: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = theme.textTheme.labelLarge!;
+      for (final text in ['登录 pixiv', '手动填写 Session ID']) {
+        final finder = find.text(text);
+        final effective = tester
+            .widget<DefaultTextStyle>(
+              find
+                  .ancestor(of: finder, matching: find.byType(DefaultTextStyle))
+                  .first,
+            )
+            .style;
+        expect(effective.fontFamily, label.fontFamily);
+        expect(effective.fontFamilyFallback, label.fontFamilyFallback);
+        expect(effective.fontSize, 15);
+        expect(effective.fontWeight, FontWeight.w600);
+      }
+    }
   });
   testWidgets('Disabled and pending buttons reject repeated submissions', (
     tester,

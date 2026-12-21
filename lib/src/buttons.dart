@@ -4,7 +4,8 @@ import 'theme.dart';
 
 enum TrButtonStyle { primary, secondary, ghost, danger }
 
-/// A controlled action. Set [loading] while a request is pending.
+/// A controlled action. Set [loading] while a request is pending. Pass
+/// [foregroundColor] to override the automatic contrasting ink.
 class TrButton extends StatelessWidget {
   const TrButton(
     this.label, {
@@ -12,6 +13,7 @@ class TrButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.style = TrButtonStyle.primary,
+    this.foregroundColor,
     this.loading = false,
   });
 
@@ -19,10 +21,12 @@ class TrButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   final TrButtonStyle style;
+  final Color? foregroundColor;
   final bool loading;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final ui = context.ui;
     final fill = switch (style) {
       TrButtonStyle.primary => context.primaryFill,
@@ -30,11 +34,17 @@ class TrButton extends StatelessWidget {
       TrButtonStyle.ghost => Colors.transparent,
       TrButtonStyle.danger => ui.danger,
     };
-    final ink = switch (style) {
-      TrButtonStyle.primary || TrButtonStyle.danger => readableOn(fill),
-      TrButtonStyle.secondary => ui.ink,
-      TrButtonStyle.ghost => context.accent,
-    };
+    final themedInk = style == TrButtonStyle.primary
+        ? theme.filledButtonTheme.style?.foregroundColor?.resolve({})
+        : null;
+    final ink =
+        foregroundColor ??
+        themedInk ??
+        switch (style) {
+          TrButtonStyle.primary || TrButtonStyle.danger => readableOn(fill),
+          TrButtonStyle.secondary => ui.ink,
+          TrButtonStyle.ghost => context.accent,
+        };
     return FilledButton(
       style: FilledButton.styleFrom(
         shape: const StadiumBorder(),

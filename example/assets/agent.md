@@ -10,7 +10,7 @@
 
 ## 操作与布局
 
-- 主操作用 `TrButton('保存', onPressed: save, loading: busy)`，次操作用 TrButtonStyle.secondary，轻操作用 ghost，危险操作用 danger。图标按钮用 `ToolButton(LucideIcons.search, '搜索', openSearch)`，文字导航用 TrLink。
+- 主操作用 `TrButton('保存', onPressed: save, loading: busy)`，次操作用 TrButtonStyle.secondary，轻操作用 ghost，危险操作用 danger。需要固定文字色时传 foregroundColor；默认按填充色自动选择对比色。图标按钮用 `ToolButton(LucideIcons.search, '搜索', openSearch)`，文字导航用 TrLink。
 - 响应式布局用 TrGrid，指定 minWidth、gap 与 maxColumns。TrDivider 用于分隔区域。内容容器用 TrCard，按需设置 selected 和 onTap。收起详情用 TrAccordion，多个面板可共用一个展开下标。
 - 列表项使用 MenuRow，长列表使用 FastScrollView 并传入 slivers。滚动视图和 FloatingFilters 需要有限高度。
 

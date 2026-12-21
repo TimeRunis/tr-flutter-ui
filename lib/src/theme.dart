@@ -1,9 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Returns an ink color that stands out on [background].
+///
+/// Saturated mid-tone fills such as brand blues and reds read better with
+/// white text even when black has a slightly higher contrast ratio, so prefer
+/// white whenever it retains at least 4:1 contrast. Light fills keep dark ink.
 Color readableOn(Color background) {
   final l = background.computeLuminance();
   if (l > .27) return const Color(0xff202020);
-  if (l > .179) return Colors.black;
+  if (l > .2125) return Colors.black;
   return Colors.white;
 }
 
@@ -117,6 +122,12 @@ class Palette extends ThemeExtension<Palette> {
         'PingFang SC',
         'Noto Sans CJK SC',
       ],
+      // FilledButton defaults to labelLarge. Overriding its textStyle in
+      // filledButtonTheme would replace the text theme's font family and
+      // fallbacks with an unrelated TextStyle.
+      textTheme: const TextTheme(
+        labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
       dividerColor: line,
       dividerTheme: DividerThemeData(color: line, thickness: 1, space: 1),
       hoverColor: ink.withValues(alpha: .045),
@@ -137,10 +148,7 @@ class Palette extends ThemeExtension<Palette> {
         suffixIconColor: muted,
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 46),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
+        style: FilledButton.styleFrom(minimumSize: const Size(64, 46)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: canvas,

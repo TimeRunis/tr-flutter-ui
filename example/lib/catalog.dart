@@ -92,6 +92,7 @@ const entries = [
       "onPressed · VoidCallback?": "必填，传 null 禁用。",
       "style · TrButtonStyle": "primary（默认）、secondary、ghost 或 danger。",
       "icon · IconData?": "可选的前置图标。",
+      "foregroundColor · Color?": "可选，覆盖文字、图标与加载指示器的颜色；默认按填充色自动选择对比色。",
       "loading · bool": "默认 false，忙碌时禁用按钮并显示进度。",
     },
     ButtonDemo(),

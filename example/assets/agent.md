@@ -12,6 +12,7 @@
 
 - 主操作用 `TrButton('保存', onPressed: save, loading: busy)`，次操作用 TrButtonStyle.secondary，轻操作用 ghost，危险操作用 danger。需要固定文字色时传 foregroundColor；默认按填充色自动选择对比色。图标按钮用 `ToolButton(LucideIcons.search, '搜索', openSearch)`，文字导航用 TrLink。
 - 响应式布局用 TrGrid，指定 minWidth、gap 与 maxColumns。TrDivider 用于分隔区域。内容容器用 TrCard，按需设置 selected 和 onTap。收起详情用 TrAccordion，多个面板可共用一个展开下标。
+- 无限瀑布流用 TrMasonry，需给有限高度；itemBuilder 返回自然高度的子项，并通过 onLoadMore、hasMore 与 loading 加载下一页。宽度变化默认淡入，animation 可设为 reflow 逐项重排或 none。
 - 列表项使用 MenuRow，长列表使用 FastScrollView 并传入 slivers。滚动视图和 FloatingFilters 需要有限高度。
 
 ## 表单与选择
@@ -23,7 +24,7 @@
 
 ## 导航与展示
 
-- 顶栏用 TrAppBar。底部和侧边导航用 TrNavigationBar 与 TrDestination，侧栏指定 Axis.vertical。短标签分段用 Tabs，手势切页用 FloatingFilters。层级路径用 TrBreadcrumbs，流程用 TrSteps，低频操作用 TrPopupMenu<T>。
+- 顶栏用 TrAppBar。普通底部和侧边导航用 TrNavigationBar 与 TrDestination，侧栏指定 Axis.vertical；需要悬浮玻璃底部导航时用 TrLiquidGlassNavigationBar（同一套 items / index / onChanged，配合 Scaffold.extendBody 和底部内容留白）。短标签分段用 Tabs，手势切页用 FloatingFilters。层级路径用 TrBreadcrumbs，流程用 TrSteps，低频操作用 TrPopupMenu<T>。
 - 表格用 TrTable<T> 和 TrColumn<T>，每列提供标签与单元格构建函数。指定 sortable 后在 onSort 中处理排序。同一数据集先筛选再排序再分页，改变筛选条件时重置页码。TrPagination 的页码从 1 开始，空列表隐藏分页。参考 example/lib/demos/records.dart。
 - 层级数据用 TrTree<T> 和 TrTreeNode<T>，为每个节点分配唯一值，分别维护展开集合和选中值。按时间排列的记录用 TrTimeline，滑动展示多项内容用 TrCarousel。
 - 头像用 Avatar 和 PresenceDot，状态用 TrTag 与 TrTone，数量用 TrBadge。数字为零时徽标自动隐藏。
@@ -37,6 +38,7 @@
 ## 视觉和状态
 
 - 使用 context.ui 的 canvas、panel、soft、selected、line、ink、muted、success、danger。操作色用 context.accent，选中背景用 context.selectionTint。自定义主色时，trTheme 保留按钮填充色并调整前景色对比度。
+- 文字需要随纯色背景自动对比时用 TrText，它识别最近的 Material、ColoredBox、DecoratedBox 或 Ink 背景；渐变、图片或自绘背景传 background，显式 color 或 style.color 优先。
 - 优先采用 4 的倍数作为间距。菜单行圆角 12，输入框 13，卡片 16，弹窗 24。标题使用 ui.heading 和 ui.title，辅助文字用 ui.caption。保留系统字体缩放，给图标操作提供语义说明，状态同时用文字表达。
 - 受控组件接收值和回调。可空操作回调传 null 表示禁用。页面管理异步任务与错误，提交时防止重复操作，失败保留用户输入。控制器与 FocusNode 由创建者释放，跨 await 后先检查 mounted。
 - 使用 context.motion 和 context.feedbackTime，尊重系统减少动画设置。页面级时长可通过 MotionScope 覆盖。

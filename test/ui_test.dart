@@ -195,6 +195,500 @@ void main() {
       }
     }
   });
+  testWidgets(
+    'TrText picks contrasting ink from ancestor and explicit backgrounds',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: trTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const TrText('默认背景'),
+                  const ColoredBox(
+                    color: Color(0xff1478e8),
+                    child: TrText('蓝色背景'),
+                  ),
+                  Container(
+                    color: const Color(0xffffde72),
+                    child: const TrText('黄色背景'),
+                  ),
+                  const Material(
+                    color: Color(0xff23735e),
+                    child: TrText('绿色背景'),
+                  ),
+                  Ink(
+                    decoration: const BoxDecoration(color: Color(0xff1478e8)),
+                    child: const TrText('Ink 背景'),
+                  ),
+                  const ColoredBox(
+                    color: Color(0xff1478e8),
+                    child: TrText('显式背景', background: Color(0xffffde72)),
+                  ),
+                  const TrText('无背景组件', background: Color(0xff23735e)),
+                  const ColoredBox(
+                    color: Color(0xff1478e8),
+                    child: ColoredBox(
+                      color: Color(0x80ffffff),
+                      child: TrText('半透明叠层'),
+                    ),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(color: Color(0xff1478e8)),
+                    child: DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(color: Color(0xffffde72)),
+                      child: TrText('前景装饰'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      const blue = Color(0xff1478e8);
+      const yellow = Color(0xffffde72);
+      const green = Color(0xff23735e);
+      Color inkFor(String text) =>
+          tester.widget<Text>(find.text(text)).style!.color!;
+      expect(inkFor('默认背景'), const Color(0xff202020));
+      expect(inkFor('蓝色背景'), Colors.white);
+      expect(inkFor('黄色背景'), const Color(0xff202020));
+      expect(inkFor('绿色背景'), Colors.white);
+      expect(inkFor('Ink 背景'), Colors.white);
+      expect(inkFor('显式背景'), readableOn(yellow));
+      expect(inkFor('无背景组件'), readableOn(green));
+      expect(
+        inkFor('半透明叠层'),
+        readableOn(Color.alphaBlend(const Color(0x80ffffff), blue)),
+      );
+      expect(inkFor('前景装饰'), Colors.white);
+    },
+  );
+  testWidgets('TrText explicit color wins and keeps inherited typography', (
+    tester,
+  ) async {
+    final theme = trTheme();
+    final customTheme = theme.copyWith(
+      textTheme: theme.textTheme.apply(
+        fontFamily: 'Microsoft YaHei',
+        fontFamilyFallback: const ['Microsoft YaHei UI'],
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: customTheme,
+        home: Scaffold(
+          body: ColoredBox(
+            color: const Color(0xff1478e8),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TrText('参数颜色', color: Color(0xff123456)),
+                TrText(
+                  '样式颜色',
+                  style: TextStyle(color: Color(0xff654321), fontSize: 17),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final byColor = tester.widget<Text>(find.text('参数颜色'));
+    expect(byColor.style!.color, const Color(0xff123456));
+    final byStyle = tester.widget<Text>(find.text('样式颜色'));
+    expect(byStyle.style!.color, const Color(0xff654321));
+    expect(byStyle.style!.fontSize, 17);
+    final richText = tester.widget<RichText>(
+      find.descendant(of: find.text('参数颜色'), matching: find.byType(RichText)),
+    );
+    expect(richText.text.style?.fontFamily, 'Microsoft YaHei');
+    expect(richText.text.style?.fontFamilyFallback, const [
+      'Microsoft YaHei UI',
+    ]);
+  });
+  testWidgets('TrText updates contrast when its background changes', (
+    tester,
+  ) async {
+    Widget view(Color color) => MaterialApp(
+      theme: trTheme(),
+      home: Scaffold(
+        body: ColoredBox(color: color, child: TrText('动态背景')),
+      ),
+    );
+    await tester.pumpWidget(view(const Color(0xff1478e8)));
+    expect(tester.widget<Text>(find.text('动态背景')).style!.color, Colors.white);
+    await tester.pumpWidget(view(const Color(0xffffde72)));
+    expect(
+      tester.widget<Text>(find.text('动态背景')).style!.color,
+      const Color(0xff202020),
+    );
+  });
+  testWidgets(
+    'TrMasonry packs variable-height items into the shortest column',
+    (tester) async {
+      const heights = [50.0, 100.0, 70.0, 60.0];
+      Widget view(double width) => MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: width,
+            height: 500,
+            child: TrMasonry(
+              minWidth: 100,
+              maxColumns: 2,
+              gap: 12,
+              itemCount: heights.length,
+              itemBuilder: (_, index) => SizedBox(
+                key: ValueKey('masonry-$index'),
+                height: heights[index],
+                child: Text('Masonry $index'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(view(300));
+      final first = tester.getTopLeft(find.byKey(const ValueKey('masonry-0')));
+      final firstSize = tester.getSize(find.byKey(const ValueKey('masonry-0')));
+      final second = tester.getTopLeft(find.byKey(const ValueKey('masonry-1')));
+      final secondSize = tester.getSize(
+        find.byKey(const ValueKey('masonry-1')),
+      );
+      final third = tester.getTopLeft(find.byKey(const ValueKey('masonry-2')));
+      final fourth = tester.getTopLeft(find.byKey(const ValueKey('masonry-3')));
+      expect(firstSize.width, 144);
+      expect(secondSize.width, 144);
+      expect(first.dy, second.dy);
+      expect(second.dx - (first.dx + firstSize.width), 12);
+      expect(third.dx, first.dx);
+      expect(third.dy, first.dy + heights[0] + 12);
+      expect(fourth.dx, second.dx);
+      expect(fourth.dy, second.dy + heights[1] + 12);
+
+      await tester.pumpWidget(view(150));
+      expect(
+        tester.getSize(find.byKey(const ValueKey('masonry-0'))).width,
+        150,
+      );
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('masonry-1'))).dy,
+        tester.getTopLeft(find.byKey(const ValueKey('masonry-0'))).dy +
+            heights[0] +
+            12,
+      );
+    },
+  );
+  testWidgets('TrMasonry loads more once near the end', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    var count = 12;
+    var loading = false;
+    var hasMore = true;
+    var calls = 0;
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            height: 300,
+            child: StatefulBuilder(
+              builder: (context, setState) {
+                rebuild = setState;
+                return TrMasonry(
+                  controller: controller,
+                  minWidth: 100,
+                  maxColumns: 2,
+                  gap: 10,
+                  loadMoreThreshold: 80,
+                  itemCount: count,
+                  itemBuilder: (_, index) =>
+                      SizedBox(height: 80, child: Text('Load $index')),
+                  onLoadMore: () {
+                    calls++;
+                    setState(() => loading = true);
+                  },
+                  loading: loading,
+                  hasMore: hasMore,
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(calls, 0);
+    expect(find.text('Load 0'), findsOneWidget);
+
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+    expect(calls, 1);
+    expect(loading, isTrue);
+
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+    expect(calls, 1);
+    expect(find.byType(TrProgress), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    rebuild(() {
+      loading = false;
+      count += 8;
+      hasMore = false;
+    });
+    await tester.pump();
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+    expect(find.text('Load 19'), findsOneWidget);
+    expect(find.text('没有更多了'), findsOneWidget);
+    expect(calls, 1);
+  });
+  testWidgets('TrMasonry shows empty, loading, error and retry states', (
+    tester,
+  ) async {
+    var retries = 0;
+    Widget view({
+      required int count,
+      bool loading = false,
+      String? error,
+      Widget? empty,
+    }) => MaterialApp(
+      theme: trTheme(),
+      home: Scaffold(
+        body: SizedBox(
+          height: 300,
+          child: TrMasonry(
+            itemCount: count,
+            itemBuilder: (_, index) =>
+                SizedBox(height: 80, child: Text('Item $index')),
+            loading: loading,
+            error: error,
+            empty: empty,
+            onRetry: error == null ? null : () => retries++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(view(count: 0, loading: true));
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tester.pumpWidget(view(count: 0, empty: const Text('空空如也')));
+    expect(find.text('空空如也'), findsOneWidget);
+    await tester.pumpWidget(view(count: 0, error: '首屏加载失败'));
+    expect(find.text('首屏加载失败'), findsOneWidget);
+    await tester.tap(find.text('重试'));
+    expect(retries, 1);
+    await tester.pumpWidget(view(count: 3, error: '加载下一页失败'));
+    expect(find.text('加载下一页失败'), findsOneWidget);
+    await tester.tap(find.text('重试'));
+    expect(retries, 2);
+  });
+  testWidgets('TrMasonry fills a short viewport automatically', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            height: 300,
+            child: TrMasonry(
+              minWidth: 100,
+              maxColumns: 2,
+              itemCount: 2,
+              itemBuilder: (_, index) =>
+                  SizedBox(height: 80, child: Text('Short $index')),
+              onLoadMore: () => calls++,
+              hasMore: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(calls, 1);
+    await tester.pump();
+    expect(calls, 1);
+  });
+  testWidgets('TrMasonry fades by default when columns change', (tester) async {
+    expect(
+      TrMasonry(
+        itemCount: 0,
+        itemBuilder: (_, _) => const SizedBox(),
+      ).animation,
+      TrMasonryAnimation.fade,
+    );
+    final theme = trTheme();
+    Widget view(double width, {TrMasonryAnimation? animation}) => MaterialApp(
+      theme: theme,
+      themeAnimationDuration: Duration.zero,
+      home: Scaffold(
+        body: SizedBox(
+          width: width,
+          height: 500,
+          child: TrMasonry(
+            animation: animation ?? TrMasonryAnimation.fade,
+            minWidth: 100,
+            maxColumns: 2,
+            gap: 12,
+            itemCount: 4,
+            itemBuilder: (_, index) =>
+                SizedBox(height: 50, child: Text('Fade $index')),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(view(300));
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pumpWidget(view(150));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pumpWidget(view(300, animation: TrMasonryAnimation.none));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(view(150, animation: TrMasonryAnimation.none));
+    expect(tester.getTopLeft(find.text('Fade 1')).dx, closeTo(0, 0.01));
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+  testWidgets('TrMasonry reflow slides items between layouts', (tester) async {
+    const heights = [50.0, 100.0, 70.0, 60.0];
+    final theme = trTheme();
+    Widget view(double width) => MaterialApp(
+      theme: theme,
+      themeAnimationDuration: Duration.zero,
+      home: Scaffold(
+        body: SizedBox(
+          width: width,
+          height: 500,
+          child: TrMasonry(
+            animation: TrMasonryAnimation.reflow,
+            minWidth: 100,
+            maxColumns: 2,
+            gap: 12,
+            itemCount: heights.length,
+            itemBuilder: (_, index) => SizedBox(
+              key: ValueKey('motion-$index'),
+              height: heights[index],
+              child: Text('Motion $index'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(view(300));
+    final origin = tester.getTopLeft(find.byKey(const ValueKey('motion-0')));
+    final oldSecond = tester.getTopLeft(find.byKey(const ValueKey('motion-1')));
+    expect(oldSecond.dx - origin.dx, 156);
+    await tester.pumpWidget(view(150));
+    final startSecond = tester.getTopLeft(
+      find.byKey(const ValueKey('motion-1')),
+    );
+    expect(startSecond.dx, closeTo(oldSecond.dx, 0.01));
+    expect(startSecond.dy, closeTo(oldSecond.dy, 0.01));
+    await tester.pump(const Duration(milliseconds: 24));
+    final midSecond = tester.getTopLeft(find.byKey(const ValueKey('motion-1')));
+    expect(midSecond.dx, greaterThan(origin.dx));
+    expect(midSecond.dx, lessThan(startSecond.dx));
+    await tester.pumpAndSettle();
+    final newSecond = tester.getTopLeft(find.byKey(const ValueKey('motion-1')));
+    expect(newSecond.dx, closeTo(origin.dx, 0.01));
+    expect(newSecond.dy, closeTo(origin.dy + heights[0] + 12, 0.01));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    await tester.pumpWidget(view(300));
+    await tester.pumpAndSettle();
+    final twoColumnSecond = tester.getTopLeft(
+      find.byKey(const ValueKey('motion-1')),
+    );
+    await tester.pumpWidget(view(280));
+    final sameColumnStart = tester.getTopLeft(
+      find.byKey(const ValueKey('motion-1')),
+    );
+    expect(sameColumnStart.dx, closeTo(twoColumnSecond.dx, 0.01));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('motion-1'))).dx - origin.dx,
+      closeTo(146, 0.01),
+    );
+  });
+  testWidgets('TrMasonry reflow remains stable at a scrolled position', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final theme = trTheme();
+    Widget view(double width) => MaterialApp(
+      theme: theme,
+      themeAnimationDuration: Duration.zero,
+      home: Scaffold(
+        body: SizedBox(
+          width: width,
+          height: 400,
+          child: TrMasonry(
+            animation: TrMasonryAnimation.reflow,
+            controller: controller,
+            minWidth: 100,
+            maxColumns: 2,
+            gap: 12,
+            itemCount: 20,
+            itemBuilder: (_, index) => SizedBox(
+              key: ValueKey('scrolled-$index'),
+              height: 60 + (index % 3) * 20,
+              child: Text('Scrolled $index'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(view(300));
+    await tester.pumpAndSettle();
+    controller.jumpTo(200);
+    await tester.pump();
+    await tester.pumpWidget(view(150));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+  testWidgets('TrMasonry reflow snaps when animations are disabled', (
+    tester,
+  ) async {
+    final theme = trTheme();
+    Widget view(double width) => MaterialApp(
+      theme: theme,
+      themeAnimationDuration: Duration.zero,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
+      home: Scaffold(
+        body: SizedBox(
+          width: width,
+          height: 500,
+          child: TrMasonry(
+            animation: TrMasonryAnimation.reflow,
+            minWidth: 100,
+            maxColumns: 2,
+            gap: 12,
+            itemCount: 2,
+            itemBuilder: (_, index) =>
+                SizedBox(height: 50, child: Text('Reduced $index')),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(view(300));
+    await tester.pumpAndSettle();
+    final oldSecond = tester.getTopLeft(find.text('Reduced 1'));
+    await tester.pumpWidget(view(150));
+    final snapped = tester.getTopLeft(find.text('Reduced 1'));
+    expect(snapped.dx, lessThan(oldSecond.dx));
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
   testWidgets('Disabled and pending buttons reject repeated submissions', (
     tester,
   ) async {
@@ -280,6 +774,60 @@ void main() {
       tester.widget<Checkbox>(find.byType(Checkbox).last).onChanged,
       isNull,
     );
+  });
+  testWidgets('Tabs uses one sliding thumb inside a shared track', (
+    tester,
+  ) async {
+    var selected = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 240,
+              child: StatefulBuilder(
+                builder: (_, setState) => Tabs(
+                  const ['全部', '待办', '完成'],
+                  selected,
+                  (index) => setState(() => selected = index),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final thumb = find.descendant(
+      of: find.byType(Tabs),
+      matching: find.byType(AnimatedAlign),
+    );
+    expect(
+      tester.widget<AnimatedAlign>(thumb).alignment,
+      const Alignment(-1, 0),
+    );
+    expect(
+      tester
+          .widget<FractionallySizedBox>(
+            find.descendant(
+              of: find.byType(Tabs),
+              matching: find.byType(FractionallySizedBox),
+            ),
+          )
+          .widthFactor,
+      closeTo(1 / 3, 1e-9),
+    );
+    for (final button in tester.widgetList<TextButton>(
+      find.descendant(of: find.byType(Tabs), matching: find.byType(TextButton)),
+    )) {
+      expect(button.style?.backgroundColor?.resolve({}), isNull);
+    }
+    await tester.tap(find.text('待办'));
+    await tester.pump();
+    expect(selected, 1);
+    expect(tester.widget<AnimatedAlign>(thumb).alignment, Alignment.center);
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
   testWidgets(

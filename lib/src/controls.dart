@@ -202,31 +202,75 @@ class Tabs extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelect;
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (var i = 0; i < labels.length; i++)
-        Expanded(
-          child: Semantics(
-            selected: i == selected,
-            child: TextButton(
-              onPressed: () => onSelect(i),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, 36),
-                padding: EdgeInsets.zero,
-                foregroundColor: i == selected
-                    ? context.accent
-                    : context.ui.muted,
-                backgroundColor: i == selected ? context.selectionTint : null,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+  Widget build(BuildContext context) {
+    if (labels.isEmpty) return const SizedBox.shrink();
+    final ui = context.ui;
+    final position = labels.length == 1
+        ? .5
+        : selected.clamp(0, labels.length - 1) / (labels.length - 1);
+    final thumb = ui.dark ? ui.selected : ui.canvas;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: ui.soft,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: context.feedbackTime,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment(-1 + 2 * position, 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / labels.length,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: thumb,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: ui.line),
+                  ),
                 ),
               ),
-              child: Text(labels[i], style: const TextStyle(fontSize: 13)),
             ),
           ),
-        ),
-    ],
-  );
+          Row(
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                Expanded(
+                  child: Semantics(
+                    selected: i == selected,
+                    child: TextButton(
+                      onPressed: () => onSelect(i),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: EdgeInsets.zero,
+                        foregroundColor: i == selected
+                            ? context.accent
+                            : ui.muted,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                      ),
+                      child: Text(
+                        labels[i],
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: i == selected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class PanelDialog extends StatelessWidget {

@@ -23,6 +23,8 @@ import 'demos/grid.dart';
 import 'demos/input.dart';
 import 'demos/link.dart';
 import 'demos/login.dart';
+import 'demos/liquid_navigation.dart';
+import 'demos/masonry.dart';
 import 'demos/menu.dart';
 import 'demos/multi_select.dart';
 import 'demos/navigation_bar.dart';
@@ -48,6 +50,7 @@ import 'demos/switch.dart';
 import 'demos/table.dart';
 import 'demos/tabs.dart';
 import 'demos/tag.dart';
+import 'demos/text.dart';
 import 'demos/time.dart';
 import 'demos/timeline.dart';
 import 'demos/toast.dart';
@@ -96,6 +99,24 @@ const entries = [
       "loading · bool": "默认 false，忙碌时禁用按钮并显示进度。",
     },
     ButtonDemo(),
+  ),
+  Entry(
+    'text',
+    '基础',
+    '文字',
+    'TrText',
+    LucideIcons.type,
+    '根据所在区域的纯色背景自动选择高对比文字色；渐变或图片背景可显式传入 background。',
+    {
+      "text · String": "必填，显示的文本。",
+      "background · Color?":
+          "文字所在背景色；省略时自动识别最近的 Material、ColoredBox、DecoratedBox 或 Ink 纯色背景。",
+      "color · Color?": "自定义文字颜色，优先于自动对比色。",
+      "style · TextStyle?": "继承 Text 的样式；style.color 同样优先于自动对比色。",
+      "textAlign / maxLines / overflow": "与 Text 同名参数一致。",
+      "semanticsLabel · String?": "可选的语义标签。",
+    },
+    TextDemo(),
   ),
   Entry(
     'input',
@@ -151,7 +172,7 @@ const entries = [
     '分段选择',
     'Tabs',
     LucideIcons.panelsTopLeft,
-    '等宽切换少量同级内容。选中状态由父组件维护，适合权限、范围和列表筛选。',
+    '单个背景轨道内的滑块式分段选择。等宽切换少量同级内容，选中状态由父组件维护。',
     {
       "labels · List<String>": "位置参数，传入简短标签。",
       "selected · int": "从 0 开始的选中下标。",
@@ -231,6 +252,26 @@ const entries = [
       "maxColumns · int": "最多列数，默认 4。",
     },
     GridDemo(),
+  ),
+  Entry(
+    'masonry',
+    '布局',
+    '瀑布流',
+    'TrMasonry',
+    LucideIcons.layoutTemplate,
+    '按可用宽度分列，不同高度的子项自动进入最短列。切换宽度查看过渡，滚动到底部会分页加载，最多三页。',
+    {
+      "itemCount / itemBuilder": "必填，当前已加载的条目数量与构建器。",
+      "minWidth / maxColumns / gap": "期望最小列宽、最大列数与间距；父容器需提供有限宽高。",
+      "onLoadMore / hasMore / loading": "接近底部时触发加载；loading 期间显示进度条且不重复触发。",
+      "error / onRetry": "加载下一页失败时显示错误行与重试。",
+      "empty / endLabel": "空态与全部加载完的提示，endLabel 传 null 可隐藏。",
+      "padding / controller / physics / loadMoreThreshold":
+          "滚动与布局的可选配置；阈值默认 240。",
+      "animation · TrMasonryAnimation":
+          "fade（默认，列数变化时淡入）、reflow（子项从旧位置滑到新位置）或 none。",
+    },
+    MasonryDemo(),
   ),
   Entry(
     'table',
@@ -418,6 +459,20 @@ const entries = [
       "glass · bool": "必填，开启玻璃效果。减少动画时停用折射动画。",
     },
     FiltersDemo(),
+  ),
+  Entry(
+    'liquid_navigation',
+    '导航',
+    '液态玻璃导航',
+    'TrLiquidGlassNavigationBar',
+    LucideIcons.sparkles,
+    '悬浮的液态玻璃底部导航条，点击时由折射透镜滑向选中项。适合窄屏底部导航。',
+    {
+      "items · List<TrDestination>": "必填，包含标签和图标。",
+      "index / onChanged": "必填，当前下标和切换回调。",
+      "maxWidth / height": "可选，最大宽度（默认 420）和导航条高度（默认 66）。",
+    },
+    LiquidNavigationDemo(),
   ),
   Entry(
     'scroll',

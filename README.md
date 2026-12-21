@@ -8,14 +8,14 @@
 
 ## 组件目录
 
-文档站包含 50 组通用组件。每组均有可交互预览、可复制 Dart 源码和参数说明。
+文档站包含 53 组通用组件。每组均有可交互预览、可复制 Dart 源码和参数说明。
 
 | 分类 | 组件 |
 | --- | --- |
-| 基础 | 按钮、文字链接、图标按钮 |
-| 布局 | 自适应栅格、分割线 |
+| 基础 | 文字、按钮、文字链接、图标按钮 |
+| 布局 | 自适应栅格、瀑布流、分割线 |
 | 表单 | 输入框、开关、复选框、日期选择、滑块、下拉选择、多选标签、单选组、搜索框、自动补全、密码框、时间选择、日期范围、数字步进器、评分、区间滑块、取色器 |
-| 导航 | 分段选择、顶部栏、导航栏、面包屑、步骤条、分页、菜单行、弹出菜单、浮动导航、快速滚动 |
+| 导航 | 分段选择、顶部栏、导航栏、液态玻璃导航、面包屑、步骤条、分页、菜单行、弹出菜单、浮动导航、快速滚动 |
 | 展示 | 头像、标签、数据表格、数字徽标、卡片、折叠面板、时间线、树形列表、轮播 |
 | 反馈 | 进度条、骨架屏、空状态、提示条、弹窗、抽屉、底部面板、轻提示、文字提示 |
 
@@ -99,6 +99,12 @@ Set-Location example
 fvm flutter test --no-pub
 fvm flutter build web --release --no-pub --no-web-resources-cdn
 python -m http.server 8176 --bind 127.0.0.1 --directory build/web
+```
+
+部署到 `https://timerunis.cn/trui/` 等子路径时，构建需指定对应前缀，并把整个 `build/web` 上传到该路径：
+
+```powershell
+fvm flutter build web --release --no-pub --no-web-resources-cdn --base-href /trui/
 ```
 
 组件测试在 [test](test)，站点测试在 [example/test](example/test)。新增组件时同步更新公开导出、示例、目录元数据和测试。具体流程见 [AGENTS.md](AGENTS.md)。

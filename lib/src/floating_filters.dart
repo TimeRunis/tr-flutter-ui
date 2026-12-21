@@ -4,6 +4,8 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'bars.dart';
+import 'text.dart';
 import 'theme.dart';
 import 'motion.dart';
 import 'tab_refraction.dart';
@@ -470,4 +472,219 @@ class _GlassRim extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlassRim old) => old.lift != lift || old.dark != dark;
+}
+
+/// A floating liquid-glass bottom navigation bar.
+///
+/// The bar sits over page content and blurs what is behind it. Tapping an item
+/// moves a raised, refracted glass lens to the selected destination. When the
+/// platform or [MotionScope] requests reduced motion, the lens jumps directly
+/// and the refraction animation is skipped.
+class TrLiquidGlassNavigationBar extends StatefulWidget {
+  const TrLiquidGlassNavigationBar({
+    super.key,
+    required this.items,
+    required this.index,
+    required this.onChanged,
+    this.maxWidth = 420,
+    this.height = 66,
+  }) : assert(items.length > 0);
+
+  final List<TrDestination> items;
+  final int index;
+  final ValueChanged<int> onChanged;
+  final double maxWidth;
+  final double height;
+
+  @override
+  State<TrLiquidGlassNavigationBar> createState() =>
+      _TrLiquidGlassNavigationBarState();
+}
+
+class _TrLiquidGlassNavigationBarState extends State<TrLiquidGlassNavigationBar>
+    with TickerProviderStateMixin {
+  late final _slide = AnimationController(vsync: this);
+  late final _lift = AnimationController(vsync: this);
+  late double _from = widget.index.toDouble();
+  late double _to = widget.index.toDouble();
+  Duration _motion = Duration.zero;
+  int _motionId = 0;
+
+  bool get _reduceMotion => _motion == Duration.zero;
+
+  double get _position {
+    final value = _slide.value;
+    return _from + (_to - _from) * Curves.easeOutCubic.transform(value);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _motion = context.motion;
+    _slide.duration = _motion * .36;
+    _lift.duration = _motion * .26;
+    _lift.reverseDuration = _motion * .34;
+    if (_reduceMotion) {
+      _slide.value = 1;
+      _lift.value = 0;
+    }
+  }
+
+  @override
+  void didUpdateWidget(TrLiquidGlassNavigationBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.index == oldWidget.index &&
+        widget.items.length == oldWidget.items.length) {
+      return;
+    }
+    final id = ++_motionId;
+    _from = _position;
+    _to = widget.index.toDouble();
+    _lift.value = 0;
+    if (_reduceMotion) {
+      _slide.value = 1;
+      return;
+    }
+    _slide.forward(from: 0).whenComplete(() {
+      if (!mounted || id != _motionId) return;
+      _lift.reverse();
+    });
+    _lift.forward(from: 0);
+  }
+
+  void _select(int index) {
+    if (index != widget.index) widget.onChanged(index);
+  }
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    _lift.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final count = widget.items.length;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: widget.maxWidth),
+            child: SizedBox(
+              height: widget.height,
+              child: Stack(
+                clipBehavior: Clip.none,
+                fit: StackFit.expand,
+                children: [
+                  const _BarSurface(glass: true),
+                  Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth / count;
+                        return AnimatedBuilder(
+                          animation: Listenable.merge([_slide, _lift]),
+                          builder: (context, _) {
+                            final x = _position;
+                            final lift = _reduceMotion
+                                ? 0.0
+                                : Curves.easeOutCubic.transform(_lift.value);
+                            final lens = Rect.fromCenter(
+                              center: Offset(
+                                (x + .5) * width,
+                                constraints.maxHeight / 2,
+                              ),
+                              width: width + width * .18 * lift,
+                              height: constraints.maxHeight + 12 * lift,
+                            );
+                            return Stack(
+                              clipBehavior: Clip.none,
+                              fit: StackFit.expand,
+                              children: [
+                                Positioned.fromRect(
+                                  rect: lens,
+                                  child: _SelectionLens(lift),
+                                ),
+                                TabRefraction(
+                                  enabled: !_reduceMotion,
+                                  lift: lift,
+                                  lens: lens,
+                                  selected: widget.index,
+                                  child: Row(
+                                    children: [
+                                      for (final (i, item)
+                                          in widget.items.indexed)
+                                        Expanded(
+                                          child: Semantics(
+                                            button: true,
+                                            selected: i == widget.index,
+                                            child: Material(
+                                              color: Colors.transparent,
+                                              child: InkWell(
+                                                customBorder:
+                                                    const StadiumBorder(),
+                                                onTap: () => _select(i),
+                                                child: _LiquidNavItem(
+                                                  item: item,
+                                                  selected: i == widget.index,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiquidNavItem extends StatelessWidget {
+  const _LiquidNavItem({required this.item, required this.selected});
+
+  final TrDestination item;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected ? context.accent : context.ui.ink;
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 3,
+          children: [
+            Icon(item.icon, size: 23, color: foreground),
+            TrText(
+              item.label,
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.12,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+              color: foreground,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

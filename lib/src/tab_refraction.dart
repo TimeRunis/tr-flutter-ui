@@ -7,8 +7,8 @@ import 'theme.dart';
 
 /// Only the transparent icon and label strip is sampled. The page and
 /// frosted background stay live and never enter the texture.
-class TabRefraction extends StatefulWidget {
-  const TabRefraction({
+class TrTabRefraction extends StatefulWidget {
+  const TrTabRefraction({
     super.key,
     required this.child,
     required this.lens,
@@ -23,10 +23,10 @@ class TabRefraction extends StatefulWidget {
   final bool enabled;
 
   @override
-  State<TabRefraction> createState() => _TabRefractionState();
+  State<TrTabRefraction> createState() => _TabRefractionState();
 }
 
-class _TabRefractionState extends State<TabRefraction> {
+class _TabRefractionState extends State<TrTabRefraction> {
   final controller = SnapshotController();
   final painter = _TabPainter();
   bool loading = false;
@@ -69,7 +69,7 @@ class _TabRefractionState extends State<TabRefraction> {
   }
 
   @override
-  void didUpdateWidget(TabRefraction oldWidget) {
+  void didUpdateWidget(TrTabRefraction oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.enabled && !oldWidget.enabled) _load();
     _sync();

@@ -14,7 +14,7 @@ class _ColorDemoState extends State<ColorDemo> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      ColorPicker(value: color, onChanged: (v) => setState(() => color = v)),
+      TrColorPicker(value: color, onChanged: (v) => setState(() => color = v)),
       const SizedBox(height: 18),
       Text(
         '#${color.toColor().toARGB32().toRadixString(16).substring(2).toUpperCase()}',

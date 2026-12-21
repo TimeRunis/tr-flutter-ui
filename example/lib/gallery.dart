@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tr_flutter_ui/tr_flutter_ui.dart';
 
 import 'catalog.dart';
+import 'demos/row.dart';
 
 class PageHeading extends StatelessWidget {
   const PageHeading(this.title, this.description, {super.key, this.subtitle});
@@ -245,21 +246,21 @@ class _Sample extends StatelessWidget {
       ]),
       'input' => const TrInput(hint: '请输入名称', icon: LucideIcons.userRound),
       'avatar' => row(const [
-        Avatar('林夏', size: 46),
-        Avatar('Alex', size: 46),
+        TrAvatar('林夏', size: 46),
+        TrAvatar('Alex', size: 46),
         Stack(
           children: [
-            Avatar('周', size: 46),
-            Positioned(bottom: 0, right: 0, child: PresenceDot(true)),
+            TrAvatar('周', size: 46),
+            Positioned(bottom: 0, right: 0, child: TrPresenceDot(true)),
           ],
         ),
-        Avatar('团队', size: 46, icon: LucideIcons.users),
+        TrAvatar('团队', size: 46, icon: LucideIcons.users),
       ]),
       'switch' => column([
         TrSwitch('接收通知', value: true, onChanged: (_) {}),
         TrSwitch('显示预览', value: false, onChanged: (_) {}),
       ]),
-      'tabs' => Tabs(const ['全部', '待办', '完成'], 1, (_) {}),
+      'tabs' => TrTabs(const ['全部', '待办', '完成'], 1, (_) {}),
       'tag' => row(const [
         TrTag('已完成', tone: TrTone.success, icon: LucideIcons.check),
         TrTag('进行中', tone: TrTone.info),
@@ -270,6 +271,7 @@ class _Sample extends StatelessWidget {
         TrCheckbox('图片', value: true, onChanged: (_) {}),
         TrCheckbox('文件', value: false, onChanged: (_) {}),
       ]),
+      'row' => const RowDemo(),
       'radio' => TrRadioGroup(
         options: const {0: '所有人可见', 1: '团队可见'},
         value: 0,
@@ -289,11 +291,11 @@ class _Sample extends StatelessWidget {
       ]),
       'filters' => SizedBox(
         height: 100,
-        child: FloatingFilters(
+        child: TrFloatingFilters(
           const [
-            FilterTab('全部', LucideIcons.inbox),
-            FilterTab('待办', LucideIcons.clock, badge: 3),
-            FilterTab('完成', LucideIcons.check),
+            TrFilterTab('全部', LucideIcons.inbox),
+            TrFilterTab('待办', LucideIcons.clock, badge: 3),
+            TrFilterTab('完成', LucideIcons.check),
           ],
           0,
           (_) {},
@@ -302,7 +304,7 @@ class _Sample extends StatelessWidget {
         ),
       ),
       'notice' => const TrNotice('已保存所有更改', tone: TrTone.success),
-      'empty' => const EmptyView('暂无数据', icon: LucideIcons.inbox),
+      'empty' => const TrEmptyView('暂无数据', icon: LucideIcons.inbox),
       'dialog' => TrCard(
         child: column([
           Text('删除草稿？', style: ui.title),

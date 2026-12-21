@@ -8,18 +8,18 @@ class MenuDemo extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      MenuRow(
+      TrMenuRow(
         '个人资料',
         leading: const Icon(LucideIcons.userRound, size: 18),
         trailing: const Icon(LucideIcons.chevronRight, size: 16),
         onTap: () => showTrToast(context, '打开个人资料'),
       ),
-      const Divider(),
-      MenuRow(
+      const TrDivider(),
+      TrMenuRow(
         '退出登录',
         destructive: true,
         leading: const Icon(LucideIcons.logOut, size: 18),
-        onTap: () => confirm(context, '退出登录？', '再次使用时需要重新登录。', '退出'),
+        onTap: () => showTrConfirm(context, '退出登录？', '再次使用时需要重新登录。', '退出'),
       ),
     ],
   );

@@ -16,7 +16,7 @@ class _PasswordDemoState extends State<PasswordDemo> {
   }
 
   @override
-  Widget build(BuildContext context) => PasswordField(
+  Widget build(BuildContext context) => TrPasswordField(
     controller: password,
     onSubmit: () =>
         showTrToast(context, password.text.isEmpty ? '请输入密码' : '仅演示提交操作'),

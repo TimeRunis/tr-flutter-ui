@@ -45,7 +45,7 @@ class _MasonryDemoState extends State<MasonryDemo> {
       height: 400,
       child: Column(
         children: [
-          Tabs(
+          TrTabs(
             _animationLabels,
             _animation,
             (index) => setState(() => _animation = index),
@@ -102,7 +102,7 @@ class _MasonryDemoState extends State<MasonryDemo> {
                     onLoadMore: _loadMore,
                     hasMore: _hasMore,
                     loading: _loading,
-                    empty: const EmptyView('暂无内容', icon: LucideIcons.image),
+                    empty: const TrEmptyView('暂无内容', icon: LucideIcons.image),
                   ),
                 ),
               ),

@@ -12,7 +12,7 @@ class AppBarDemo extends StatelessWidget {
       height: 56,
       child: TrAppBar(
         '资源库',
-        leading: ToolButton(
+        leading: TrToolButton(
           LucideIcons.menu,
           '目录',
           () => showTrDrawer<void>(
@@ -23,7 +23,11 @@ class AppBarDemo extends StatelessWidget {
           ),
         ),
         actions: [
-          ToolButton(LucideIcons.star, '收藏', () => showTrToast(context, '已收藏')),
+          TrToolButton(
+            LucideIcons.star,
+            '收藏',
+            () => showTrToast(context, '已收藏'),
+          ),
         ],
       ),
     ),

@@ -203,7 +203,7 @@ class _TrMasonryState extends State<TrMasonry>
           child: TrProgress(label: '正在加载'),
         );
       } else if (error != null) {
-        footer = ErrorLine(error, retry: widget.onRetry ?? widget.onLoadMore);
+        footer = TrErrorLine(error, retry: widget.onRetry ?? widget.onLoadMore);
       } else if (widget.onLoadMore != null &&
           !widget.hasMore &&
           widget.endLabel != null) {
@@ -236,7 +236,7 @@ class _TrMasonryState extends State<TrMasonry>
           if (widget.loading) {
             state = const TrProgress(label: '正在加载');
           } else if (error != null) {
-            state = ErrorLine(
+            state = TrErrorLine(
               error,
               retry: widget.onRetry ?? widget.onLoadMore,
             );
@@ -305,6 +305,90 @@ class _TrMasonryState extends State<TrMasonry>
               ? duration
               : Duration.zero,
           child: scrollView,
+        );
+      },
+    );
+  }
+}
+
+/// A sliver version of [TrMasonry] for use inside an existing
+/// [CustomScrollView].
+///
+/// It keeps the same column calculation, natural item heights and reflow
+/// animation, but leaves scrolling, page headers and load-more footers to the
+/// parent. [TrMasonryAnimation.reflow] is supported; the fade animation is
+/// specific to the complete [TrMasonry] widget.
+class TrMasonrySliver extends StatefulWidget {
+  const TrMasonrySliver({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.minWidth = 200,
+    this.maxColumns = 4,
+    this.gap = 12,
+    this.animation = TrMasonryAnimation.reflow,
+  }) : assert(itemCount >= 0),
+       assert(minWidth > 0),
+       assert(maxColumns > 0),
+       assert(gap >= 0);
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final double minWidth;
+  final int maxColumns;
+  final double gap;
+  final TrMasonryAnimation animation;
+
+  @override
+  State<TrMasonrySliver> createState() => _TrMasonrySliverState();
+}
+
+class _TrMasonrySliverState extends State<TrMasonrySliver>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _reflowController = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+  late final _MasonryReflow _reflow = _MasonryReflow(_reflowController);
+
+  @override
+  void dispose() {
+    _reflowController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = context.feedbackTime;
+    final reflow = widget.animation == TrMasonryAnimation.reflow;
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final innerWidth = constraints.crossAxisExtent;
+        final columns = innerWidth.isFinite
+            ? ((innerWidth + widget.gap) / (widget.minWidth + widget.gap))
+                  .floor()
+                  .clamp(1, widget.maxColumns)
+            : widget.maxColumns;
+        final grid = SliverMasonryGrid.count(
+          crossAxisCount: columns,
+          mainAxisSpacing: widget.gap,
+          crossAxisSpacing: widget.gap,
+          childCount: widget.itemCount,
+          itemBuilder: reflow
+              ? (context, index) => _ReflowItem(
+                  reflow: _reflow,
+                  index: index,
+                  child: widget.itemBuilder(context, index),
+                )
+              : widget.itemBuilder,
+        );
+        if (!reflow) return grid;
+        return _ReflowSliver(
+          reflow: _reflow,
+          columns: columns,
+          gap: widget.gap,
+          duration: duration,
+          child: grid,
         );
       },
     );

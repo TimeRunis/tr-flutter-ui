@@ -5,10 +5,10 @@ import 'theme.dart';
 import 'motion.dart';
 import 'panel_transition.dart';
 
-export 'panel_transition.dart' show PanelAnchor, showPanel;
+export 'panel_transition.dart' show TrPanelAnchor, showTrPanel;
 
-class PresenceDot extends StatelessWidget {
-  const PresenceDot(this.online, {super.key});
+class TrPresenceDot extends StatelessWidget {
+  const TrPresenceDot(this.online, {super.key});
   final bool online;
   @override
   Widget build(BuildContext context) => Semantics(
@@ -25,8 +25,8 @@ class PresenceDot extends StatelessWidget {
   );
 }
 
-class Avatar extends StatelessWidget {
-  const Avatar(
+class TrAvatar extends StatelessWidget {
+  const TrAvatar(
     this.name, {
     super.key,
     this.size = 36,
@@ -62,7 +62,7 @@ class Avatar extends StatelessWidget {
               width: size,
               height: size,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Avatar(name, size: size, icon: icon),
+              errorBuilder: (_, _, _) => TrAvatar(name, size: size, icon: icon),
             ),
       );
     }
@@ -92,8 +92,8 @@ class Avatar extends StatelessWidget {
   }
 }
 
-class ToolButton extends StatelessWidget {
-  const ToolButton(
+class TrToolButton extends StatelessWidget {
+  const TrToolButton(
     this.icon,
     this.hint,
     this.onTap, {
@@ -117,8 +117,8 @@ class ToolButton extends StatelessWidget {
   );
 }
 
-class Busy extends StatelessWidget {
-  const Busy({super.key, this.size = 20});
+class TrBusy extends StatelessWidget {
+  const TrBusy({super.key, this.size = 20});
   final double size;
   @override
   Widget build(BuildContext context) => Center(
@@ -129,8 +129,8 @@ class Busy extends StatelessWidget {
   );
 }
 
-class EmptyView extends StatelessWidget {
-  const EmptyView(this.title, {super.key, this.hint, this.icon, this.action});
+class TrEmptyView extends StatelessWidget {
+  const TrEmptyView(this.title, {super.key, this.hint, this.icon, this.action});
   final String title;
   final String? hint;
   final IconData? icon;
@@ -172,8 +172,8 @@ class EmptyView extends StatelessWidget {
   }
 }
 
-class ErrorLine extends StatelessWidget {
-  const ErrorLine(this.text, {super.key, this.retry});
+class TrErrorLine extends StatelessWidget {
+  const TrErrorLine(this.text, {super.key, this.retry});
   final String text;
   final VoidCallback? retry;
   @override
@@ -196,8 +196,8 @@ class ErrorLine extends StatelessWidget {
   );
 }
 
-class Tabs extends StatelessWidget {
-  const Tabs(this.labels, this.selected, this.onSelect, {super.key});
+class TrTabs extends StatelessWidget {
+  const TrTabs(this.labels, this.selected, this.onSelect, {super.key});
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelect;
@@ -239,27 +239,31 @@ class Tabs extends StatelessWidget {
             children: [
               for (var i = 0; i < labels.length; i++)
                 Expanded(
-                  child: Semantics(
-                    selected: i == selected,
-                    child: TextButton(
-                      onPressed: () => onSelect(i),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: EdgeInsets.zero,
-                        foregroundColor: i == selected
-                            ? context.accent
-                            : ui.muted,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(9),
+                  child: Padding(
+                    key: ValueKey('tab-inset-$i'),
+                    padding: const EdgeInsets.all(2),
+                    child: Semantics(
+                      selected: i == selected,
+                      child: TextButton(
+                        onPressed: () => onSelect(i),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 36),
+                          padding: EdgeInsets.zero,
+                          foregroundColor: i == selected
+                              ? context.accent
+                              : ui.muted,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(9),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        labels[i],
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: i == selected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+                        child: Text(
+                          labels[i],
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: i == selected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
                         ),
                       ),
                     ),
@@ -273,8 +277,8 @@ class Tabs extends StatelessWidget {
   }
 }
 
-class PanelDialog extends StatelessWidget {
-  const PanelDialog(this.title, this.body, {super.key});
+class TrPanelDialog extends StatelessWidget {
+  const TrPanelDialog(this.title, this.body, {super.key});
   final String title;
   final Widget body;
   @override
@@ -283,7 +287,7 @@ class PanelDialog extends StatelessWidget {
     elevation: 0,
     insetAnimationDuration: context.feedbackTime,
     insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-    child: PanelSurface(
+    child: TrPanelSurface(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: SingleChildScrollView(
@@ -295,7 +299,11 @@ class PanelDialog extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: Text(title, style: context.ui.title)),
-                  ToolButton(LucideIcons.x, '关闭', () => Navigator.pop(context)),
+                  TrToolButton(
+                    LucideIcons.x,
+                    '关闭',
+                    () => Navigator.pop(context),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -308,7 +316,7 @@ class PanelDialog extends StatelessWidget {
   );
 }
 
-Future<bool> confirm(
+Future<bool> showTrConfirm(
   BuildContext context,
   String title,
   String detail,

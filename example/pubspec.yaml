@@ -25,6 +25,7 @@ flutter:
     - lib/demos/
     - assets/OFL.txt
     - assets/agent.md
+    - assets/tray.png
   fonts:
     - family: Noto Sans CJK SC
       fonts:

@@ -17,7 +17,7 @@ class DrawerDemo extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final option in ['按名称', '按创建时间', '按大小'])
-                MenuRow(option, onTap: () => Navigator.pop(ctx, option)),
+                TrMenuRow(option, onTap: () => Navigator.pop(ctx, option)),
             ],
           ),
         );

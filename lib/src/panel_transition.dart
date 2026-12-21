@@ -5,8 +5,8 @@ import 'theme.dart';
 
 /// The element identifies the exact trigger, even when the same user appears
 /// multiple times in a list. A sibling Hero in the panel avoids nesting heroes.
-class PanelAnchor extends StatelessWidget {
-  const PanelAnchor({super.key, required this.builder});
+class TrPanelAnchor extends StatelessWidget {
+  const TrPanelAnchor({super.key, required this.builder});
   final WidgetBuilder builder;
 
   @override
@@ -21,12 +21,12 @@ class PanelAnchor extends StatelessWidget {
 
 RectTween _bounds(Rect? begin, Rect? end) => RectTween(begin: begin, end: end);
 
-Future<T?> showPanel<T>({
+Future<T?> showTrPanel<T>({
   required BuildContext context,
   required WidgetBuilder builder,
 }) {
   final duration = context.motion;
-  if (context.widget is! PanelAnchor || duration == Duration.zero) {
+  if (context.widget is! TrPanelAnchor || duration == Duration.zero) {
     return showDialog<T>(
       context: context,
       builder: builder,
@@ -85,8 +85,8 @@ class _PanelFlight extends InheritedWidget {
 
 /// Only the rounded surface flies in the root overlay. The live form stays in
 /// its own route, retaining focus, controllers and scroll position throughout.
-class PanelSurface extends StatelessWidget {
-  const PanelSurface({super.key, required this.child});
+class TrPanelSurface extends StatelessWidget {
+  const TrPanelSurface({super.key, required this.child});
   final Widget child;
 
   @override
@@ -130,7 +130,7 @@ class PanelSurface extends StatelessWidget {
             child: const SizedBox.expand(),
           ),
         ),
-        MotionBuilder(
+        TrMotionBuilder(
           animation: flight.animation,
           child: surface,
           builder: (t, child) {

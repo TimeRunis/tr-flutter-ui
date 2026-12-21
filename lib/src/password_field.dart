@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'controls.dart';
 
-class PasswordField extends StatefulWidget {
-  const PasswordField({
+class TrPasswordField extends StatefulWidget {
+  const TrPasswordField({
     super.key,
     required this.controller,
     required this.onSubmit,
@@ -18,10 +18,10 @@ class PasswordField extends StatefulWidget {
   final String? hint;
   final bool enabled, newPassword, next;
   @override
-  State<PasswordField> createState() => _PasswordFieldState();
+  State<TrPasswordField> createState() => _PasswordFieldState();
 }
 
-class _PasswordFieldState extends State<PasswordField> {
+class _PasswordFieldState extends State<TrPasswordField> {
   bool hidden = true;
   @override
   Widget build(BuildContext context) => TextField(
@@ -38,7 +38,7 @@ class _PasswordFieldState extends State<PasswordField> {
     decoration: InputDecoration(
       hintText: widget.hint ?? (widget.newPassword ? '新密码' : '密码'),
       prefixIcon: const Icon(LucideIcons.lockKeyhole, size: 18),
-      suffixIcon: ToolButton(
+      suffixIcon: TrToolButton(
         hidden ? LucideIcons.eye : LucideIcons.eyeOff,
         hidden ? '显示密码' : '隐藏密码',
         () => setState(() => hidden = !hidden),

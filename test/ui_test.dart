@@ -1,17 +1,18 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tr_flutter_ui/tr_flutter_ui.dart';
 
 Widget app(Widget body, {bool dark = false}) => MaterialApp(
-  theme: Palette(dark).theme,
+  theme: TrPalette(dark).theme,
   home: Scaffold(
     body: Center(child: SizedBox(width: 320, child: body)),
   ),
 );
 
 void main() {
-  test('Palette and contrast follow the client defaults', () {
-    const light = Palette(false), dark = Palette(true);
+  test('TrPalette and contrast follow the client defaults', () {
+    const light = TrPalette(false), dark = TrPalette(true);
     expect(light.canvas, Colors.white);
     expect(light.panel, const Color(0xfff7f7f7));
     expect(dark.panel, const Color(0xff141414));
@@ -44,6 +45,61 @@ void main() {
       final ratio = (a > b ? a + .05 : b + .05) / (a > b ? b + .05 : a + .05);
       expect(ratio, greaterThanOrEqualTo(4));
     }
+  });
+
+  testWidgets('Divider keeps horizontal inset around the line', (tester) async {
+    await tester.pumpWidget(app(const TrDivider()));
+    final inset = tester.widget<Padding>(
+      find.ancestor(of: find.byType(Divider), matching: find.byType(Padding)),
+    );
+    expect(inset.padding, const EdgeInsets.symmetric(horizontal: 16));
+    final verticalMargins = tester.widgetList<SizedBox>(
+      find.descendant(
+        of: find.byType(TrDivider),
+        matching: find.byType(SizedBox),
+      ),
+    );
+    expect(verticalMargins.map((margin) => margin.height), [16, 1, 16]);
+    expect(tester.getSize(find.byType(Divider)).width, 288);
+    expect(tester.getSize(find.byType(Divider)).height, 1);
+  });
+
+  testWidgets('Floating filter keeps hover color inside the tab margin', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        SizedBox(
+          height: 300,
+          child: TrFloatingFilters(
+            const [
+              TrFilterTab('全部', LucideIcons.layers),
+              TrFilterTab('收藏', LucideIcons.star),
+            ],
+            0,
+            (_) {},
+            glass: false,
+            pageBuilder: (_, index) => Center(child: Text('页面 $index')),
+          ),
+        ),
+      ),
+    );
+    final secondTab = find.byKey(const ValueKey('floating-tab-1'));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(secondTab));
+    await tester.pump();
+    final hover = find.byKey(const ValueKey('floating-hover-background'));
+    expect(hover, findsOneWidget);
+    expect(
+      tester.getRect(hover).width,
+      lessThan(tester.getRect(secondTab).width),
+    );
+    expect(
+      tester.getRect(hover).height,
+      lessThan(tester.getRect(secondTab).height),
+    );
+    await mouse.removePointer();
   });
 
   testWidgets('Custom primary fill keeps a legible foreground', (tester) async {
@@ -573,7 +629,7 @@ void main() {
             itemBuilder: (_, index) => SizedBox(
               key: ValueKey('motion-$index'),
               height: heights[index],
-              child: Text('Motion $index'),
+              child: Text('TrMotion $index'),
             ),
           ),
         ),
@@ -736,7 +792,7 @@ void main() {
     final text = TextEditingController();
     addTearDown(text.dispose);
     await tester.pumpWidget(
-      app(PasswordField(controller: text, onSubmit: () {}), dark: true),
+      app(TrPasswordField(controller: text, onSubmit: () {}), dark: true),
     );
     expect(
       tester.widget<TextField>(find.byType(TextField)).obscureText,
@@ -775,7 +831,7 @@ void main() {
       isNull,
     );
   });
-  testWidgets('Tabs uses one sliding thumb inside a shared track', (
+  testWidgets('TrTabs uses one sliding thumb inside a shared track', (
     tester,
   ) async {
     var selected = 0;
@@ -787,7 +843,7 @@ void main() {
             child: SizedBox(
               width: 240,
               child: StatefulBuilder(
-                builder: (_, setState) => Tabs(
+                builder: (_, setState) => TrTabs(
                   const ['全部', '待办', '完成'],
                   selected,
                   (index) => setState(() => selected = index),
@@ -799,7 +855,7 @@ void main() {
       ),
     );
     final thumb = find.descendant(
-      of: find.byType(Tabs),
+      of: find.byType(TrTabs),
       matching: find.byType(AnimatedAlign),
     );
     expect(
@@ -810,7 +866,7 @@ void main() {
       tester
           .widget<FractionallySizedBox>(
             find.descendant(
-              of: find.byType(Tabs),
+              of: find.byType(TrTabs),
               matching: find.byType(FractionallySizedBox),
             ),
           )
@@ -818,10 +874,20 @@ void main() {
       closeTo(1 / 3, 1e-9),
     );
     for (final button in tester.widgetList<TextButton>(
-      find.descendant(of: find.byType(Tabs), matching: find.byType(TextButton)),
+      find.descendant(
+        of: find.byType(TrTabs),
+        matching: find.byType(TextButton),
+      ),
     )) {
       expect(button.style?.backgroundColor?.resolve({}), isNull);
+      expect(
+        button.style?.overlayColor?.resolve({WidgetState.hovered}),
+        isNot(Colors.transparent),
+      );
     }
+    expect(find.byKey(const ValueKey('tab-inset-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tab-inset-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tab-inset-2')), findsOneWidget);
     await tester.tap(find.text('待办'));
     await tester.pump();
     expect(selected, 1);
@@ -845,8 +911,19 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byType(DropdownButton<int>));
+      await tester.tap(find.byType(MenuAnchor));
       await tester.pumpAndSettle();
+      expect(find.byType(MenuItemButton), findsNWidgets(2));
+      expect(find.byType(TrRow), findsNWidgets(2));
+      final itemInset = tester.widget<Padding>(
+        find
+            .ancestor(
+              of: find.byType(MenuItemButton).first,
+              matching: find.byType(Padding),
+            )
+            .first,
+      );
+      expect(itemInset.padding, const EdgeInsets.all(4));
       await tester.tap(find.text('静默').last);
       await tester.pumpAndSettle();
       expect(chosen, 2);
@@ -872,7 +949,7 @@ void main() {
     for (final disabled in [true, false]) {
       await tester.pumpWidget(
         app(
-          MotionScope(
+          TrMotionScope(
             duration: const Duration(seconds: 1),
             child: MediaQuery(
               data: MediaQueryData(disableAnimations: disabled),
@@ -896,7 +973,7 @@ void main() {
           builder: (context) => TrButton(
             '操作',
             onPressed: () async {
-              result = await confirm(context, '删除草稿？', '删除后无法恢复', '删除');
+              result = await showTrConfirm(context, '删除草稿？', '删除后无法恢复', '删除');
             },
           ),
         ),
@@ -972,7 +1049,7 @@ void main() {
         tester.widget<FilterChip>(find.byType(FilterChip).last).onSelected,
         isNull,
       );
-      await tester.tap(find.text('A'));
+      await tester.tap(find.byType(FilterChip).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('C'));
       await tester.pumpAndSettle();
@@ -1222,6 +1299,17 @@ void main() {
     );
     await tester.tap(find.byTooltip('更多操作'));
     await tester.pumpAndSettle();
+    expect(find.byType(TrRow), findsNWidgets(2));
+    expect(find.byType(MenuItemButton), findsNWidgets(2));
+    final itemInset = tester.widget<Padding>(
+      find
+          .ancestor(
+            of: find.byType(MenuItemButton).first,
+            matching: find.byType(Padding),
+          )
+          .first,
+    );
+    expect(itemInset.padding, const EdgeInsets.all(4));
     await tester.tap(find.text('two'));
     await tester.pumpAndSettle();
     expect(selected, isNull);

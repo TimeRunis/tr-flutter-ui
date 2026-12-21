@@ -17,7 +17,7 @@ class SheetDemo extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final name in ['PDF', 'PNG', 'SVG'])
-                MenuRow(name, onTap: () => Navigator.pop(ctx, name)),
+                TrMenuRow(name, onTap: () => Navigator.pop(ctx, name)),
             ],
           ),
         );

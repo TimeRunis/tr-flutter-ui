@@ -82,7 +82,7 @@ void main() {
         'TrCheckbox',
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(MenuRow, '复选框'));
+      await tester.tap(find.widgetWithText(TrMenuRow, '复选框'));
       await tester.pumpAndSettle();
       expect(find.text('全选'), findsOneWidget);
       await tester.tap(find.text('全选'));
@@ -115,10 +115,10 @@ void main() {
     await route('/dialog');
     await tester.tap(find.text('编辑名称'));
     await tester.pumpAndSettle();
-    expect(find.byType(PanelDialog), findsOneWidget);
+    expect(find.byType(TrPanelDialog), findsOneWidget);
     await tester.tap(find.byTooltip('关闭'));
     await tester.pumpAndSettle();
-    expect(find.byType(PanelDialog), findsNothing);
+    expect(find.byType(TrPanelDialog), findsNothing);
     await route('/examples');
     await tester.tap(find.byKey(const ValueKey('login')));
     await tester.pumpAndSettle();
@@ -159,6 +159,52 @@ void main() {
       expect(find.text('1 / 3'), findsOneWidget);
     },
   );
+  testWidgets('Row is registered, padded, selectable and works when disabled', (
+    tester,
+  ) async {
+    var taps = 0;
+    bool selected = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (_, update) => TrRow(
+              title: const Text('本地数据'),
+              subtitle: const Text('只在此设备保留'),
+              leading: const Icon(LucideIcons.history),
+              trailing: const Icon(LucideIcons.chevronDown),
+              selected: selected,
+              onTap: () => update(() {
+                taps++;
+                selected = !selected;
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(TrRow)).height, greaterThanOrEqualTo(64));
+    await tester.tap(find.text('本地数据'));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+    expect(tester.widget<TrRow>(find.byType(TrRow)).selected, isTrue);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(dark: true),
+        home: Scaffold(
+          body: TrRow(
+            title: const Text('禁用状态'),
+            enabled: false,
+            onTap: () => taps++,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('禁用状态'));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
   for (final item in entries) {
     testWidgets('${item.id} fits the narrow detail page in both themes', (
       tester,
@@ -167,7 +213,7 @@ void main() {
       for (final dark in [false, true]) {
         await tester.pumpWidget(
           MaterialApp(
-            theme: Palette(dark).theme,
+            theme: TrPalette(dark).theme,
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(dark ? 1.4 : 1)),

@@ -118,8 +118,8 @@ class TrPagination extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (edges)
-            ToolButton(LucideIcons.chevronsLeft, '首页', go(1), size: 17),
-          ToolButton(LucideIcons.chevronLeft, '上一页', go(page - 1), size: 17),
+            TrToolButton(LucideIcons.chevronsLeft, '首页', go(1), size: 17),
+          TrToolButton(LucideIcons.chevronLeft, '上一页', go(page - 1), size: 17),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Semantics(
@@ -134,9 +134,9 @@ class TrPagination extends StatelessWidget {
               ),
             ),
           ),
-          ToolButton(LucideIcons.chevronRight, '下一页', go(page + 1), size: 17),
+          TrToolButton(LucideIcons.chevronRight, '下一页', go(page + 1), size: 17),
           if (edges)
-            ToolButton(
+            TrToolButton(
               LucideIcons.chevronsRight,
               '末页',
               go(pageCount),

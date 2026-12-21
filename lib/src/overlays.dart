@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'controls.dart';
 import 'motion.dart';
+import 'row.dart';
 import 'theme.dart';
 
 class TrPopupMenu<T extends Object> extends StatelessWidget {
@@ -21,24 +22,78 @@ class TrPopupMenu<T extends Object> extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<T>(
-    enabled: onSelected != null && items.isNotEmpty,
-    icon: Icon(icon, size: 19),
-    tooltip: tooltip,
-    onSelected: onSelected,
-    position: PopupMenuPosition.under,
-    elevation: 4,
-    shadowColor: Colors.black26,
-    popUpAnimationStyle: AnimationStyle(duration: context.feedbackTime),
-    itemBuilder: (_) => [
-      for (final entry in items.entries)
-        PopupMenuItem<T>(
-          value: entry.key,
-          enabled: !disabled.contains(entry.key),
-          child: Text(entry.value, style: const TextStyle(fontSize: 14)),
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final enabled = onSelected != null && items.isNotEmpty;
+    return MenuAnchor(
+      animated: true,
+      alignmentOffset: const Offset(0, 4),
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(ui.canvas),
+        shadowColor: const WidgetStatePropertyAll(Colors.black26),
+        elevation: const WidgetStatePropertyAll(4),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            side: BorderSide(color: ui.line),
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
-    ],
-  );
+      ),
+      menuChildren: [
+        for (final entry in items.entries)
+          Padding(
+            padding: const EdgeInsets.all(4),
+            child: MenuItemButton(
+              onPressed: enabled && !disabled.contains(entry.key)
+                  ? () => onSelected!(entry.key)
+                  : null,
+              clipBehavior: Clip.antiAlias,
+              style: ButtonStyle(
+                padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                minimumSize: const WidgetStatePropertyAll(Size(184, 44)),
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              child: SizedBox(
+                width: 184,
+                child: TrRow(
+                  title: Text(
+                    entry.value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  enabled: !disabled.contains(entry.key),
+                  minHeight: 44,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+            ),
+          ),
+      ],
+      builder: (context, controller, child) => TrToolButton(
+        icon,
+        tooltip,
+        enabled
+            ? () {
+                if (controller.isOpen) {
+                  controller.close();
+                } else {
+                  controller.open();
+                }
+              }
+            : null,
+      ),
+    );
+  }
 }
 
 class TrTooltip extends StatelessWidget {
@@ -89,7 +144,7 @@ class _PanelBody extends StatelessWidget {
                 child: Text(title, style: context.ui.title),
               ),
             ),
-            ToolButton(LucideIcons.x, '关闭', () => Navigator.pop(context)),
+            TrToolButton(LucideIcons.x, '关闭', () => Navigator.pop(context)),
           ],
         ),
         const SizedBox(height: 12),
@@ -122,7 +177,7 @@ Future<T?> showTrDrawer<T>(
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.black38,
     transitionDuration: context.motion,
-    transitionBuilder: (_, animation, _, child) => MotionBuilder(
+    transitionBuilder: (_, animation, _, child) => TrMotionBuilder(
       animation: animation,
       child: child,
       builder: (t, child) => FractionalTranslation(

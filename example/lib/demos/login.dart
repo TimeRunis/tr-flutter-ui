@@ -55,14 +55,14 @@ class _LoginDemoState extends State<LoginDemo> {
             textInputAction: TextInputAction.next,
           ),
           const SizedBox(height: 12),
-          PasswordField(
+          TrPasswordField(
             controller: password,
             onSubmit: submit,
             enabled: !waiting,
           ),
           const SizedBox(height: 20),
           TrButton('登录', onPressed: submit, loading: waiting),
-          if (error != null) ErrorLine(error!),
+          if (error != null) TrErrorLine(error!),
         ],
       ),
     ),

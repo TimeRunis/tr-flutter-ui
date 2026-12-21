@@ -26,16 +26,16 @@ Color readableAccent(Color color, Color surface) {
   return target;
 }
 
-class Palette extends ThemeExtension<Palette> {
+class TrPalette extends ThemeExtension<TrPalette> {
   final bool dark;
   final Color? background;
-  const Palette(this.dark, [this.background]);
+  const TrPalette(this.dark, [this.background]);
 
   @override
-  Palette copyWith({bool? dark, Color? background}) =>
-      Palette(dark ?? this.dark, background ?? this.background);
+  TrPalette copyWith({bool? dark, Color? background}) =>
+      TrPalette(dark ?? this.dark, background ?? this.background);
   @override
-  Palette lerp(Palette? other, double t) =>
+  TrPalette lerp(TrPalette? other, double t) =>
       other == null || t < .5 ? this : other;
 
   Color get canvas =>
@@ -165,10 +165,10 @@ class Palette extends ThemeExtension<Palette> {
   }
 }
 
-extension ColorsOf on BuildContext {
-  Palette get ui =>
-      Theme.of(this).extension<Palette>() ??
-      Palette(Theme.of(this).brightness == Brightness.dark);
+extension TrColorsOf on BuildContext {
+  TrPalette get ui =>
+      Theme.of(this).extension<TrPalette>() ??
+      TrPalette(Theme.of(this).brightness == Brightness.dark);
   Color get accent => Theme.of(this).colorScheme.primary;
   Color get highlight => accent == ui.ink
       ? (ui.dark ? const Color(0xff64b1ff) : const Color(0xff006cde))
@@ -183,7 +183,7 @@ extension ColorsOf on BuildContext {
 
 /// Builds a theme with readable text while preserving the requested button fill.
 ThemeData trTheme({bool dark = false, Color? background, Color? primary}) {
-  final ui = Palette(
+  final ui = TrPalette(
     background == null ? dark : readableOn(background) == Colors.white,
     background,
   );

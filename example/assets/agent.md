@@ -10,29 +10,35 @@
 
 ## 操作与布局
 
-- 主操作用 `TrButton('保存', onPressed: save, loading: busy)`，次操作用 TrButtonStyle.secondary，轻操作用 ghost，危险操作用 danger。需要固定文字色时传 foregroundColor；默认按填充色自动选择对比色。图标按钮用 `ToolButton(LucideIcons.search, '搜索', openSearch)`，文字导航用 TrLink。
-- 响应式布局用 TrGrid，指定 minWidth、gap 与 maxColumns。TrDivider 用于分隔区域。内容容器用 TrCard，按需设置 selected 和 onTap。收起详情用 TrAccordion，多个面板可共用一个展开下标。
-- 无限瀑布流用 TrMasonry，需给有限高度；itemBuilder 返回自然高度的子项，并通过 onLoadMore、hasMore 与 loading 加载下一页。宽度变化默认淡入，animation 可设为 reflow 逐项重排或 none。
-- 列表项使用 MenuRow，长列表使用 FastScrollView 并传入 slivers。滚动视图和 FloatingFilters 需要有限高度。
+- 主操作用 `TrButton('保存', onPressed: save, loading: busy)`，次操作用 TrButtonStyle.secondary，轻操作用 ghost，危险操作用 danger。需要固定文字色时传 foregroundColor；默认按填充色自动选择对比色。图标按钮用 `TrToolButton(LucideIcons.search, '搜索', openSearch)`，文字导航用 TrLink。
+- 响应式布局用 TrGrid，指定 minWidth、gap 与 maxColumns。重复的信息行用 TrRow，统一管理标题、副标题、首尾内容、内边距、最小高度和选中背景；行间距用 Wrap、Column 或 ListView 控制。操作菜单行用 TrMenuRow，菜单分组使用 TrDivider。弹出菜单与下拉选择项使用 TrRow 统一内边距和 hover 高亮区域，hover 区域四周各内缩 4 像素。TrDivider 默认左右各留 16 像素边距、上下各留 16 像素间距，可通过 horizontalInset 与 spacing 调整。内容容器用 TrCard，按需设置 selected 和 onTap。收起详情用 TrAccordion，多个面板可共用一个展开下标。
+- 无限瀑布流用 TrMasonry，需给有限高度；itemBuilder 返回自然高度的子项，并通过 onLoadMore、hasMore 与 loading 加载下一页。宽度变化默认淡入，animation 可设为 reflow 逐项重排或 none。已有 CustomScrollView（例如需要把页头、瀑布流和底部一起滚动）时改用 TrMasonrySliver：它接收同一套 itemBuilder / minWidth / gap / animation，但不自己拥有滚动视图。
+- 操作菜单项使用 TrMenuRow，信息类行使用 TrRow。长列表使用 TrFastScrollView 并传入 slivers。滚动条在滚动时显示，停止操作 1 秒后渐隐。滚动视图和 TrFloatingFilters 需要有限高度。
+
+## 桌面窗口和托盘
+
+- 桌面顶层菜单用 TrMenuBar、TrMenuBarMenu 和 TrMenuBarAction。菜单项可传 shortcut 注册快捷键，shortcutLabel 显示快捷键文字。分组间插入 TrMenuBarAction.separator()。
+- 自绘桌面窗口用 TrWindowFrame。组件提供标题栏、边框和最小化、最大化、关闭按钮。onDragStart、onMinimize、onToggleMaximize 和 onClose 由应用连接到 window_manager 等窗口 API。child 需要位于有界高度内。
+- 系统托盘用 TrSystemTray，iconPath 指向打包资源或绝对路径。Windows、macOS 和 Linux 使用 tray_manager 创建原生图标和菜单。组件不占据 Flutter 布局空间。网页预览用 TrSystemTrayPreview。系统托盘菜单是操作系统原生菜单，颜色和 hover 样式由系统控制。
 
 ## 表单与选择
 
-- 普通文本用 TrInput，controller 与 initialValue 二选一。表单校验使用 Form 和 validator，多行输入设置 maxLines。密码用 PasswordField，搜索用 TrSearchField，输入候选用 TrAutocomplete<T>。参考 example/lib/demos/login.dart。
+- 普通文本用 TrInput，controller 与 initialValue 二选一。表单校验使用 Form 和 validator，多行输入设置 maxLines。密码用 TrPasswordField，搜索用 TrSearchField，输入候选用 TrAutocomplete<T>。参考 example/lib/demos/login.dart。
 - 即时开关用 TrSwitch，独立选项用 TrCheckbox，三态勾选启用 tristate。单选用 TrRadioGroup<T> 或 TrSelect<T>，多选用 TrMultiSelect<T>。options 是 Map<T, String>，多选 value 为 Set<T>。设置联动参考 example/lib/demos/settings.dart。
-- 整数步进用 TrStepper，连续数值用 TrSlider，区间用 TrRangeSlider，整星评分用 TrRating。颜色编辑用 ColorPicker，值为 HSVColor。
+- 整数步进用 TrStepper，连续数值用 TrSlider，区间用 TrRangeSlider，整星评分用 TrRating。颜色编辑用 TrColorPicker，值为 HSVColor。
 - TrDatePicker 接收 DateTime?，TrTimePicker 接收 TimeOfDay?，TrDateRangePicker 接收 DateTimeRange?。空值显示 hint，选择器确认后才调用 onChanged。应用自行处理时区和持久化。
 
 ## 导航与展示
 
-- 顶栏用 TrAppBar。普通底部和侧边导航用 TrNavigationBar 与 TrDestination，侧栏指定 Axis.vertical；需要悬浮玻璃底部导航时用 TrLiquidGlassNavigationBar（同一套 items / index / onChanged，配合 Scaffold.extendBody 和底部内容留白）。短标签分段用 Tabs，手势切页用 FloatingFilters。层级路径用 TrBreadcrumbs，流程用 TrSteps，低频操作用 TrPopupMenu<T>。
+- 顶栏用 TrAppBar。普通底部和侧边导航用 TrNavigationBar 与 TrDestination，侧栏指定 Axis.vertical。短标签分段用 TrTabs，按钮保留 hover 反馈并在轨道内缩进 2 像素；TrFloatingFilters 的 hover 高亮也缩进 2 像素。层级路径用 TrBreadcrumbs，流程用 TrSteps，低频操作用 TrPopupMenu<T>。
 - 表格用 TrTable<T> 和 TrColumn<T>，每列提供标签与单元格构建函数。指定 sortable 后在 onSort 中处理排序。同一数据集先筛选再排序再分页，改变筛选条件时重置页码。TrPagination 的页码从 1 开始，空列表隐藏分页。参考 example/lib/demos/records.dart。
 - 层级数据用 TrTree<T> 和 TrTreeNode<T>，为每个节点分配唯一值，分别维护展开集合和选中值。按时间排列的记录用 TrTimeline，滑动展示多项内容用 TrCarousel。
-- 头像用 Avatar 和 PresenceDot，状态用 TrTag 与 TrTone，数量用 TrBadge。数字为零时徽标自动隐藏。
+- 头像用 TrAvatar 和 TrPresenceDot，状态用 TrTag 与 TrTone，数量用 TrBadge。数字为零时徽标自动隐藏。
 
 ## 反馈与浮层
 
-- 加载占位用 TrSkeleton，等待用 Busy，可量化进度用 TrProgress，值在 0 到 1 之间。无数据用 EmptyView，可重试错误用 ErrorLine。持续提示用 TrNotice，短反馈用 showTrToast，悬停说明用 TrTooltip。
-- 对话框用 showPanel 与 PanelDialog，使用 PanelAnchor 时从 builder 获取触发上下文。需要确认的操作用 `await confirm(context, title, detail, action)`，返回 true 后再执行。
+- 加载占位用 TrSkeleton，等待用 TrBusy，可量化进度用 TrProgress，值在 0 到 1 之间。无数据用 TrEmptyView，可重试错误用 TrErrorLine。持续提示用 TrNotice，短反馈用 showTrToast，悬停说明用 TrTooltip。
+- 对话框用 showTrPanel 与 TrPanelDialog，使用 TrPanelAnchor 时从 builder 获取触发上下文。需要确认的操作用 `await showTrConfirm(context, title, detail, action)`，返回 true 后再执行。
 - 侧边面板用 showTrDrawer<T>，底部面板用 showTrSheet<T>。使用 builder 的上下文调用 Navigator.pop 返回选择值，取消会返回 null。面板内置滚动，内容适合用高度随内容变化的 Column。
 
 ## 视觉和状态
@@ -41,7 +47,7 @@
 - 文字需要随纯色背景自动对比时用 TrText，它识别最近的 Material、ColoredBox、DecoratedBox 或 Ink 背景；渐变、图片或自绘背景传 background，显式 color 或 style.color 优先。
 - 优先采用 4 的倍数作为间距。菜单行圆角 12，输入框 13，卡片 16，弹窗 24。标题使用 ui.heading 和 ui.title，辅助文字用 ui.caption。保留系统字体缩放，给图标操作提供语义说明，状态同时用文字表达。
 - 受控组件接收值和回调。可空操作回调传 null 表示禁用。页面管理异步任务与错误，提交时防止重复操作，失败保留用户输入。控制器与 FocusNode 由创建者释放，跨 await 后先检查 mounted。
-- 使用 context.motion 和 context.feedbackTime，尊重系统减少动画设置。页面级时长可通过 MotionScope 覆盖。
+- 使用 context.motion 和 context.feedbackTime，尊重系统减少动画设置。页面级时长可通过 TrMotionScope 覆盖。
 
 ## 增加组件和验收
 

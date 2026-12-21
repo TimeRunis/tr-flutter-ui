@@ -1,0 +1,57 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tr_flutter_ui/tr_flutter_ui.dart';
+
+void main() {
+  testWidgets('TrMasonrySliver 按自然高度分列，并随可用宽度重排', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 800);
+    addTearDown(tester.view.reset);
+
+    Widget app() => MaterialApp(
+      theme: trTheme(),
+      home: Scaffold(
+        body: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.all(12),
+              sliver: TrMasonrySliver(
+                minWidth: 120,
+                maxColumns: 3,
+                gap: 10,
+                itemCount: 4,
+                itemBuilder: (_, index) => SizedBox(
+                  key: ValueKey('ms-$index'),
+                  height: [40.0, 80.0, 60.0, 50.0][index],
+                  child: Text('$index'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    final r0 = tester.getRect(find.byKey(const ValueKey('ms-0')));
+    final r1 = tester.getRect(find.byKey(const ValueKey('ms-1')));
+    final r2 = tester.getRect(find.byKey(const ValueKey('ms-2')));
+    final r3 = tester.getRect(find.byKey(const ValueKey('ms-3')));
+    expect(r1.left, greaterThan(r0.right));
+    expect(r2.left, greaterThan(r1.right));
+    expect(r3.left, r0.left);
+    expect(r3.top, greaterThan(r0.bottom));
+
+    // Narrowing to one column triggers the reflow animation and settles cleanly.
+    tester.view.physicalSize = const Size(270, 800);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 30));
+    await tester.pumpAndSettle();
+    final narrow0 = tester.getRect(find.byKey(const ValueKey('ms-0')));
+    final narrow1 = tester.getRect(find.byKey(const ValueKey('ms-1')));
+    expect(narrow1.left, narrow0.left);
+    expect(narrow1.top, greaterThan(narrow0.bottom));
+    expect(tester.takeException(), isNull);
+  });
+}

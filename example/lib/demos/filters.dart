@@ -13,11 +13,11 @@ class _FiltersDemoState extends State<FiltersDemo> {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 220,
-    child: FloatingFilters(
+    child: TrFloatingFilters(
       const [
-        FilterTab('全部', LucideIcons.inbox),
-        FilterTab('待办', LucideIcons.clock, badge: 3),
-        FilterTab('完成', LucideIcons.check),
+        TrFilterTab('全部', LucideIcons.inbox),
+        TrFilterTab('待办', LucideIcons.clock, badge: 3),
+        TrFilterTab('完成', LucideIcons.check),
       ],
       index,
       (i) => setState(() => index = i),

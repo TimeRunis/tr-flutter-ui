@@ -23,7 +23,6 @@ import 'demos/grid.dart';
 import 'demos/input.dart';
 import 'demos/link.dart';
 import 'demos/login.dart';
-import 'demos/liquid_navigation.dart';
 import 'demos/masonry.dart';
 import 'demos/menu.dart';
 import 'demos/multi_select.dart';
@@ -37,6 +36,7 @@ import 'demos/radio.dart';
 import 'demos/range_slider.dart';
 import 'demos/rating.dart';
 import 'demos/records.dart';
+import 'demos/row.dart';
 import 'demos/scroll.dart';
 import 'demos/search.dart';
 import 'demos/select.dart';
@@ -57,8 +57,11 @@ import 'demos/toast.dart';
 import 'demos/tool_button.dart';
 import 'demos/tooltip.dart';
 import 'demos/tree.dart';
+import 'demos/menu_bar.dart';
+import 'demos/system_tray.dart';
+import 'demos/window_frame.dart';
 
-const groups = ['基础', '布局', '表单', '导航', '展示', '反馈', '案例'];
+const groups = ['基础', '布局', '表单', '导航', '展示', '反馈', '桌面', '案例'];
 
 class Entry {
   const Entry(
@@ -139,7 +142,7 @@ const entries = [
     'avatar',
     '展示',
     '头像',
-    'Avatar',
+    'TrAvatar',
     LucideIcons.circleUserRound,
     '姓名首字符作为默认头像。个人使用圆形，群组传入图标后显示为圆角方形。',
     {
@@ -147,7 +150,7 @@ const entries = [
       "size · double": "默认 36 逻辑像素。",
       "icon · IconData?": "群组图标，传入后改变裁剪形状。",
       "image / photo": "可传 ImageProvider 或自定义 Widget，photo 优先。",
-      "PresenceDot(bool)": "叠放于头像右下角，true 表示在线。",
+      "TrPresenceDot(bool)": "叠放于头像右下角，true 表示在线。",
     },
     AvatarDemo(),
   ),
@@ -170,7 +173,7 @@ const entries = [
     'tabs',
     '导航',
     '分段选择',
-    'Tabs',
+    'TrTabs',
     LucideIcons.panelsTopLeft,
     '单个背景轨道内的滑块式分段选择。等宽切换少量同级内容，选中状态由父组件维护。',
     {
@@ -219,7 +222,7 @@ const entries = [
     {
       "value · double?": "范围 0 到 1，null 表示进度未知。",
       "label · String?": "显示任务名和可计算的百分比。",
-      "Busy(size: 20)": "同类圆形等待指示器，默认直径 20。",
+      "TrBusy(size: 20)": "同类圆形等待指示器，默认直径 20。",
     },
     ProgressDemo(),
   ),
@@ -323,7 +326,7 @@ const entries = [
     'tool_button',
     '基础',
     '图标按钮',
-    'ToolButton',
+    'TrToolButton',
     LucideIcons.pointer,
     '工具栏里的紧凑操作。悬停或长按查看提示，试着切换星标。',
     {
@@ -341,8 +344,32 @@ const entries = [
     'TrDivider',
     LucideIcons.minus,
     '用细线划分相邻区域，可在中间插入说明。',
-    {"label · String?": "省略时显示连续横线。", "spacing · double": "上下留白各 16，可设为 0。"},
+    {
+      "label · String?": "省略时显示连续横线。",
+      "spacing · double": "上下留白各 16，可设为 0。",
+      "horizontalInset · double": "左右留白各 16，可设为 0。",
+    },
     DividerDemo(),
+  ),
+  Entry(
+    'row',
+    '布局',
+    '通用行容器',
+    'TrRow',
+    LucideIcons.panelTop,
+    '统一单行内容的内边距、最小高度、标题副标题层级与首尾对齐。点击查看选中状态。',
+    {
+      "title · Widget": "必填，主内容，可传入任意 Widget。",
+      "subtitle · Widget?": "可选，显示在主标题下方。",
+      "leading / trailing · Widget?": "可选，分别放在行首和行尾。",
+      "padding · EdgeInsetsGeometry": "内边距，默认为左右 12、上下 10。",
+      "spacing · double": "首尾区域和内容之间的间距，默认 12。",
+      "minHeight · double": "最小行高，默认 64。",
+      "selected / enabled · bool": "当前选中状态和是否允许点击。",
+      "onTap · VoidCallback?": "点击整行触发，传 null 时禁用点击。",
+      "borderRadius / backgroundColor / borderColor": "自定义圆角、背景和边框颜色。",
+    },
+    RowDemo(),
   ),
   Entry(
     'app_bar',
@@ -419,7 +446,7 @@ const entries = [
     'menu',
     '导航',
     '菜单行',
-    'MenuRow',
+    'TrMenuRow',
     LucideIcons.list,
     '统一设置列表的图标、点击区域和悬停圆角。危险操作使用独立颜色并二次确认。',
     {
@@ -436,7 +463,7 @@ const entries = [
     '弹出菜单',
     'TrPopupMenu',
     LucideIcons.ellipsis,
-    '把低频操作收纳到菜单中。禁用的条目仍会显示。',
+    '把低频操作收纳到有统一内缩和圆角 hover 高亮的菜单中。禁用的条目仍会显示。',
     {
       "items · Map<T, String>": "必填，从选项值到操作名称的映射。",
       "onSelected · ValueChanged<T>?": "必填，选择后返回键，传 null 禁用。",
@@ -449,11 +476,11 @@ const entries = [
     'filters',
     '导航',
     '浮动导航',
-    'FloatingFilters',
+    'TrFloatingFilters',
     LucideIcons.panelBottom,
     '点击底栏或左右拖动切换内容。放在有界高度内，为列表底部留出导航空间。',
     {
-      "tabs · List<FilterTab>": "位置参数，包含标题、图标和可选的 badge。",
+      "tabs · List<TrFilterTab>": "位置参数，包含标题、图标和可选的 badge。",
       "index / select": "选中下标和落定后的回调。",
       "pageBuilder · IndexedWidgetBuilder": "必填，按下标构建页面。",
       "glass · bool": "必填，开启玻璃效果。减少动画时停用折射动画。",
@@ -461,26 +488,58 @@ const entries = [
     FiltersDemo(),
   ),
   Entry(
-    'liquid_navigation',
-    '导航',
-    '液态玻璃导航',
-    'TrLiquidGlassNavigationBar',
-    LucideIcons.sparkles,
-    '悬浮的液态玻璃底部导航条，点击时由折射透镜滑向选中项。适合窄屏底部导航。',
+    'window_frame',
+    '桌面',
+    '自绘窗口边框',
+    'TrWindowFrame',
+    LucideIcons.appWindow,
+    '提供桌面标题栏、细边框和最小化、最大化、关闭按钮。窗口拖动和系统操作由宿主应用接入。',
     {
-      "items · List<TrDestination>": "必填，包含标签和图标。",
-      "index / onChanged": "必填，当前下标和切换回调。",
-      "maxWidth / height": "可选，最大宽度（默认 420）和导航条高度（默认 66）。",
+      "title · String": "必填，显示在标题栏左侧。",
+      "child · Widget": "必填，窗口内容，需要放在有界高度内。",
+      "leading / actions": "可选，标题图标与附加操作。",
+      "isMaximized": "控制最大化与还原图标。",
+      "onDragStart / onMinimize / onToggleMaximize / onClose": "连接宿主应用的窗口管理接口。",
     },
-    LiquidNavigationDemo(),
+    WindowFrameDemo(),
+  ),
+  Entry(
+    'menu_bar',
+    '桌面',
+    '桌面菜单栏',
+    'TrMenuBar',
+    LucideIcons.menu,
+    '提供桌面应用常见的顶层菜单、键盘导航、快捷键注册和快捷键文字提示。',
+    {
+      "menus · List<TrMenuBarMenu>": "必填，每项对应一个顶层菜单。",
+      "TrMenuBarMenu.items": "使用 TrMenuBarAction 定义命令，也可插入 separator。",
+      "shortcut · MenuSerializableShortcut?": "可选，注册键盘快捷键。",
+      "shortcutLabel · String?": "可选，显示给用户的快捷键文字。",
+    },
+    MenuBarDemo(),
+  ),
+  Entry(
+    'system_tray',
+    '桌面',
+    '系统托盘',
+    'TrSystemTray',
+    LucideIcons.panelBottomOpen,
+    '在 Windows、macOS 和 Linux 注册系统托盘图标与原生菜单，并提供可交互的页面预览。',
+    {
+      "iconPath · String": "必填，打包资源路径或绝对文件路径，支持 PNG 与 ICO。",
+      "tooltip · String": "悬停托盘图标时显示的文字。",
+      "items · List<TrTrayMenuItem>": "原生菜单操作，可通过 separator() 插入分隔线。",
+      "onError": "可选，接收图标和原生托盘初始化错误。",
+    },
+    SystemTrayDemo(),
   ),
   Entry(
     'scroll',
     '导航',
     '快速滚动',
-    'FastScrollView',
+    'TrFastScrollView',
     LucideIcons.listOrdered,
-    '适合长列表。拖动常驻滚动条快速定位，侧边留出独立操作区。',
+    '适合长列表。滚动时显示滚动条，停止操作 1 秒后淡出，侧边留出独立操作区。',
     {"slivers · List<Widget>": "必填，传入 SliverList 等 sliver。组件内部管理滚动控制器。"},
     ScrollDemo(),
   ),
@@ -490,7 +549,7 @@ const entries = [
     '下拉选择',
     'TrSelect',
     LucideIcons.chevronDown,
-    '在有限空间内完成单选。选项键用于保存，标签用于展示。',
+    '在统一行容器留白的菜单中完成单选。选项键用于保存，标签用于展示。',
     {
       "options · Map<T, String>": "必填，选项为空时自动禁用。",
       "value · T?": "必填，传入选项的键或 null。",
@@ -565,7 +624,7 @@ const entries = [
     'password',
     '表单',
     '密码框',
-    'PasswordField',
+    'TrPasswordField',
     LucideIcons.lockKeyhole,
     '密码默认隐藏。使用尾部按钮切换可见性，按回车体验提交。示例不发送或存储输入。',
     {
@@ -654,7 +713,7 @@ const entries = [
     'color',
     '表单',
     '取色器',
-    'ColorPicker',
+    'TrColorPicker',
     LucideIcons.pipette,
     '拖动色相条和明度面板，预览当前颜色。用 HSV 值保留灰度下的色相。',
     {
@@ -765,13 +824,13 @@ const entries = [
     'empty',
     '反馈',
     '空状态',
-    'EmptyView',
+    'TrEmptyView',
     LucideIcons.inbox,
     '区分无数据和加载失败。提供明确的下一步操作，或在错误行内重试。',
     {
       "title · String": "必填，居中显示。",
       "icon / hint / action": "可替换收件箱图标，补充说明和操作。",
-      "ErrorLine(text, retry: …)": "展示错误，可选重试回调。",
+      "TrErrorLine(text, retry: …)": "展示错误，可选重试回调。",
     },
     EmptyDemo(),
   ),
@@ -793,14 +852,14 @@ const entries = [
     'dialog',
     '反馈',
     '弹窗',
-    'PanelDialog',
+    'TrPanelDialog',
     LucideIcons.panelsRightBottom,
-    '用轻量面板承载短表单。将触发按钮包在 PanelAnchor 中，可以从点击位置展开。',
+    '用轻量面板承载短表单。将触发按钮包在 TrPanelAnchor 中，可以从点击位置展开。',
     {
-      "PanelDialog(title, body)": "必填标题和内容，面板最大宽度 420。",
-      "showPanel<T>": "传入 context 和 builder，await 返回 T?。",
-      "PanelAnchor.builder": "用 builder 的上下文作为触发位置。",
-      "confirm(context, title, detail, action)": "危险操作确认，取消或点遮罩返回 false。",
+      "TrPanelDialog(title, body)": "必填标题和内容，面板最大宽度 420。",
+      "showTrPanel<T>": "传入 context 和 builder，await 返回 T?。",
+      "TrPanelAnchor.builder": "用 builder 的上下文作为触发位置。",
+      "showTrConfirm(context, title, detail, action)": "危险操作确认，取消或点遮罩返回 false。",
     },
     DialogDemo(),
   ),
@@ -869,7 +928,7 @@ const entries = [
     '单列布局适合小屏幕。填写任意示例值体验校验和等待状态，请勿输入真实密码。',
     {
       "布局": "表单宽度上限 360，垂直间距 12 至 32。",
-      "表单": "TrInput 与 PasswordField 共享提交逻辑。",
+      "表单": "TrInput 与 TrPasswordField 共享提交逻辑。",
       "异步": "提交期间禁用控件，失败保留输入，等待结束后检查 mounted。",
     },
     LoginDemo(),

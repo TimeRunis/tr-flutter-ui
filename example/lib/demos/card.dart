@@ -16,7 +16,7 @@ class _CardDemoState extends State<CardDemo> {
     onTap: () => setState(() => selected = !selected),
     child: Row(
       children: [
-        const Avatar('产品设计', icon: LucideIcons.layers),
+        const TrAvatar('产品设计', icon: LucideIcons.layers),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

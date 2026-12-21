@@ -175,7 +175,7 @@ class _DocsShellState extends State<DocsShell> {
                         ),
                         child: Row(
                           children: [
-                            ToolButton(
+                            TrToolButton(
                               wide ? LucideIcons.panelLeft : LucideIcons.menu,
                               wide ? (collapsed ? '展开侧栏' : '收起侧栏') : '打开导航',
                               () {
@@ -226,14 +226,14 @@ class _DocsShellState extends State<DocsShell> {
                               ),
                             ),
                             if (!wide || collapsed)
-                              ToolButton(
+                              TrToolButton(
                                 LucideIcons.search,
                                 '搜索文档',
                                 search,
                                 size: 18,
                               ),
                             if (narrow)
-                              ToolButton(
+                              TrToolButton(
                                 LucideIcons.bot,
                                 'AI Agent 指南',
                                 () => go('agent'),
@@ -249,7 +249,7 @@ class _DocsShellState extends State<DocsShell> {
                                 child: VerticalDivider(color: ui.line),
                               ),
                             ],
-                            ToolButton(
+                            TrToolButton(
                               ui.dark ? LucideIcons.sun : LucideIcons.moon,
                               ui.dark ? '切换浅色' : '切换深色',
                               () => widget.setDark(!ui.dark),
@@ -508,7 +508,7 @@ class _SearchState extends State<_Search> {
                 decoration: InputDecoration(
                   prefixIcon: const Icon(LucideIcons.search, size: 18),
                   hintText: '组件名、类名或参数',
-                  suffixIcon: ToolButton(
+                  suffixIcon: TrToolButton(
                     LucideIcons.x,
                     '关闭搜索',
                     () => Navigator.pop(context),
@@ -518,12 +518,12 @@ class _SearchState extends State<_Search> {
             ),
             Flexible(
               child: results.isEmpty
-                  ? const EmptyView('未找到组件', icon: LucideIcons.search)
+                  ? const TrEmptyView('未找到组件', icon: LucideIcons.search)
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       children: [
                         for (final match in results.entries)
-                          MenuRow(
+                          TrMenuRow(
                             match.value,
                             leading: Icon(
                               guideIcons[match.key] ?? catalog[match.key]!.icon,

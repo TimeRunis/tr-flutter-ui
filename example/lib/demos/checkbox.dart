@@ -22,7 +22,7 @@ class _CheckboxDemoState extends State<CheckboxDemo> {
           image = file = !(image && file);
         }),
       ),
-      const Divider(),
+      const TrDivider(),
       TrCheckbox(
         '图片',
         value: image,

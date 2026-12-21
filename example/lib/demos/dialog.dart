@@ -10,13 +10,13 @@ class DialogDemo extends StatelessWidget {
     runSpacing: 12,
     alignment: WrapAlignment.center,
     children: [
-      PanelAnchor(
+      TrPanelAnchor(
         builder: (source) => TrButton(
           '编辑名称',
           onPressed: () async {
-            final result = await showPanel<String>(
+            final result = await showTrPanel<String>(
               context: source,
-              builder: (ctx) => PanelDialog(
+              builder: (ctx) => TrPanelDialog(
                 '编辑名称',
                 TrInput(
                   hint: '输入后回车保存',
@@ -34,7 +34,7 @@ class DialogDemo extends StatelessWidget {
         '删除草稿',
         style: TrButtonStyle.secondary,
         onPressed: () async {
-          final ok = await confirm(context, '删除草稿？', '删除后无法恢复。', '删除');
+          final ok = await showTrConfirm(context, '删除草稿？', '删除后无法恢复。', '删除');
           if (context.mounted && ok) showTrToast(context, '示例草稿已删除');
         },
       ),

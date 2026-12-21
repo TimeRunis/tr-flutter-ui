@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'theme.dart';
 
 /// Shared hit area, spacing and hover shape for menus and settings lists.
-class MenuRow extends StatelessWidget {
-  const MenuRow(
+class TrMenuRow extends StatelessWidget {
+  const TrMenuRow(
     this.title, {
     super.key,
     this.leading,

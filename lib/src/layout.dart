@@ -37,19 +37,28 @@ class TrGrid extends StatelessWidget {
 }
 
 class TrDivider extends StatelessWidget {
-  const TrDivider({super.key, this.label, this.spacing = 16})
-    : assert(spacing >= 0);
+  const TrDivider({
+    super.key,
+    this.label,
+    this.spacing = 16,
+    this.horizontalInset = 16,
+  }) : assert(spacing >= 0 && horizontalInset >= 0);
   final String? label;
-  final double spacing;
+  final double spacing, horizontalInset;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: spacing),
-    child: label == null
-        ? const Divider()
-        : Row(
+    padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(height: spacing),
+        if (label == null)
+          const Divider(height: 1, thickness: 1)
+        else
+          Row(
             spacing: 14,
             children: [
-              const Expanded(child: Divider()),
+              const Expanded(child: Divider(height: 1, thickness: 1)),
               Flexible(
                 child: Text(
                   label!,
@@ -57,9 +66,12 @@ class TrDivider extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
-              const Expanded(child: Divider()),
+              const Expanded(child: Divider(height: 1, thickness: 1)),
             ],
           ),
+        SizedBox(height: spacing),
+      ],
+    ),
   );
 }
 

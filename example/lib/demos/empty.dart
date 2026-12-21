@@ -12,8 +12,8 @@ class _EmptyDemoState extends State<EmptyDemo> {
 
   @override
   Widget build(BuildContext context) => failed
-      ? ErrorLine('暂时无法连接', retry: () => setState(() => failed = false))
-      : EmptyView(
+      ? TrErrorLine('暂时无法连接', retry: () => setState(() => failed = false))
+      : TrEmptyView(
           '暂无数据',
           hint: '新建项目后将在这里显示',
           icon: LucideIcons.inbox,

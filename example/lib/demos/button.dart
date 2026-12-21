@@ -46,7 +46,7 @@ class _ButtonDemoState extends State<ButtonDemo> {
       TrButton(
         '删除',
         style: TrButtonStyle.danger,
-        onPressed: () => confirm(context, '删除草稿？', '此操作仅用于预览。', '删除'),
+        onPressed: () => showTrConfirm(context, '删除草稿？', '此操作仅用于预览。', '删除'),
       ),
       const TrButton('不可用', onPressed: null),
     ],

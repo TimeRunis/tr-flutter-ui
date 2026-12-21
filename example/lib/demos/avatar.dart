@@ -11,15 +11,15 @@ class AvatarDemo extends StatelessWidget {
     alignment: WrapAlignment.center,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      Avatar('林', size: 36),
-      Avatar('Alex', size: 44),
+      TrAvatar('林', size: 36),
+      TrAvatar('Alex', size: 44),
       Stack(
         children: [
-          Avatar('陈一', size: 52),
-          Positioned(right: 0, bottom: 0, child: PresenceDot(true)),
+          TrAvatar('陈一', size: 52),
+          Positioned(right: 0, bottom: 0, child: TrPresenceDot(true)),
         ],
       ),
-      Avatar('设计组', size: 52, icon: LucideIcons.users),
+      TrAvatar('设计组', size: 52, icon: LucideIcons.users),
     ],
   );
 }

@@ -44,7 +44,7 @@ class _DetailPageState extends State<DetailPage> {
                         alignment: Alignment.centerLeft,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 152),
-                          child: Tabs(
+                          child: TrTabs(
                             const ['预览', '源码'],
                             code ? 1 : 0,
                             (n) => setState(() => code = n == 1),
@@ -54,7 +54,7 @@ class _DetailPageState extends State<DetailPage> {
                     ),
                     const SizedBox(width: 6),
                     if (!code)
-                      ToolButton(
+                      TrToolButton(
                         LucideIcons.rotateCcw,
                         '重置示例',
                         () => setState(() => generation++),
@@ -101,8 +101,8 @@ class _DetailPageState extends State<DetailPage> {
                   builder: (_, s) => s.hasData
                       ? _Code(s.data!)
                       : s.hasError
-                      ? const ErrorLine('示例文件加载失败')
-                      : const Busy(),
+                      ? const TrErrorLine('示例文件加载失败')
+                      : const TrBusy(),
                 ),
             ],
           ),
@@ -157,7 +157,7 @@ class _Copy extends StatelessWidget {
   final Future<String> Function() load;
   @override
   Widget build(BuildContext context) =>
-      ToolButton(LucideIcons.copy, '复制源码', () async {
+      TrToolButton(LucideIcons.copy, '复制源码', () async {
         try {
           await Clipboard.setData(ClipboardData(text: await load()));
           if (context.mounted) showTrToast(context, '已复制到剪贴板');
@@ -440,7 +440,7 @@ class DesignPage extends StatelessWidget {
         const _Snippet('Dart', """final app = MaterialApp(
   theme: trTheme(primary: const Color(0xff23735e)),
   darkTheme: trTheme(dark: true, primary: const Color(0xff69d3a1)),
-  home: const Scaffold(body: EmptyView('暂无数据')),
+  home: const Scaffold(body: TrEmptyView('暂无数据')),
 );"""),
       ],
     );
@@ -467,8 +467,8 @@ class _AgentPageState extends State<AgentPage> {
       FutureBuilder<String>(
         future: source,
         builder: (context, s) {
-          if (s.hasError) return const ErrorLine('指南加载失败');
-          if (!s.hasData) return const Busy();
+          if (s.hasError) return const TrErrorLine('指南加载失败');
+          if (!s.hasData) return const TrBusy();
           return SelectionArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

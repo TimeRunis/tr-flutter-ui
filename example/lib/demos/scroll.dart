@@ -7,11 +7,11 @@ class ScrollDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 240,
-    child: FastScrollView(
+    child: TrFastScrollView(
       slivers: [
         SliverList.builder(
           itemCount: 100,
-          itemBuilder: (_, i) => MenuRow(
+          itemBuilder: (_, i) => TrMenuRow(
             '条目 ${i + 1}',
             leading: const Icon(LucideIcons.file, size: 16),
           ),

@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// One duration for screen transitions. Short feedback follows the same
 /// setting without slowing down gestures, playback or network timers.
-extension Motion on BuildContext {
+extension TrMotion on BuildContext {
   Duration get motion {
     if (MediaQuery.disableAnimationsOf(this)) return Duration.zero;
-    return dependOnInheritedWidgetOfExactType<MotionScope>()?.duration ??
+    return dependOnInheritedWidgetOfExactType<TrMotionScope>()?.duration ??
         const Duration(milliseconds: 400);
   }
 
@@ -18,17 +18,21 @@ extension Motion on BuildContext {
   );
 }
 
-class MotionScope extends InheritedWidget {
-  const MotionScope({super.key, required this.duration, required super.child});
+class TrMotionScope extends InheritedWidget {
+  const TrMotionScope({
+    super.key,
+    required this.duration,
+    required super.child,
+  });
   final Duration duration;
   @override
-  bool updateShouldNotify(MotionScope oldWidget) =>
+  bool updateShouldNotify(TrMotionScope oldWidget) =>
       duration != oldWidget.duration;
 }
 
 /// Keep the same curve if an opening route is dismissed mid-flight.
-class MotionBuilder extends StatefulWidget {
-  const MotionBuilder({
+class TrMotionBuilder extends StatefulWidget {
+  const TrMotionBuilder({
     super.key,
     required this.animation,
     required this.builder,
@@ -39,10 +43,10 @@ class MotionBuilder extends StatefulWidget {
   final Widget child;
 
   @override
-  State<MotionBuilder> createState() => _MotionBuilderState();
+  State<TrMotionBuilder> createState() => _MotionBuilderState();
 }
 
-class _MotionBuilderState extends State<MotionBuilder> {
+class _MotionBuilderState extends State<TrMotionBuilder> {
   CurvedAnimation _curve() => CurvedAnimation(
     parent: widget.animation,
     curve: Curves.easeOutCubic,
@@ -51,7 +55,7 @@ class _MotionBuilderState extends State<MotionBuilder> {
   late CurvedAnimation curve = _curve();
 
   @override
-  void didUpdateWidget(MotionBuilder oldWidget) {
+  void didUpdateWidget(TrMotionBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.animation != widget.animation) {
       curve.dispose();
@@ -73,8 +77,8 @@ class _MotionBuilderState extends State<MotionBuilder> {
   );
 }
 
-class AppPageTransitions extends PageTransitionsBuilder {
-  const AppPageTransitions(this.duration);
+class TrAppPageTransitions extends PageTransitionsBuilder {
+  const TrAppPageTransitions(this.duration);
   final Duration duration;
   @override
   Duration get transitionDuration => duration;
@@ -90,7 +94,7 @@ class AppPageTransitions extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (duration == Duration.zero || route.isFirst) return child;
-    return MotionBuilder(
+    return TrMotionBuilder(
       animation: animation,
       child: child,
       builder: (t, child) => FractionalTranslation(

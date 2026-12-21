@@ -15,16 +15,16 @@ class _ToolButtonDemoState extends State<ToolButtonDemo> {
     alignment: WrapAlignment.center,
     spacing: 8,
     children: [
-      ToolButton(
+      TrToolButton(
         pinned ? LucideIcons.pinOff : LucideIcons.pin,
         pinned ? '取消置顶' : '置顶',
         () => setState(() => pinned = !pinned),
       ),
-      ToolButton(LucideIcons.star, starred ? '取消星标' : '添加星标', () {
+      TrToolButton(LucideIcons.star, starred ? '取消星标' : '添加星标', () {
         setState(() => starred = !starred);
         showTrToast(context, starred ? '已添加星标' : '已取消星标');
       }),
-      const ToolButton(LucideIcons.trash2, '删除', null),
+      const TrToolButton(LucideIcons.trash2, '删除', null),
     ],
   );
 }

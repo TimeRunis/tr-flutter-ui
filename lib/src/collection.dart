@@ -74,7 +74,7 @@ class TrTree<T extends Object> extends StatelessWidget {
                 children: [
                   SizedBox(width: 16.0 * depth.clamp(0, 6)),
                   if (branch)
-                    ToolButton(
+                    TrToolButton(
                       open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
                       open ? '折叠' : '展开',
                       toggle,
@@ -191,7 +191,7 @@ class _TrCarouselState extends State<TrCarousel> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              ToolButton(
+              TrToolButton(
                 LucideIcons.chevronLeft,
                 '上一项',
                 page == 0 ? null : () => go(page - 1),
@@ -206,7 +206,7 @@ class _TrCarouselState extends State<TrCarousel> {
                   ),
                 ),
               ),
-              ToolButton(
+              TrToolButton(
                 LucideIcons.chevronRight,
                 '下一项',
                 page >= widget.children.length - 1 ? null : () => go(page + 1),

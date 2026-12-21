@@ -20,7 +20,7 @@ class _ProgressDemoState extends State<ProgressDemo> {
       const SizedBox(height: 16),
       const TrProgress(label: '同步记录'),
       const SizedBox(height: 18),
-      const Busy(),
+      const TrBusy(),
     ],
   );
 }

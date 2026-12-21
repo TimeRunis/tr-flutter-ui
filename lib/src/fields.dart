@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'controls.dart';
+import 'row.dart';
 import 'theme.dart';
 
 /// A themed form field. [controller] and [initialValue] are mutually exclusive.
@@ -106,7 +107,7 @@ class TrSearchField extends StatelessWidget {
         suffixIconConstraints: const BoxConstraints(maxHeight: 44),
         suffixIcon: value.text.isEmpty
             ? trailing
-            : ToolButton(LucideIcons.x, '清空搜索', () {
+            : TrToolButton(LucideIcons.x, '清空搜索', () {
                 controller.clear();
                 onChanged?.call('');
               }, size: 16),
@@ -131,37 +132,120 @@ class TrSelect<T extends Object> extends StatelessWidget {
   final String hint;
 
   @override
-  Widget build(BuildContext context) => InputDecorator(
-    isEmpty: value == null,
-    decoration: InputDecoration(
-      enabled: onChanged != null && options.isNotEmpty,
-      contentPadding: EdgeInsets.zero,
-    ),
-    child: DropdownButtonHideUnderline(
-      child: DropdownButton<T>(
-        value: value,
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-        isExpanded: true,
-        isDense: true,
-        hint: Text(hint, overflow: TextOverflow.ellipsis),
-        icon: Icon(LucideIcons.chevronDown, size: 17, color: context.ui.muted),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final enabled = onChanged != null && options.isNotEmpty;
+      final fieldWidth = constraints.maxWidth.isFinite
+          ? constraints.maxWidth
+          : 240.0;
+      final itemWidth = (fieldWidth - 16).clamp(112.0, 520.0).toDouble();
+      final ui = context.ui;
+      final shape = RoundedRectangleBorder(
+        side: BorderSide(color: ui.line),
         borderRadius: BorderRadius.circular(16),
-        dropdownColor: context.ui.canvas,
-        style: TextStyle(fontSize: 15, color: context.ui.ink),
-        items: [
-          for (final entry in options.entries)
-            DropdownMenuItem(
-              value: entry.key,
-              child: Text(entry.value, overflow: TextOverflow.ellipsis),
+      );
+      return SizedBox(
+        width: constraints.maxWidth.isFinite ? fieldWidth : null,
+        child: MenuAnchor(
+          animated: true,
+          alignmentOffset: const Offset(0, 4),
+          style: MenuStyle(
+            backgroundColor: WidgetStatePropertyAll(ui.canvas),
+            shadowColor: const WidgetStatePropertyAll(Colors.black26),
+            elevation: const WidgetStatePropertyAll(4),
+            padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
+            shape: WidgetStatePropertyAll(shape),
+          ),
+          menuChildren: [
+            for (final entry in options.entries)
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: MenuItemButton(
+                  clipBehavior: Clip.antiAlias,
+                  onPressed: enabled ? () => onChanged!(entry.key) : null,
+                  style: ButtonStyle(
+                    padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                    minimumSize: WidgetStatePropertyAll(Size(itemWidth, 44)),
+                    shape: WidgetStatePropertyAll(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  child: SizedBox(
+                    width: itemWidth,
+                    child: TrRow(
+                      title: Text(
+                        entry.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      minHeight: 44,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                      backgroundColor: value == entry.key
+                          ? context.selectionTint
+                          : Colors.transparent,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+          builder: (context, controller, child) => InputDecorator(
+            isEmpty: value == null,
+            isFocused: controller.isOpen,
+            decoration: InputDecoration(
+              enabled: enabled,
+              contentPadding: EdgeInsets.zero,
             ),
-        ],
-        onChanged: onChanged == null
-            ? null
-            : (next) {
-                if (next != null) onChanged!(next);
-              },
-      ),
-    ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(13),
+              onTap: enabled
+                  ? () {
+                      if (controller.isOpen) {
+                        controller.close();
+                      } else {
+                        controller.open();
+                      }
+                    }
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 13,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        value == null ? hint : options[value] ?? hint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: enabled ? ui.ink : ui.muted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      controller.isOpen
+                          ? LucideIcons.chevronUp
+                          : LucideIcons.chevronDown,
+                      size: 17,
+                      color: ui.muted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 

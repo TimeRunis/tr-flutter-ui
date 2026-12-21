@@ -6,18 +6,36 @@
 
 **[在线示例与文档](https://timerunis.cn/trui/)** · [公开入口](lib/tr_flutter_ui.dart) · [组件目录与参数](example/lib/catalog.dart) · [示例源码](example/lib/demos) · [AI Agent 指南](example/assets/agent.md)
 
+桌面组件预览可通过 `#/window_frame`、`#/menu_bar` 和 `#/system_tray` 打开。
+
 ## 组件目录
 
-文档站包含 53 组通用组件。每组均有可交互预览、可复制 Dart 源码和参数说明。
+文档站包含 56 组 UI 组件。每组均有可交互预览、可复制 Dart 源码和参数说明。
 
 | 分类 | 组件 |
 | --- | --- |
 | 基础 | 文字、按钮、文字链接、图标按钮 |
-| 布局 | 自适应栅格、瀑布流、分割线 |
+| 布局 | 自适应栅格、通用行容器、瀑布流、分割线 |
 | 表单 | 输入框、开关、复选框、日期选择、滑块、下拉选择、多选标签、单选组、搜索框、自动补全、密码框、时间选择、日期范围、数字步进器、评分、区间滑块、取色器 |
-| 导航 | 分段选择、顶部栏、导航栏、液态玻璃导航、面包屑、步骤条、分页、菜单行、弹出菜单、浮动导航、快速滚动 |
+| 导航 | 分段选择、顶部栏、导航栏、面包屑、步骤条、分页、菜单行、弹出菜单、浮动导航、快速滚动 |
 | 展示 | 头像、标签、数据表格、数字徽标、卡片、折叠面板、时间线、树形列表、轮播 |
 | 反馈 | 进度条、骨架屏、空状态、提示条、弹窗、抽屉、底部面板、轻提示、文字提示 |
+| 桌面 | 自绘窗口边框、桌面菜单栏、系统托盘 |
+
+桌面组件沿用同一套主题与圆角。窗口拖动和系统按钮通过回调连接宿主的窗口管理接口。系统托盘通过 tray_manager 支持 Windows、macOS 和 Linux，浏览器示例使用页面内预览组件。
+
+信息行使用 TrRow，即可统一标题、副标题、前后控件和行高：
+
+```dart
+TrRow(
+  leading: const Icon(LucideIcons.history),
+  title: const Text('最近浏览记录'),
+  subtitle: const Text('只保存在这台设备上'),
+  trailing: const Icon(LucideIcons.chevronRight),
+  selected: isSelected,
+  onTap: onSelect,
+)
+```
 
 [登录表单](example/lib/demos/login.dart)、[偏好设置](example/lib/demos/settings.dart) 和 [数据列表](example/lib/demos/records.dart) 演示校验、联动、搜索、排序及分页。案例仅使用本地状态，不会连接服务器。登录演示请使用测试数据。
 
@@ -113,3 +131,4 @@ fvm flutter build web --release --no-pub --no-web-resources-cdn --base-href /tru
 
 - 文档站内置 Noto Sans SC 中文字体子集，采用 SIL Open Font License 1.1，见 [OFL.txt](example/assets/OFL.txt)。该字体仅由 example 加载。
 - 图标通过 lucide_icons_flutter 和 Material 图标提供，依赖版本见 [pubspec.yaml](pubspec.yaml)。浮动筛选器使用随组件包注册的 [片段着色器](shaders/tab_lens.frag)。
+- 系统托盘使用 tray_manager、nativeapi 与 nativeapi_flutter，采用 MIT 许可。系统托盘图标路径需由应用打包或提供绝对路径。

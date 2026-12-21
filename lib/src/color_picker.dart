@@ -2,8 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// A saturation/value plane and a separate hue strip. Preserve the hue even
 /// when the user drags to pure white or black.
-class ColorPicker extends StatelessWidget {
-  const ColorPicker({super.key, required this.value, required this.onChanged});
+class TrColorPicker extends StatelessWidget {
+  const TrColorPicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
   final HSVColor value;
   final ValueChanged<HSVColor> onChanged;
 

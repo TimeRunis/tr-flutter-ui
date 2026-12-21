@@ -185,7 +185,7 @@ class TrStepper extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ToolButton(
+          TrToolButton(
             LucideIcons.minus,
             '减少',
             value <= min || onChanged == null
@@ -203,7 +203,7 @@ class TrStepper extends StatelessWidget {
               ),
             ),
           ),
-          ToolButton(
+          TrToolButton(
             LucideIcons.plus,
             '增加',
             value >= max || onChanged == null

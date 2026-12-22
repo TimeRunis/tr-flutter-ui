@@ -10,10 +10,12 @@
 
 ## 操作与布局
 
-- 主操作用 `TrButton('保存', onPressed: save, loading: busy)`，次操作用 TrButtonStyle.secondary，轻操作用 ghost，危险操作用 danger。需要固定文字色时传 foregroundColor；默认按填充色自动选择对比色。图标按钮用 `TrToolButton(LucideIcons.search, '搜索', openSearch)`，文字导航用 TrLink。
+- 文字用 TrText；普通界面文字按背景自动选择对比色，按钮或列表项等需要继承状态色时设 autoContrast 为 false。图标用 TrIcon，默认 18px 并继承 IconTheme 颜色。图片用 TrImage，资源、网络和内存图像都可用，统一处理圆角、加载占位和错误状态。纵向堆叠用 TrColumn，默认子项间距为 12px。
+- 主操作用 `TrButton('保存', onPressed: save, loading: busy)`，次操作用 TrButtonStyle.secondary，轻操作用 ghost，危险操作用 danger。需要固定文字色时传 foregroundColor；默认按填充色自动选择对比色。行内或对话框操作可设 compact: true。图标按钮用 `TrToolButton(LucideIcons.search, '搜索', openSearch)`，可传 foregroundColor 覆盖强调色。文字导航用 TrLink，可通过 underline 和 foregroundColor 调整链接样式。
+- 展示型组件保留 String 默认参数，并提供 Widget 覆盖参数。标题常用 titleWidget，文案常用 labelWidget 或 messageWidget，菜单选项可用 itemBuilder、optionBuilder 或 labelBuilder，列表文案可用 labelWidgets。输入控件可用 hintWidget 和 labelWidget，自定义候选内容可用 fieldViewBuilder 或 optionsViewBuilder。适合组合图标、TrTag、TrBadge、富文本和自定义排版。传入覆盖 Widget 后由调用方负责该 Widget 内部排版，组件会尽量继承现有颜色与文字样式。
 - 响应式布局用 TrGrid，指定 minWidth、gap 与 maxColumns。重复的信息行用 TrRow，统一管理标题、副标题、首尾内容、内边距、最小高度和选中背景；行间距用 Wrap、Column 或 ListView 控制。操作菜单行用 TrMenuRow，菜单分组使用 TrDivider。弹出菜单与下拉选择项使用 TrRow 统一内边距和 hover 高亮区域，hover 区域四周各内缩 4 像素。TrDivider 默认左右各留 16 像素边距、上下各留 16 像素间距，可通过 horizontalInset 与 spacing 调整。内容容器用 TrCard，按需设置 selected 和 onTap。收起详情用 TrAccordion，多个面板可共用一个展开下标。
 - 无限瀑布流用 TrMasonry，需给有限高度；itemBuilder 返回自然高度的子项，并通过 onLoadMore、hasMore 与 loading 加载下一页。宽度变化默认淡入，animation 可设为 reflow 逐项重排或 none。已有 CustomScrollView（例如需要把页头、瀑布流和底部一起滚动）时改用 TrMasonrySliver：它接收同一套 itemBuilder / minWidth / gap / animation，但不自己拥有滚动视图。
-- 操作菜单项使用 TrMenuRow，信息类行使用 TrRow。长列表使用 TrFastScrollView 并传入 slivers。滚动条在滚动时显示，停止操作 1 秒后渐隐。滚动视图和 TrFloatingFilters 需要有限高度。
+- 操作菜单项使用 TrMenuRow，信息类行使用 TrRow。长列表使用 TrFastScrollView 并传入 slivers。controller 可选，适合与 TrBackToTop 等组件共用。滚动条在滚动时显示，停止操作 1 秒后渐隐。需要回到列表顶部时，让 TrBackToTop 与 TrFastScrollView 共用同一个 ScrollController，可用 threshold 控制按钮出现距离。滚动视图和 TrFloatingFilters 需要有限高度。
 
 ## 桌面窗口和托盘
 
@@ -31,7 +33,7 @@
 ## 导航与展示
 
 - 顶栏用 TrAppBar。普通底部和侧边导航用 TrNavigationBar 与 TrDestination，侧栏指定 Axis.vertical。短标签分段用 TrTabs，按钮保留 hover 反馈并在轨道内缩进 2 像素；TrFloatingFilters 的 hover 高亮也缩进 2 像素。层级路径用 TrBreadcrumbs，流程用 TrSteps，低频操作用 TrPopupMenu<T>。
-- 表格用 TrTable<T> 和 TrColumn<T>，每列提供标签与单元格构建函数。指定 sortable 后在 onSort 中处理排序。同一数据集先筛选再排序再分页，改变筛选条件时重置页码。TrPagination 的页码从 1 开始，空列表隐藏分页。参考 example/lib/demos/records.dart。
+- 表格用 TrTable<T> 和 TrTableColumn<T>，每列提供标签与单元格构建函数。指定 sortable 后在 onSort 中处理排序。同一数据集先筛选再排序再分页，改变筛选条件时重置页码。TrPagination 的页码从 1 开始，空列表隐藏分页。参考 example/lib/demos/records.dart。
 - 层级数据用 TrTree<T> 和 TrTreeNode<T>，为每个节点分配唯一值，分别维护展开集合和选中值。按时间排列的记录用 TrTimeline，滑动展示多项内容用 TrCarousel。
 - 头像用 TrAvatar 和 TrPresenceDot，状态用 TrTag 与 TrTone，数量用 TrBadge。数字为零时徽标自动隐藏。
 
@@ -44,7 +46,7 @@
 ## 视觉和状态
 
 - 使用 context.ui 的 canvas、panel、soft、selected、line、ink、muted、success、danger。操作色用 context.accent，选中背景用 context.selectionTint。自定义主色时，trTheme 保留按钮填充色并调整前景色对比度。
-- 文字需要随纯色背景自动对比时用 TrText，它识别最近的 Material、ColoredBox、DecoratedBox 或 Ink 背景；渐变、图片或自绘背景传 background，显式 color 或 style.color 优先。
+- TrText 识别最近的 Material、ColoredBox、DecoratedBox 或 Ink 纯色背景；渐变、图片或自绘背景传 background。显式 color 或 style.color 优先。
 - 优先采用 4 的倍数作为间距。菜单行圆角 12，输入框 13，卡片 16，弹窗 24。标题使用 ui.heading 和 ui.title，辅助文字用 ui.caption。保留系统字体缩放，给图标操作提供语义说明，状态同时用文字表达。
 - 受控组件接收值和回调。可空操作回调传 null 表示禁用。页面管理异步任务与错误，提交时防止重复操作，失败保留用户输入。控制器与 FocusNode 由创建者释放，跨 await 后先检查 mounted。
 - 使用 context.motion 和 context.feedbackTime，尊重系统减少动画设置。页面级时长可通过 TrMotionScope 覆盖。

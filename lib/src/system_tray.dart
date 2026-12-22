@@ -4,12 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'layout.dart';
+import 'controls.dart';
 import 'row.dart';
 import 'system_tray_model.dart';
 import 'system_tray_platform_stub.dart'
     if (dart.library.io) 'system_tray_platform_native.dart'
     as platform;
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 export 'system_tray_model.dart' show TrTrayMenuItem;
 
@@ -139,7 +142,7 @@ class TrSystemTrayPreview extends StatelessWidget {
                 child: SizedBox(
                   width: 192,
                   child: TrRow(
-                    title: Text(entry.label),
+                    title: TrText(entry.label, autoContrast: false),
                     enabled: entry.enabled,
                     minHeight: 44,
                     padding: const EdgeInsets.symmetric(
@@ -164,32 +167,21 @@ class TrSystemTrayPreview extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Icon(LucideIcons.wifi, color: ui.muted, size: 16),
+              TrIcon(LucideIcons.wifi, color: ui.muted, size: 16),
               const SizedBox(width: 12),
-              Icon(LucideIcons.volume2, color: ui.muted, size: 16),
+              TrIcon(LucideIcons.volume2, color: ui.muted, size: 16),
               const SizedBox(width: 8),
               Container(width: 1, height: 24, color: ui.line),
               const SizedBox(width: 8),
-              Text('09:41', style: TextStyle(color: ui.muted, fontSize: 12)),
+              TrText('09:41', style: TextStyle(color: ui.muted, fontSize: 12)),
               const SizedBox(width: 4),
-              IconButton(
-                tooltip: '打开托盘菜单',
-                onPressed: () {
-                  if (controller.isOpen) {
-                    controller.close();
-                  } else {
-                    controller.open();
-                  }
-                },
-                icon: Icon(icon, size: 17),
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(40, 40),
-                  foregroundColor: context.accent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                ),
-              ),
+              TrToolButton(icon, '打开托盘菜单', () {
+                if (controller.isOpen) {
+                  controller.close();
+                } else {
+                  controller.open();
+                }
+              }, size: 17),
               const SizedBox(width: 5),
             ],
           ),

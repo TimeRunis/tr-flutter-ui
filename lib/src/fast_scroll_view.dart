@@ -4,7 +4,12 @@ import 'theme.dart';
 
 /// A fast scroll view with a scrollbar that fades after scrolling stops.
 class TrFastScrollView extends StatefulWidget {
-  const TrFastScrollView({super.key, required this.slivers});
+  const TrFastScrollView({super.key, this.controller, required this.slivers});
+
+  /// Optional controller shared with other scroll-aware widgets.
+  ///
+  /// When omitted, the view manages its own controller.
+  final ScrollController? controller;
   final List<Widget> slivers;
 
   @override
@@ -12,11 +17,13 @@ class TrFastScrollView extends StatefulWidget {
 }
 
 class _FastScrollViewState extends State<TrFastScrollView> {
-  final controller = ScrollController();
+  final _internalController = ScrollController();
+
+  ScrollController get _controller => widget.controller ?? _internalController;
 
   @override
   void dispose() {
-    controller.dispose();
+    _internalController.dispose();
     super.dispose();
   }
 
@@ -24,7 +31,7 @@ class _FastScrollViewState extends State<TrFastScrollView> {
   Widget build(BuildContext context) => ScrollConfiguration(
     behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
     child: RawScrollbar(
-      controller: controller,
+      controller: _controller,
       interactive: true,
       timeToFade: const Duration(seconds: 1),
       thumbColor: context.ui.muted,
@@ -34,7 +41,7 @@ class _FastScrollViewState extends State<TrFastScrollView> {
       mainAxisMargin: 6,
       crossAxisMargin: 4,
       padding: EdgeInsets.zero,
-      child: CustomScrollView(controller: controller, slivers: widget.slivers),
+      child: CustomScrollView(controller: _controller, slivers: widget.slivers),
     ),
   );
 }

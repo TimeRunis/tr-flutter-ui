@@ -13,6 +13,15 @@ class SheetDemo extends StatelessWidget {
         final format = await showTrSheet<String>(
           context,
           title: '导出格式',
+          titleWidget: const Row(
+            children: [
+              TrIcon(LucideIcons.fileDown, size: 18),
+              SizedBox(width: 8),
+              TrText('导出格式', autoContrast: false),
+              SizedBox(width: 8),
+              TrTag('3 种', tone: TrTone.neutral),
+            ],
+          ),
           builder: (ctx) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [

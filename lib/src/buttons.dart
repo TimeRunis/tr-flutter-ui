@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 enum TrButtonStyle { primary, secondary, ghost, danger }
 
@@ -15,6 +17,8 @@ class TrButton extends StatelessWidget {
     this.style = TrButtonStyle.primary,
     this.foregroundColor,
     this.loading = false,
+    this.compact = false,
+    this.labelWidget,
   });
 
   final String label;
@@ -23,6 +27,8 @@ class TrButton extends StatelessWidget {
   final TrButtonStyle style;
   final Color? foregroundColor;
   final bool loading;
+  final bool compact;
+  final Widget? labelWidget;
 
   @override
   Widget build(BuildContext context) {
@@ -48,9 +54,9 @@ class TrButton extends StatelessWidget {
     return FilledButton(
       style: FilledButton.styleFrom(
         shape: const StadiumBorder(),
-        minimumSize: const Size(64, 46),
+        minimumSize: Size(64, compact ? 40 : 46),
         visualDensity: VisualDensity.standard,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
         backgroundColor: fill,
         foregroundColor: ink,
         disabledBackgroundColor: loading ? fill : ui.soft,
@@ -72,10 +78,14 @@ class TrButton extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ] else if (icon != null) ...[
-            Icon(icon, size: 17),
+            TrIcon(icon, size: 17),
             const SizedBox(width: 8),
           ],
-          Flexible(child: Text(label, textAlign: TextAlign.center)),
+          Flexible(
+            child:
+                labelWidget ??
+                TrText(label, textAlign: TextAlign.center, autoContrast: false),
+          ),
         ],
       ),
     );
@@ -90,37 +100,61 @@ extension on BuildContext {
 
 /// A link-style action. Routing and URL launching belong to the host app.
 class TrLink extends StatelessWidget {
-  const TrLink(this.label, {super.key, required this.onTap, this.icon});
+  const TrLink(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.icon,
+    this.underline = true,
+    this.foregroundColor,
+    this.labelWidget,
+  });
   final String label;
   final VoidCallback? onTap;
   final IconData? icon;
+  final bool underline;
+  final Color? foregroundColor;
+  final Widget? labelWidget;
   @override
-  Widget build(BuildContext context) => Semantics(
-    link: true,
-    child: TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        foregroundColor: context.highlight,
-        minimumSize: const Size(44, 44),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
-        children: [
-          Flexible(
-            child: Text(
-              label,
-              style: TextStyle(
-                decoration: TextDecoration.underline,
-                decorationColor: onTap == null
-                    ? context.ui.muted
-                    : context.highlight,
+  Widget build(BuildContext context) {
+    final ink = foregroundColor ?? context.highlight;
+    return Semantics(
+      link: true,
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: ink,
+          minimumSize: const Size(44, 44),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            Flexible(
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  decoration: underline
+                      ? TextDecoration.underline
+                      : TextDecoration.none,
+                  decorationColor: onTap == null ? context.ui.muted : ink,
+                ),
+                child:
+                    labelWidget ??
+                    TrText(
+                      label,
+                      autoContrast: false,
+                      style: TextStyle(
+                        decoration: underline
+                            ? TextDecoration.underline
+                            : TextDecoration.none,
+                      ),
+                    ),
               ),
             ),
-          ),
-          if (icon != null) Icon(icon, size: 15),
-        ],
+            if (icon != null) TrIcon(icon, size: 15),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -18,6 +18,13 @@ class _InputDemoState extends State<InputDemo> {
       children: [
         TrInput(
           hint: '显示名称',
+          hintWidget: const Row(
+            spacing: 6,
+            children: [
+              TrIcon(LucideIcons.userRound, size: 15),
+              TrText('输入显示名称', autoContrast: false),
+            ],
+          ),
           icon: LucideIcons.userRound,
           validator: (value) =>
               value == null || value.trim().isEmpty ? '请输入显示名称' : null,

@@ -13,6 +13,13 @@ class DrawerDemo extends StatelessWidget {
         final result = await showTrDrawer<String>(
           context,
           title: '排列方式',
+          titleWidget: const Row(
+            children: [
+              TrIcon(LucideIcons.arrowDownAZ, size: 18),
+              SizedBox(width: 8),
+              TrText('排列方式', autoContrast: false),
+            ],
+          ),
           builder: (ctx) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'column.dart';
+
 import 'theme.dart';
 
 /// A padded, single-row container with consistent title, subtitle and adornments.
@@ -92,9 +94,10 @@ class TrRow extends StatelessWidget {
                       child: leading!,
                     ),
                   Expanded(
-                    child: Column(
+                    child: TrColumn(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 0,
                       children: [
                         DefaultTextStyle.merge(
                           style: TextStyle(

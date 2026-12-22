@@ -12,6 +12,15 @@ class AppBarDemo extends StatelessWidget {
       height: 56,
       child: TrAppBar(
         '资源库',
+        titleWidget: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            const TrIcon(LucideIcons.folderOpen, size: 18),
+            const TrText('资源库', autoContrast: false),
+            const TrTag('本地', tone: TrTone.success),
+          ],
+        ),
         leading: TrToolButton(
           LucideIcons.menu,
           '目录',

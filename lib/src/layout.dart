@@ -1,9 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'column.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'motion.dart';
+import 'row.dart';
 import 'surfaces.dart';
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 /// Fluid columns with natural-height children, for bounded widths.
 class TrGrid extends StatelessWidget {
@@ -40,19 +46,22 @@ class TrDivider extends StatelessWidget {
   const TrDivider({
     super.key,
     this.label,
+    this.labelWidget,
     this.spacing = 16,
     this.horizontalInset = 16,
   }) : assert(spacing >= 0 && horizontalInset >= 0);
   final String? label;
+  final Widget? labelWidget;
   final double spacing, horizontalInset;
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-    child: Column(
+    child: TrColumn(
       mainAxisSize: MainAxisSize.min,
+      spacing: 0,
       children: [
         SizedBox(height: spacing),
-        if (label == null)
+        if (label == null && labelWidget == null)
           const Divider(height: 1, thickness: 1)
         else
           Row(
@@ -60,10 +69,12 @@ class TrDivider extends StatelessWidget {
             children: [
               const Expanded(child: Divider(height: 1, thickness: 1)),
               Flexible(
-                child: Text(
-                  label!,
+                child: DefaultTextStyle.merge(
                   style: context.ui.caption,
                   textAlign: TextAlign.center,
+                  child:
+                      labelWidget ??
+                      TrText(label!, textAlign: TextAlign.center),
                 ),
               ),
               const Expanded(child: Divider(height: 1, thickness: 1)),
@@ -82,46 +93,45 @@ class TrAccordion extends StatelessWidget {
     required this.child,
     required this.expanded,
     required this.onChanged,
+    this.titleWidget,
   });
   final String title;
+  final Widget? titleWidget;
   final bool expanded;
   final Widget child;
   final ValueChanged<bool>? onChanged;
   @override
   Widget build(BuildContext context) => TrCard(
     padding: EdgeInsets.zero,
-    child: Column(
+    child: TrColumn(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 0,
       children: [
         Semantics(
           expanded: expanded,
-          button: true,
-          child: InkWell(
-            onTap: onChanged == null ? null : () => onChanged!(!expanded),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        color: onChanged == null
-                            ? context.ui.muted
-                            : context.ui.ink,
-                      ),
-                    ),
-                  ),
-                  AnimatedRotation(
-                    turns: expanded ? .5 : 0,
-                    duration: context.feedbackTime,
-                    child: const Icon(LucideIcons.chevronDown, size: 17),
-                  ),
-                ],
+          child: TrRow(
+            title: DefaultTextStyle.merge(
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                color: onChanged == null ? context.ui.muted : context.ui.ink,
               ),
+              child: titleWidget ?? TrText(title, autoContrast: false),
             ),
+            trailing: AnimatedRotation(
+              turns: expanded ? .5 : 0,
+              duration: context.feedbackTime,
+              child: const TrIcon(LucideIcons.chevronDown, size: 17),
+            ),
+            enabled: onChanged != null,
+            onTap: onChanged == null ? null : () => onChanged!(!expanded),
+            padding: const EdgeInsets.all(16),
+            minHeight: 52,
+            borderRadius: expanded
+                ? const BorderRadius.vertical(top: Radius.circular(16))
+                : BorderRadius.circular(16),
+            backgroundColor: Colors.transparent,
+            borderColor: Colors.transparent,
           ),
         ),
         AnimatedSize(
@@ -164,8 +174,9 @@ class TrTimeline extends StatelessWidget {
   final List<Widget> children;
   final int? current;
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => TrColumn(
     mainAxisSize: MainAxisSize.min,
+    spacing: 0,
     children: [
       for (final (i, item) in children.indexed)
         Stack(

@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'column.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'controls.dart';
 import 'motion.dart';
 import 'row.dart';
 import 'theme.dart';
+import 'text.dart';
 
 class TrPopupMenu<T extends Object> extends StatelessWidget {
   const TrPopupMenu({
@@ -14,12 +18,14 @@ class TrPopupMenu<T extends Object> extends StatelessWidget {
     this.tooltip = '更多操作',
     this.icon = LucideIcons.ellipsis,
     this.disabled = const {},
+    this.itemBuilder,
   });
   final Map<T, String> items;
   final ValueChanged<T>? onSelected;
   final Set<T> disabled;
   final String tooltip;
   final IconData icon;
+  final Widget Function(T value, String label)? itemBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -61,11 +67,14 @@ class TrPopupMenu<T extends Object> extends StatelessWidget {
               child: SizedBox(
                 width: 184,
                 child: TrRow(
-                  title: Text(
-                    entry.value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  title:
+                      itemBuilder?.call(entry.key, entry.value) ??
+                      TrText(
+                        entry.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        autoContrast: false,
+                      ),
                   enabled: !disabled.contains(entry.key),
                   minHeight: 44,
                   padding: const EdgeInsets.symmetric(
@@ -102,13 +111,16 @@ class TrTooltip extends StatelessWidget {
     super.key,
     required this.child,
     this.waitDuration = const Duration(milliseconds: 400),
+    this.richMessage,
   });
   final String message;
   final Widget child;
   final Duration waitDuration;
+  final InlineSpan? richMessage;
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: message,
+    message: richMessage == null ? message : null,
+    richMessage: richMessage,
     waitDuration: waitDuration,
     textStyle: TextStyle(color: context.ui.canvas, fontSize: 13),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -122,7 +134,7 @@ class TrTooltip extends StatelessWidget {
 
 class _PanelBody extends StatelessWidget {
   const _PanelBody(this.title, this.builder);
-  final String title;
+  final Widget title;
   final WidgetBuilder builder;
   @override
   Widget build(BuildContext context) => Padding(
@@ -132,16 +144,20 @@ class _PanelBody extends StatelessWidget {
       20,
       20 + MediaQuery.viewInsetsOf(context).bottom,
     ),
-    child: Column(
+    child: TrColumn(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 0,
       children: [
         Row(
           children: [
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(title, style: context.ui.title),
+                child: DefaultTextStyle.merge(
+                  style: context.ui.title,
+                  child: title,
+                ),
               ),
             ),
             TrToolButton(LucideIcons.x, '关闭', () => Navigator.pop(context)),
@@ -161,6 +177,7 @@ Future<T?> showTrDrawer<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
+  Widget? titleWidget,
   double width = 400,
   bool fromStart = false,
 }) {
@@ -193,7 +210,12 @@ Future<T?> showTrDrawer<T>(
           height: double.infinity,
           child: Material(
             color: background,
-            child: SafeArea(child: _PanelBody(title, builder)),
+            child: SafeArea(
+              child: _PanelBody(
+                titleWidget ?? TrText(title, style: context.ui.title),
+                builder,
+              ),
+            ),
           ),
         ),
       ),
@@ -205,6 +227,7 @@ Future<T?> showTrSheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
+  Widget? titleWidget,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
@@ -215,5 +238,11 @@ Future<T?> showTrSheet<T>(
   ),
   backgroundColor: context.ui.canvas,
   clipBehavior: Clip.antiAlias,
-  builder: (_) => SafeArea(top: false, child: _PanelBody(title, builder)),
+  builder: (_) => SafeArea(
+    top: false,
+    child: _PanelBody(
+      titleWidget ?? TrText(title, style: context.ui.title),
+      builder,
+    ),
+  ),
 );

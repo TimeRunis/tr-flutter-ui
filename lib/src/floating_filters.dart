@@ -4,15 +4,21 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'column.dart';
+
 import 'theme.dart';
+import 'surfaces.dart';
+import 'display.dart';
+import 'text.dart';
 import 'motion.dart';
 import 'tab_refraction.dart';
 
 class TrFilterTab {
-  const TrFilterTab(this.label, this.icon, {this.badge = 0});
+  const TrFilterTab(this.label, this.icon, {this.badge = 0, this.labelWidget});
   final String label;
   final IconData icon;
   final int badge;
+  final Widget? labelWidget;
 }
 
 class TrFloatingFilters extends StatefulWidget {
@@ -293,31 +299,27 @@ class _TabContent extends StatelessWidget {
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Column(
+        child: TrColumn(
           mainAxisSize: MainAxisSize.min,
+          spacing: 0,
           children: [
-            Badge.count(
-              count: tab.badge,
-              isLabelVisible: tab.badge > 0,
-              maxCount: 99,
+            TrBadge(
+              tab.badge,
               backgroundColor: context.accent == context.ui.ink
                   ? const Color(0xffff3b30)
                   : context.accent,
-              textColor: context.accent == context.ui.ink
-                  ? Colors.white
-                  : Theme.of(context).colorScheme.onPrimary,
               offset: const Offset(5, -3),
-              child: Icon(tab.icon, size: 26, color: color),
+              child: TrIcon(tab.icon, size: 26, color: color),
             ),
             const SizedBox(height: 2),
-            Text(
-              tab.label,
+            DefaultTextStyle.merge(
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 height: 1.12,
                 color: color,
               ),
+              child: tab.labelWidget ?? TrText(tab.label, autoContrast: false),
             ),
           ],
         ),

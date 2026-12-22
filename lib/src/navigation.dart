@@ -1,20 +1,28 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'column.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'buttons.dart';
 import 'controls.dart';
 import 'surfaces.dart';
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 /// The owner sorts or fetches the rows in response to [TrTable.onSort].
-class TrColumn<T> {
-  const TrColumn(
+class TrTableColumn<T> {
+  const TrTableColumn(
     this.label,
     this.cell, {
     this.sortable = false,
     this.numeric = false,
+    this.labelWidget,
   });
   final String label;
   final Widget Function(T row) cell;
+  final Widget? labelWidget;
   final bool sortable, numeric;
 }
 
@@ -27,9 +35,9 @@ class TrTable<T> extends StatelessWidget {
     this.sortColumnIndex,
     this.sortAscending = true,
     this.onSort,
-    this.empty = const Text('暂无数据'),
+    this.empty = const TrText('暂无数据'),
   });
-  final List<TrColumn<T>> columns;
+  final List<TrTableColumn<T>> columns;
   final List<T> rows;
   final int? sortColumnIndex;
   final bool sortAscending;
@@ -40,8 +48,9 @@ class TrTable<T> extends StatelessWidget {
     assert(columns.isNotEmpty);
     return TrCard(
       padding: EdgeInsets.zero,
-      child: Column(
+      child: TrColumn(
         mainAxisSize: MainAxisSize.min,
+        spacing: 0,
         children: [
           LayoutBuilder(
             builder: (_, box) => SingleChildScrollView(
@@ -66,7 +75,9 @@ class TrTable<T> extends StatelessWidget {
                   columns: [
                     for (final column in columns)
                       DataColumn(
-                        label: Text(column.label),
+                        label:
+                            column.labelWidget ??
+                            TrText(column.label, autoContrast: false),
                         numeric: column.numeric,
                         onSort: column.sortable ? onSort : null,
                       ),
@@ -124,7 +135,7 @@ class TrPagination extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Semantics(
               liveRegion: true,
-              child: Text(
+              child: TrText(
                 '$page / $pageCount',
                 style: TextStyle(
                   color: context.ui.ink,
@@ -149,8 +160,14 @@ class TrPagination extends StatelessWidget {
 }
 
 class TrBreadcrumbs extends StatelessWidget {
-  const TrBreadcrumbs({super.key, required this.labels, this.onTap});
+  const TrBreadcrumbs({
+    super.key,
+    required this.labels,
+    this.onTap,
+    this.labelWidgets,
+  }) : assert(labelWidgets == null || labelWidgets.length == labels.length);
   final List<String> labels;
+  final List<Widget>? labelWidgets;
   final ValueChanged<int>? onTap;
   @override
   Widget build(BuildContext context) => Wrap(
@@ -161,29 +178,34 @@ class TrBreadcrumbs extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (index != 0)
-              Icon(LucideIcons.chevronRight, size: 14, color: context.ui.muted),
+              TrIcon(
+                LucideIcons.chevronRight,
+                size: 14,
+                color: context.ui.muted,
+              ),
             Flexible(
               child: index == labels.length - 1
                   ? Padding(
                       padding: const EdgeInsets.all(10),
                       child: Semantics(
                         selected: true,
-                        child: Text(
-                          label,
+                        child: DefaultTextStyle.merge(
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             color: context.ui.ink,
                           ),
+                          child:
+                              labelWidgets?[index] ??
+                              TrText(label, autoContrast: false),
                         ),
                       ),
                     )
-                  : TextButton(
-                      onPressed: onTap == null ? null : () => onTap!(index),
-                      style: TextButton.styleFrom(
-                        foregroundColor: context.ui.muted,
-                        minimumSize: const Size(44, 44),
-                      ),
-                      child: Text(label),
+                  : TrLink(
+                      label,
+                      onTap: onTap == null ? null : () => onTap!(index),
+                      underline: false,
+                      foregroundColor: context.ui.muted,
+                      labelWidget: labelWidgets?[index],
                     ),
             ),
           ],
@@ -199,8 +221,10 @@ class TrSteps extends StatelessWidget {
     required this.labels,
     required this.current,
     this.onChanged,
-  });
+    this.labelWidgets,
+  }) : assert(labelWidgets == null || labelWidgets.length == labels.length);
   final List<String> labels;
+  final List<Widget>? labelWidgets;
   final int current;
   final ValueChanged<int>? onChanged;
   @override
@@ -236,23 +260,26 @@ class TrSteps extends StatelessWidget {
                             ? readableOn(context.accent)
                             : context.ui.muted,
                         child: index < current
-                            ? const Icon(LucideIcons.check, size: 14)
+                            ? const TrIcon(LucideIcons.check, size: 14)
                             : FittedBox(
-                                child: Text(
+                                child: TrText(
                                   '${index + 1}',
                                   style: const TextStyle(fontSize: 13),
+                                  autoContrast: false,
                                 ),
                               ),
                       ),
                       Flexible(
-                        child: Text(
-                          label,
+                        child: DefaultTextStyle.merge(
                           style: TextStyle(
                             fontSize: 14,
                             color: index <= current
                                 ? context.ui.ink
                                 : context.ui.muted,
                           ),
+                          child:
+                              labelWidgets?[index] ??
+                              TrText(label, autoContrast: false),
                         ),
                       ),
                     ],

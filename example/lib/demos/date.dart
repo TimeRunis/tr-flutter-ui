@@ -12,6 +12,13 @@ class _DateDemoState extends State<DateDemo> {
 
   @override
   Widget build(BuildContext context) => TrDatePicker(
+    hintWidget: const Row(
+      spacing: 8,
+      children: [
+        TrText('请选择日期', autoContrast: false),
+        TrTag('必填', tone: TrTone.info),
+      ],
+    ),
     value: day,
     onChanged: (v) => setState(() => day = v),
     format: (d) => '${d.year} 年 ${d.month} 月 ${d.day} 日',

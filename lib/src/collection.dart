@@ -1,9 +1,14 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'column.dart';
+
 import 'controls.dart';
 import 'motion.dart';
+import 'row.dart';
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 /// A node's value identifies it across the entire hierarchy.
 class TrTreeNode<T extends Object> {
@@ -12,10 +17,12 @@ class TrTreeNode<T extends Object> {
     this.label, {
     this.children = const [],
     this.icon,
+    this.labelWidget,
   });
   final T value;
   final String label;
   final IconData? icon;
+  final Widget? labelWidget;
   final List<TrTreeNode<T>> children;
 }
 
@@ -56,53 +63,48 @@ class TrTree<T extends Object> extends StatelessWidget {
 
       yield Semantics(
         key: ValueKey(node.value),
-        selected: active,
         expanded: branch ? open : null,
-        child: Material(
-          clipBehavior: Clip.antiAlias,
-          color: active ? context.selectionTint : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          child: InkWell(
-            onTap: onSelected != null
-                ? () => onSelected!(node.value)
-                : branch
-                ? toggle
-                : null,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: Row(
-                children: [
-                  SizedBox(width: 16.0 * depth.clamp(0, 6)),
-                  if (branch)
-                    TrToolButton(
-                      open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
-                      open ? '折叠' : '展开',
-                      toggle,
-                      size: 15,
-                    )
-                  else
-                    const SizedBox(width: 44),
-                  Icon(
-                    node.icon ??
-                        (branch ? LucideIcons.folder : LucideIcons.file),
-                    size: 16,
-                    color: active ? context.accent : ui.muted,
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      node.label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: active ? context.accent : ui.ink,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
+        child: TrRow(
+          leading: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: 16.0 * depth.clamp(0, 6)),
+              if (branch)
+                TrToolButton(
+                  open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
+                  open ? '折叠' : '展开',
+                  toggle,
+                  size: 15,
+                )
+              else
+                const SizedBox(width: 44),
+              TrIcon(
+                node.icon ?? (branch ? LucideIcons.folder : LucideIcons.file),
+                size: 16,
+                color: active ? context.accent : ui.muted,
               ),
-            ),
+            ],
           ),
+          title: DefaultTextStyle.merge(
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: active ? context.accent : ui.ink,
+            ),
+            child: node.labelWidget ?? TrText(node.label, autoContrast: false),
+          ),
+          onTap: onSelected != null
+              ? () => onSelected!(node.value)
+              : branch
+              ? toggle
+              : null,
+          selected: active,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          spacing: 9,
+          minHeight: 44,
+          borderRadius: BorderRadius.circular(10),
+          backgroundColor: active ? context.selectionTint : Colors.transparent,
+          borderColor: Colors.transparent,
         ),
       );
       if (branch && open) yield* _rows(context, node.children, depth + 1);
@@ -110,8 +112,9 @@ class TrTree<T extends Object> extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => TrColumn(
     mainAxisSize: MainAxisSize.min,
+    spacing: 0,
     children: _rows(context, nodes, 0).toList(),
   );
 }
@@ -170,8 +173,9 @@ class _TrCarouselState extends State<TrCarousel> {
   Widget build(BuildContext context) {
     if (widget.children.isEmpty) return const SizedBox.shrink();
     assert(page < widget.children.length);
-    return Column(
+    return TrColumn(
       mainAxisSize: MainAxisSize.min,
+      spacing: 0,
       children: [
         SizedBox(
           height: widget.height,
@@ -200,7 +204,7 @@ class _TrCarouselState extends State<TrCarousel> {
               Flexible(
                 child: Semantics(
                   liveRegion: true,
-                  child: Text(
+                  child: TrText(
                     '${page + 1} / ${widget.children.length}',
                     style: context.ui.caption,
                   ),

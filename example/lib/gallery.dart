@@ -329,8 +329,8 @@ class _Sample extends StatelessWidget {
       ),
       'records' || 'table' => TrTable<String>(
         columns: [
-          TrColumn('名称', (v) => Text(v)),
-          TrColumn('状态', (_) => const TrTag('可用', tone: TrTone.success)),
+          TrTableColumn('名称', (v) => Text(v)),
+          TrTableColumn('状态', (_) => const TrTag('可用', tone: TrTone.success)),
         ],
         rows: const ['设计系统', '图标库'],
       ),

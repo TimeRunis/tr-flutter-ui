@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
+import 'text.dart';
 
 /// Shared hit area, spacing and hover shape for menus and settings lists.
 class TrMenuRow extends StatelessWidget {
@@ -13,10 +14,12 @@ class TrMenuRow extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.destructive = false,
+    this.titleWidget,
   });
 
   static const inset = EdgeInsets.symmetric(horizontal: 16);
   final String title;
+  final Widget? titleWidget;
   final Widget? leading, trailing, subtitle;
   final VoidCallback? onTap;
   final bool enabled, destructive;
@@ -37,7 +40,13 @@ class TrMenuRow extends StatelessWidget {
           ? ui.muted
           : context.accent,
       leading: leading,
-      title: Text(title, style: const TextStyle(fontSize: 14)),
+      title:
+          titleWidget ??
+          TrText(
+            title,
+            style: const TextStyle(fontSize: 14),
+            autoContrast: false,
+          ),
       subtitle: subtitle,
       trailing: trailing,
       onTap: onTap,

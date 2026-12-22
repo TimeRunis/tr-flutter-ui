@@ -18,6 +18,14 @@ class _PasswordDemoState extends State<PasswordDemo> {
   @override
   Widget build(BuildContext context) => TrPasswordField(
     controller: password,
+    hintWidget: const Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        TrText('请输入密码', autoContrast: false),
+        TrTag('必填', tone: TrTone.info),
+      ],
+    ),
     onSubmit: () =>
         showTrToast(context, password.text.isEmpty ? '请输入密码' : '仅演示提交操作'),
   );

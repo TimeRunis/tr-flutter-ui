@@ -24,10 +24,21 @@ class _NavigationBarDemoState extends State<NavigationBarDemo> {
       TrCard(
         padding: EdgeInsets.zero,
         child: TrNavigationBar(
-          items: const [
+          items: [
             TrDestination('首页', LucideIcons.house),
             TrDestination('收藏', LucideIcons.star),
-            TrDestination('设置', LucideIcons.settings),
+            TrDestination(
+              '设置',
+              LucideIcons.settings,
+              labelWidget: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  const TrText('设置', autoContrast: false),
+                  if (vertical) const TrBadge(1),
+                ],
+              ),
+            ),
           ],
           index: index,
           axis: vertical ? Axis.vertical : Axis.horizontal,

@@ -39,9 +39,27 @@ class _ButtonDemoState extends State<ButtonDemo> {
         onPressed: () => showTrToast(context, '此操作不改变数据'),
       ),
       TrButton(
+        '紧凑操作',
+        style: TrButtonStyle.ghost,
+        compact: true,
+        onPressed: () => showTrToast(context, '已执行紧凑操作'),
+      ),
+      TrButton(
         '自定义文字色',
         foregroundColor: const Color(0xffffde72),
         onPressed: () => showTrToast(context, '已使用自定义文字颜色'),
+      ),
+      TrButton(
+        '状态',
+        labelWidget: const Row(
+          spacing: 8,
+          children: [
+            TrText('自动保存', autoContrast: false),
+            TrTag('开启', tone: TrTone.success),
+          ],
+        ),
+        style: TrButtonStyle.secondary,
+        onPressed: () => showTrToast(context, '自动保存已开启'),
       ),
       TrButton(
         '删除',

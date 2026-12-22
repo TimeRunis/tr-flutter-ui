@@ -1,7 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'column.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'buttons.dart';
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 import 'motion.dart';
 import 'panel_transition.dart';
 
@@ -57,11 +63,11 @@ class TrAvatar extends StatelessWidget {
         ),
         child:
             photo ??
-            Image(
+            TrImage(
               image: image!,
               width: size,
               height: size,
-              fit: BoxFit.cover,
+              borderRadius: BorderRadius.zero,
               errorBuilder: (_, _, _) => TrAvatar(name, size: size, icon: icon),
             ),
       );
@@ -79,7 +85,7 @@ class TrAvatar extends StatelessWidget {
         ),
       ),
       child: icon == null
-          ? Text(
+          ? TrText(
               name.isEmpty ? '?' : name.characters.first.toUpperCase(),
               style: TextStyle(
                 fontSize: size * .41,
@@ -87,7 +93,7 @@ class TrAvatar extends StatelessWidget {
                 color: Color.lerp(color, ui.ink, ui.dark ? 0.55 : .25),
               ),
             )
-          : Icon(icon, size: size * .52, color: context.accent),
+          : TrIcon(icon, size: size * .52, color: context.accent),
     );
   }
 }
@@ -99,18 +105,20 @@ class TrToolButton extends StatelessWidget {
     this.onTap, {
     super.key,
     this.size = 19,
+    this.foregroundColor,
   });
   final IconData icon;
   final String hint;
   final VoidCallback? onTap;
   final double size;
+  final Color? foregroundColor;
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: hint,
     onPressed: onTap,
-    icon: Icon(icon, size: size),
+    icon: TrIcon(icon, size: size),
     style: IconButton.styleFrom(
-      foregroundColor: context.accent,
+      foregroundColor: foregroundColor ?? context.accent,
       minimumSize: const Size.square(44),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
@@ -130,9 +138,18 @@ class TrBusy extends StatelessWidget {
 }
 
 class TrEmptyView extends StatelessWidget {
-  const TrEmptyView(this.title, {super.key, this.hint, this.icon, this.action});
+  const TrEmptyView(
+    this.title, {
+    super.key,
+    this.hint,
+    this.icon,
+    this.action,
+    this.titleWidget,
+    this.hintWidget,
+  });
   final String title;
   final String? hint;
+  final Widget? titleWidget, hintWidget;
   final IconData? icon;
   final Widget? action;
   @override
@@ -141,26 +158,28 @@ class TrEmptyView extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Column(
+        child: TrColumn(
           mainAxisSize: MainAxisSize.min,
+          spacing: 0,
           children: [
             if (icon == null)
-              Icon(LucideIcons.inbox, color: ui.muted, size: 36)
+              TrIcon(LucideIcons.inbox, color: ui.muted, size: 36)
             else
-              Icon(icon, color: ui.muted, size: 28),
+              TrIcon(icon, color: ui.muted, size: 28),
             const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
+            DefaultTextStyle.merge(
               style: icon == null ? ui.heading : ui.title,
+              textAlign: TextAlign.center,
+              child: titleWidget ?? TrText(title, textAlign: TextAlign.center),
             ),
-            if (hint != null)
+            if (hintWidget != null || hint != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  hint!,
-                  textAlign: TextAlign.center,
+                child: DefaultTextStyle.merge(
                   style: TextStyle(color: ui.muted, height: 1.5),
+                  textAlign: TextAlign.center,
+                  child:
+                      hintWidget ?? TrText(hint!, textAlign: TextAlign.center),
                 ),
               ),
             if (action != null)
@@ -173,32 +192,45 @@ class TrEmptyView extends StatelessWidget {
 }
 
 class TrErrorLine extends StatelessWidget {
-  const TrErrorLine(this.text, {super.key, this.retry});
+  const TrErrorLine(this.text, {super.key, this.retry, this.textWidget});
   final String text;
   final VoidCallback? retry;
+  final Widget? textWidget;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
     child: Row(
       children: [
-        Icon(LucideIcons.circleAlert, color: context.ui.danger, size: 16),
+        TrIcon(LucideIcons.circleAlert, color: context.ui.danger, size: 16),
         const SizedBox(width: 7),
         Expanded(
-          child: Text(
-            text,
+          child: DefaultTextStyle.merge(
             style: TextStyle(color: context.ui.danger, fontSize: 13),
+            child: textWidget ?? TrText(text),
           ),
         ),
         if (retry != null)
-          TextButton(onPressed: retry, child: const Text('重试')),
+          TrButton(
+            '重试',
+            onPressed: retry,
+            style: TrButtonStyle.ghost,
+            compact: true,
+          ),
       ],
     ),
   );
 }
 
 class TrTabs extends StatelessWidget {
-  const TrTabs(this.labels, this.selected, this.onSelect, {super.key});
+  const TrTabs(
+    this.labels,
+    this.selected,
+    this.onSelect, {
+    super.key,
+    this.labelWidgets,
+  }) : assert(labelWidgets == null || labelWidgets.length == labels.length);
   final List<String> labels;
+  final List<Widget>? labelWidgets;
   final int selected;
   final ValueChanged<int> onSelect;
   @override
@@ -256,14 +288,16 @@ class TrTabs extends StatelessWidget {
                             borderRadius: BorderRadius.circular(9),
                           ),
                         ),
-                        child: Text(
-                          labels[i],
+                        child: DefaultTextStyle.merge(
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: i == selected
                                 ? FontWeight.w600
                                 : FontWeight.w400,
                           ),
+                          child:
+                              labelWidgets?[i] ??
+                              TrText(labels[i], autoContrast: false),
                         ),
                       ),
                     ),
@@ -278,8 +312,9 @@ class TrTabs extends StatelessWidget {
 }
 
 class TrPanelDialog extends StatelessWidget {
-  const TrPanelDialog(this.title, this.body, {super.key});
+  const TrPanelDialog(this.title, this.body, {super.key, this.titleWidget});
   final String title;
+  final Widget? titleWidget;
   final Widget body;
   @override
   Widget build(BuildContext context) => Dialog(
@@ -292,13 +327,19 @@ class TrPanelDialog extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 420),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
-          child: Column(
+          child: TrColumn(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 0,
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(title, style: context.ui.title)),
+                  Expanded(
+                    child: DefaultTextStyle.merge(
+                      style: context.ui.title,
+                      child: titleWidget ?? TrText(title),
+                    ),
+                  ),
                   TrToolButton(
                     LucideIcons.x,
                     '关闭',
@@ -320,26 +361,30 @@ Future<bool> showTrConfirm(
   BuildContext context,
   String title,
   String detail,
-  String action,
-) async =>
+  String action, {
+  Widget? titleWidget,
+  Widget? detailWidget,
+  Widget? actionWidget,
+}) async =>
     await showDialog<bool>(
       context: context,
       animationStyle: context.dialogMotion,
       builder: (ctx) => AlertDialog(
-        title: Text(title, style: ctx.ui.title),
-        content: Text(detail),
+        title: titleWidget ?? TrText(title, style: ctx.ui.title),
+        content: detailWidget ?? TrText(detail),
         actions: [
-          TextButton(
+          TrButton(
+            '取消',
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            style: TrButtonStyle.ghost,
+            compact: true,
           ),
-          FilledButton(
+          TrButton(
+            action,
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: ctx.ui.danger,
-              foregroundColor: ctx.ui.canvas,
-            ),
-            child: Text(action),
+            style: TrButtonStyle.danger,
+            compact: true,
+            labelWidget: actionWidget,
           ),
         ],
       ),

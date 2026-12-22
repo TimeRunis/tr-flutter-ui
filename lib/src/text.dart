@@ -19,45 +19,72 @@ class TrText extends StatelessWidget {
     this.style,
     this.color,
     this.background,
+    this.autoContrast = true,
+    this.strutStyle,
     this.textAlign,
+    this.textDirection,
+    this.locale,
     this.maxLines,
     this.overflow,
     this.softWrap,
+    this.textScaler,
     this.semanticsLabel,
+    this.textWidthBasis,
+    this.textHeightBehavior,
+    this.selectionColor,
   });
 
   final String text;
   final TextStyle? style;
   final Color? color;
   final Color? background;
+  final bool autoContrast;
+  final StrutStyle? strutStyle;
   final TextAlign? textAlign;
+  final TextDirection? textDirection;
+  final Locale? locale;
   final int? maxLines;
   final TextOverflow? overflow;
   final bool? softWrap;
+  final TextScaler? textScaler;
   final String? semanticsLabel;
+  final TextWidthBasis? textWidthBasis;
+  final TextHeightBehavior? textHeightBehavior;
+  final Color? selectionColor;
 
   @override
   Widget build(BuildContext context) {
     final Color? ink;
-    if (style?.foreground != null) {
+    if (color != null) {
+      ink = color;
+    } else if (style?.foreground != null) {
       ink = null;
-    } else if (color != null || style?.color != null) {
-      ink = color ?? style?.color;
-    } else {
+    } else if (style?.color != null) {
+      ink = style?.color;
+    } else if (autoContrast) {
       ink = readableOn(
         background ?? _backgroundOf(context) ?? context.ui.canvas,
       );
+    } else {
+      ink = null;
     }
     return Text(
       text,
       style: ink == null
           ? style
           : (style ?? const TextStyle()).copyWith(color: ink),
+      strutStyle: strutStyle,
       textAlign: textAlign,
+      textDirection: textDirection,
+      locale: locale,
       maxLines: maxLines,
       overflow: overflow,
       softWrap: softWrap,
+      textScaler: textScaler,
       semanticsLabel: semanticsLabel,
+      textWidthBasis: textWidthBasis,
+      textHeightBehavior: textHeightBehavior,
+      selectionColor: selectionColor,
     );
   }
 }

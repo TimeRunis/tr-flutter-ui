@@ -16,8 +16,10 @@ class _MenuBarDemoState extends State<MenuBarDemo> {
     String label, {
     String? shortcutLabel,
     MenuSerializableShortcut? shortcut,
+    Widget? labelWidget,
   }) => TrMenuBarAction(
     label: label,
+    labelWidget: labelWidget,
     shortcutLabel: shortcutLabel,
     shortcut: shortcut,
     onPressed: () => setState(() => status = label),
@@ -32,6 +34,14 @@ class _MenuBarDemoState extends State<MenuBarDemo> {
         menus: [
           TrMenuBarMenu(
             label: '文件',
+            labelWidget: const Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                TrIcon(LucideIcons.file, size: 15),
+                TrText('文件', autoContrast: false),
+              ],
+            ),
             items: [
               command(
                 '新建窗口',
@@ -52,7 +62,17 @@ class _MenuBarDemoState extends State<MenuBarDemo> {
               command('撤销', shortcutLabel: 'Ctrl+Z'),
               command('重做', shortcutLabel: 'Ctrl+Y'),
               const TrMenuBarAction.separator(),
-              command('首选项'),
+              command(
+                '首选项',
+                labelWidget: const Row(
+                  spacing: 8,
+                  children: [
+                    TrIcon(LucideIcons.settings, size: 16),
+                    TrText('首选项', autoContrast: false),
+                    TrTag('常用', tone: TrTone.info),
+                  ],
+                ),
+              ),
             ],
           ),
           TrMenuBarMenu(label: '帮助', items: [command('查看帮助'), command('关于')]),

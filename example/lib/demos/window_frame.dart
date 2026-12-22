@@ -17,6 +17,15 @@ class _WindowFrameDemoState extends State<WindowFrameDemo> {
     height: 300,
     child: TrWindowFrame(
       title: '偏好设置',
+      titleWidget: const Row(
+        children: [
+          TrIcon(LucideIcons.settings, size: 15),
+          SizedBox(width: 8),
+          TrText('偏好设置', autoContrast: false),
+          SizedBox(width: 8),
+          TrTag('示例', tone: TrTone.info),
+        ],
+      ),
       leading: Icon(LucideIcons.settings, size: 15, color: context.accent),
       isMaximized: maximized,
       onDragStart: () => setState(() => status = '开始拖动窗口'),

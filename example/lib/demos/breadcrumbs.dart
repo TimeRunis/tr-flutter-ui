@@ -7,6 +7,15 @@ class BreadcrumbsDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TrBreadcrumbs(
     labels: levels,
+    labelWidgets: const [
+      TrText('首页', autoContrast: false),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 5,
+        children: [TrIcon(LucideIcons.folder, size: 14), TrText('资源库')],
+      ),
+      TrText('图标', autoContrast: false),
+    ],
     onTap: (i) => showTrToast(context, '前往${levels[i]}'),
   );
 }

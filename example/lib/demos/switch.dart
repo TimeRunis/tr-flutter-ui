@@ -16,12 +16,20 @@ class _SwitchDemoState extends State<SwitchDemo> {
     children: [
       TrSwitch(
         '接收通知',
+        labelWidget: const Row(
+          spacing: 8,
+          children: [
+            TrText('接收通知', autoContrast: false),
+            TrTag('推荐', tone: TrTone.info),
+          ],
+        ),
         value: enabled,
         onChanged: (v) => setState(() => enabled = v),
       ),
       TrSwitch(
         '显示预览',
         subtitle: '在通知中显示正文',
+        subtitleWidget: const TrText('通知中显示正文，并保留两行说明'),
         value: preview,
         onChanged: enabled ? (v) => setState(() => preview = v) : null,
       ),

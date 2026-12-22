@@ -16,6 +16,13 @@ class _CheckboxDemoState extends State<CheckboxDemo> {
     children: [
       TrCheckbox(
         '全选',
+        labelWidget: const Row(
+          spacing: 8,
+          children: [
+            TrText('全选', autoContrast: false),
+            TrTag('图片与文件', tone: TrTone.neutral),
+          ],
+        ),
         value: image == file ? image : null,
         tristate: true,
         onChanged: (_) => setState(() {

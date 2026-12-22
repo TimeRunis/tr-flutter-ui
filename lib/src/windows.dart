@@ -1,8 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'column.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'layout.dart';
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 /// A desktop window surface with a drawn title bar, outline and caption buttons.
 ///
@@ -22,9 +27,11 @@ class TrWindowFrame extends StatelessWidget {
     this.onClose,
     this.titleBarHeight = 42,
     this.borderRadius = const BorderRadius.all(Radius.circular(12)),
+    this.titleWidget,
   }) : assert(titleBarHeight >= 36);
 
   final String title;
+  final Widget? titleWidget;
   final Widget child;
   final Widget? leading;
   final List<Widget> actions;
@@ -50,7 +57,8 @@ class TrWindowFrame extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: Column(
+        child: TrColumn(
+          spacing: 0,
           children: [
             SizedBox(
               height: titleBarHeight,
@@ -76,15 +84,15 @@ class TrWindowFrame extends StatelessWidget {
                                 const SizedBox(width: 9),
                               ],
                               Expanded(
-                                child: Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                child: DefaultTextStyle.merge(
                                   style: TextStyle(
                                     color: ui.ink,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
                                   ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  child: titleWidget ?? TrText(title),
                                 ),
                               ),
                             ],
@@ -149,7 +157,7 @@ class _WindowCaptionButton extends StatelessWidget {
       child: IconButton(
         tooltip: tooltip,
         onPressed: onPressed,
-        icon: Icon(icon, size: 15),
+        icon: TrIcon(icon, size: 15),
         constraints: BoxConstraints.tightFor(width: 46, height: height),
         style: ButtonStyle(
           minimumSize: WidgetStatePropertyAll(Size(46, height)),
@@ -184,6 +192,7 @@ class TrMenuBarAction {
     this.shortcut,
     this.shortcutLabel,
     this.icon,
+    this.labelWidget,
     this.destructive = false,
   }) : isSeparator = false;
 
@@ -193,6 +202,7 @@ class TrMenuBarAction {
       shortcut = null,
       shortcutLabel = null,
       icon = null,
+      labelWidget = null,
       destructive = false,
       isSeparator = true;
 
@@ -201,15 +211,21 @@ class TrMenuBarAction {
   final MenuSerializableShortcut? shortcut;
   final String? shortcutLabel;
   final IconData? icon;
+  final Widget? labelWidget;
   final bool destructive;
   final bool isSeparator;
 }
 
 /// A top-level menu in a [TrMenuBar].
 class TrMenuBarMenu {
-  const TrMenuBarMenu({required this.label, required this.items});
+  const TrMenuBarMenu({
+    required this.label,
+    required this.items,
+    this.labelWidget,
+  });
 
   final String label;
+  final Widget? labelWidget;
   final List<TrMenuBarAction> items;
 }
 
@@ -278,7 +294,7 @@ class TrMenuBar extends StatelessWidget {
                         shortcut: action.shortcut,
                         leadingIcon: action.icon == null
                             ? const SizedBox(width: 16)
-                            : Icon(
+                            : TrIcon(
                                 action.icon,
                                 size: 16,
                                 color: action.destructive ? ui.danger : null,
@@ -304,19 +320,23 @@ class TrMenuBar extends StatelessWidget {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  action.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                child:
+                                    action.labelWidget ??
+                                    TrText(
+                                      action.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      autoContrast: false,
+                                    ),
                               ),
                               if (action.shortcutLabel case final label?)
-                                Text(
+                                TrText(
                                   label,
                                   style: TextStyle(
                                     color: ui.muted,
                                     fontSize: 12,
                                   ),
+                                  autoContrast: false,
                                 ),
                             ],
                           ),
@@ -324,7 +344,8 @@ class TrMenuBar extends StatelessWidget {
                       ),
                     ),
               ],
-              child: Text(menu.label),
+              child:
+                  menu.labelWidget ?? TrText(menu.label, autoContrast: false),
             ),
         ],
       ),

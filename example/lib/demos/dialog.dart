@@ -22,6 +22,15 @@ class DialogDemo extends StatelessWidget {
                   hint: '输入后回车保存',
                   onSubmitted: (v) => Navigator.pop(ctx, v),
                 ),
+                titleWidget: const Row(
+                  children: [
+                    TrIcon(LucideIcons.pencil, size: 18),
+                    SizedBox(width: 8),
+                    TrText('编辑名称', autoContrast: false),
+                    SizedBox(width: 8),
+                    TrTag('草稿', tone: TrTone.neutral),
+                  ],
+                ),
               ),
             );
             if (context.mounted && result != null) {

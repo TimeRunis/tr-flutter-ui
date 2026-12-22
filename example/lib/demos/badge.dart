@@ -21,6 +21,11 @@ class _BadgeDemoState extends State<BadgeDemo> {
           const Icon(LucideIcons.inbox),
           TrBadge(count),
           const TrBadge(128),
+          const TrBadge(
+            3,
+            offset: Offset(4, -4),
+            child: TrIcon(LucideIcons.bell),
+          ),
         ],
       ),
       const SizedBox(height: 12),

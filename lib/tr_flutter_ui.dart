@@ -4,7 +4,9 @@ library;
 export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
 
 export 'src/color_picker.dart';
+export 'src/column.dart';
 export 'src/controls.dart';
+export 'src/display.dart';
 export 'src/fast_scroll_view.dart';
 export 'src/floating_filters.dart';
 export 'src/menu_row.dart';
@@ -26,3 +28,4 @@ export 'src/navigation.dart';
 export 'src/overlays.dart';
 export 'src/collection.dart';
 export 'src/bars.dart';
+export 'src/back_to_top.dart';

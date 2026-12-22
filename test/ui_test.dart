@@ -1,4 +1,5 @@
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show HitTestResult, PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderObject, RendererBinding;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tr_flutter_ui/tr_flutter_ui.dart';
@@ -62,6 +63,321 @@ void main() {
     expect(verticalMargins.map((margin) => margin.height), [16, 1, 16]);
     expect(tester.getSize(find.byType(Divider)).width, 288);
     expect(tester.getSize(find.byType(Divider)).height, 1);
+  });
+
+  testWidgets('TrBackToTop appears after threshold and scrolls to start', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: TrBackToTop(
+            controller: controller,
+            threshold: 120,
+            child: TrFastScrollView(
+              controller: controller,
+              slivers: [
+                SliverList.builder(
+                  itemCount: 40,
+                  itemBuilder: (_, index) =>
+                      SizedBox(height: 64, child: Text('Row $index')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final interaction = find.byKey(
+      const ValueKey('tr-back-to-top-interaction'),
+    );
+    expect(tester.widget<IgnorePointer>(interaction).ignoring, isTrue);
+
+    controller.jumpTo(240);
+    await tester.pump();
+    expect(tester.widget<IgnorePointer>(interaction).ignoring, isFalse);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('回到顶部'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('回到顶部'));
+    await tester.pumpAndSettle();
+    expect(controller.offset, 0);
+  });
+
+  testWidgets('TrBackToTop accepts a custom action builder', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: TrBackToTop(
+            controller: controller,
+            threshold: 0,
+            buttonBuilder: (context, onPressed) =>
+                TrButton('顶部', icon: LucideIcons.arrowUp, onPressed: onPressed),
+            child: ListView.builder(
+              controller: controller,
+              itemExtent: 64,
+              itemCount: 40,
+              itemBuilder: (_, index) => Text('Row $index'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    controller.jumpTo(160);
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TrButton, '顶部'), findsOneWidget);
+  });
+
+  testWidgets('TrFastScrollView shares its controller with the scrollbar', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            height: 240,
+            child: TrFastScrollView(
+              controller: controller,
+              slivers: [
+                SliverList.builder(
+                  itemCount: 40,
+                  itemBuilder: (_, index) =>
+                      SizedBox(height: 48, child: Text('Row $index')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final scrollView = tester.widget<CustomScrollView>(
+      find.descendant(
+        of: find.byType(TrFastScrollView),
+        matching: find.byType(CustomScrollView),
+      ),
+    );
+    final scrollbar = tester.widget<RawScrollbar>(find.byType(RawScrollbar));
+    expect(scrollView.controller, same(controller));
+    expect(scrollbar.controller, same(controller));
+    expect(controller.hasClients, isTrue);
+    controller.jumpTo(160);
+    await tester.pump();
+    expect(controller.offset, 160);
+  });
+
+  testWidgets('Date picker landscape input header stays compact', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 320,
+              child: TrDatePicker(
+                value: DateTime(2027, 4, 12),
+                firstDate: DateTime(2020),
+                lastDate: DateTime(2030),
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TrDatePicker));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Switch to input'));
+    await tester.pumpAndSettle();
+
+    final dateText = MaterialLocalizations.of(
+      tester.element(find.byType(DatePickerDialog)),
+    ).formatMediumDate(DateTime(2027, 4, 12));
+    final header = tester
+        .widgetList<Text>(find.text(dateText))
+        .firstWhere((text) => text.style?.fontSize != null);
+    expect(header.style?.fontSize, 18);
+  });
+
+  testWidgets('Accordion header hover has square lower corners when open', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const TrAccordion(
+          title: '详情',
+          expanded: true,
+          onChanged: null,
+          child: Text('内容'),
+        ),
+      ),
+    );
+    final header = tester.widget<TrRow>(find.byType(TrRow).first);
+    expect(
+      header.borderRadius,
+      const BorderRadius.vertical(top: Radius.circular(16)),
+    );
+  });
+
+  testWidgets('Date picker hover targets have inset backgrounds', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        TrDatePicker(
+          value: DateTime(2027, 4, 12),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TrRow).first);
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(Dialog).first;
+    final dialogTargets = tester
+        .widgetList<InkResponse>(
+          find.descendant(
+            of: dialog,
+            matching: find.byWidgetPredicate((widget) => widget is InkResponse),
+          ),
+        )
+        .where((widget) => widget.onTap != null)
+        .toList();
+    final targetRects = <InkResponse, Rect>{};
+    final renderRects = <RenderObject, Rect>{};
+    for (final target in dialogTargets) {
+      final finder = find.byWidget(target);
+      final rect = tester.getRect(finder);
+      targetRects[target] = rect;
+      renderRects[tester.renderObject(finder)] = rect;
+    }
+
+    Offset? overlapPosition;
+    Rect? expectedOverlapRect;
+    var overlapTargetCount = 0;
+    for (var first = 0; first < dialogTargets.length; first++) {
+      final firstRect = targetRects[dialogTargets[first]]!;
+      for (var second = first + 1; second < dialogTargets.length; second++) {
+        final intersection = firstRect.intersect(
+          targetRects[dialogTargets[second]]!,
+        );
+        if (intersection.isEmpty) continue;
+        for (final x in [.25, .5, .75]) {
+          for (final y in [.25, .5, .75]) {
+            final position = Offset(
+              intersection.left + intersection.width * x,
+              intersection.top + intersection.height * y,
+            );
+            final containing = dialogTargets
+                .where((target) => targetRects[target]!.contains(position))
+                .toList();
+            if (containing.length < 2) continue;
+
+            final hitTest = HitTestResult();
+            RendererBinding.instance.hitTestInView(
+              hitTest,
+              position,
+              tester.view.viewId,
+            );
+            Rect? hitRect;
+            for (final entry in hitTest.path) {
+              final renderObject = entry.target;
+              if (renderObject is RenderObject) {
+                hitRect = renderRects[renderObject];
+                if (hitRect != null) break;
+              }
+            }
+            if (hitRect == null) continue;
+
+            overlapPosition = position;
+            expectedOverlapRect = hitRect;
+            overlapTargetCount = containing.length;
+            break;
+          }
+          if (overlapPosition != null) break;
+        }
+        if (overlapPosition != null) break;
+      }
+    }
+    expect(overlapPosition, isNotNull);
+    expect(overlapTargetCount, greaterThan(1));
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(overlapPosition!);
+    await tester.pump();
+    final hover = find.byKey(const ValueKey('tr-date-picker-hover-inset'));
+    expect(hover, findsOneWidget);
+    expect(tester.getRect(hover), expectedOverlapRect!.deflate(4));
+
+    final monthToggle = find
+        .descendant(
+          of: find.byType(CalendarDatePicker),
+          matching: find.byType(InkWell),
+        )
+        .first;
+    await mouse.moveTo(tester.getCenter(monthToggle));
+    await tester.pump();
+    expect(hover, findsOneWidget);
+    expect(
+      tester.getRect(hover).width,
+      lessThan(tester.getRect(monthToggle).width),
+    );
+    expect(
+      tester.getRect(hover).height,
+      lessThan(tester.getRect(monthToggle).height),
+    );
+    expect(
+      tester.getRect(hover).center.dx,
+      closeTo(tester.getRect(monthToggle).center.dx, 1),
+    );
+    expect(
+      tester.getRect(hover).center.dy,
+      closeTo(tester.getRect(monthToggle).center.dy, 1),
+    );
+
+    final day = find.text('15');
+    await mouse.moveTo(tester.getCenter(day));
+    await tester.pump();
+    final dayInk = tester.widget<InkResponse>(
+      find.ancestor(of: day, matching: find.byType(InkResponse)).first,
+    );
+    expect(
+      dayInk.overlayColor?.resolve({WidgetState.hovered}),
+      Colors.transparent,
+    );
+    expect(hover, findsOneWidget);
+    expect(
+      tester.getRect(hover).width,
+      lessThan(
+        tester
+            .getRect(
+              find.ancestor(of: day, matching: find.byType(InkResponse)).first,
+            )
+            .width,
+      ),
+    );
+    await mouse.removePointer();
   });
 
   testWidgets('Floating filter keeps hover color inside the tab margin', (
@@ -765,6 +1081,51 @@ void main() {
       tester.widget<FilledButton>(find.byType(FilledButton)).enabled,
       isFalse,
     );
+    await tester.pumpWidget(
+      app(TrButton('重试', compact: true, onPressed: () {})),
+    );
+    expect(
+      tester
+          .widget<FilledButton>(find.byType(FilledButton))
+          .style
+          ?.minimumSize
+          ?.resolve({}),
+      const Size(64, 40),
+    );
+  });
+
+  testWidgets('Links and tool buttons honor their style overrides', (
+    tester,
+  ) async {
+    const muted = Color(0xff737373);
+    await tester.pumpWidget(
+      app(
+        Column(
+          children: [
+            const TrLink(
+              '路径链接',
+              onTap: null,
+              underline: false,
+              foregroundColor: muted,
+            ),
+            const TrToolButton(
+              LucideIcons.trash2,
+              '删除',
+              null,
+              foregroundColor: muted,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester.widget<Text>(find.text('路径链接')).style?.decoration,
+      TextDecoration.none,
+    );
+    final linkButton = tester.widget<TextButton>(find.byType(TextButton));
+    expect(linkButton.style?.foregroundColor?.resolve({}), muted);
+    final toolButton = tester.widget<IconButton>(find.byType(IconButton));
+    expect(toolButton.style?.foregroundColor?.resolve({}), muted);
   });
 
   testWidgets('Search reacts to external changes and reports a clear', (

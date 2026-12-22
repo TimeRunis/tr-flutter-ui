@@ -18,6 +18,17 @@ class _AccordionDemoState extends State<AccordionDemo> {
       for (final (i, title) in ['支持哪些平台？', '如何切换主题？'].indexed)
         TrAccordion(
           title: title,
+          titleWidget: i == 0
+              ? const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    TrIcon(LucideIcons.circleHelp),
+                    TrText('支持哪些平台？', autoContrast: false),
+                    TrTag('常见问题', tone: TrTone.info),
+                  ],
+                )
+              : null,
           expanded: index == i,
           onChanged: (v) => setState(() => index = v ? i : null),
           child: Text(

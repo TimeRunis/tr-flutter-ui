@@ -5,12 +5,14 @@ import 'demos/accordion.dart';
 import 'demos/app_bar.dart';
 import 'demos/autocomplete.dart';
 import 'demos/avatar.dart';
+import 'demos/back_to_top.dart';
 import 'demos/badge.dart';
 import 'demos/breadcrumbs.dart';
 import 'demos/button.dart';
 import 'demos/card.dart';
 import 'demos/carousel.dart';
 import 'demos/checkbox.dart';
+import 'demos/column.dart';
 import 'demos/color.dart';
 import 'demos/date.dart';
 import 'demos/date_range.dart';
@@ -20,6 +22,8 @@ import 'demos/drawer.dart';
 import 'demos/empty.dart';
 import 'demos/filters.dart';
 import 'demos/grid.dart';
+import 'demos/icon.dart';
+import 'demos/image.dart';
 import 'demos/input.dart';
 import 'demos/link.dart';
 import 'demos/login.dart';
@@ -100,6 +104,8 @@ const entries = [
       "icon · IconData?": "可选的前置图标。",
       "foregroundColor · Color?": "可选，覆盖文字、图标与加载指示器的颜色；默认按填充色自动选择对比色。",
       "loading · bool": "默认 false，忙碌时禁用按钮并显示进度。",
+      "compact · bool": "默认 false，设为 true 时使用适合行内操作和对话框的紧凑高度。",
+      "labelWidget · Widget?": "可选，替换按钮文字以加入图标、状态或自定义布局。",
     },
     ButtonDemo(),
   ),
@@ -118,8 +124,59 @@ const entries = [
       "style · TextStyle?": "继承 Text 的样式；style.color 同样优先于自动对比色。",
       "textAlign / maxLines / overflow": "与 Text 同名参数一致。",
       "semanticsLabel · String?": "可选的语义标签。",
+      "autoContrast · bool": "默认 true，自动选择对比色；设为 false 时继承外层文字颜色。",
     },
     TextDemo(),
+  ),
+  Entry(
+    'icon',
+    '基础',
+    '图标',
+    'TrIcon',
+    LucideIcons.shapes,
+    '默认尺寸统一为 18px，颜色继承外层 IconTheme，也可显式指定颜色和图标字重。',
+    {
+      "icon · IconData?": "必填，通常使用 LucideIcons 中的图标。",
+      "size · double?": "默认 18px，可按图标所在控件覆盖。",
+      "color · Color?": "可选，省略时继承外层图标颜色。",
+      "semanticLabel · String?": "可选，为图标提供无障碍说明。",
+      "fill / weight / grade / opticalSize": "可选，控制支持可变字形轴的图标。",
+    },
+    IconDemo(),
+  ),
+  Entry(
+    'image',
+    '基础',
+    '图片',
+    'TrImage',
+    LucideIcons.image,
+    '统一圆角、加载占位和错误显示，支持资源、网络和内存图片。',
+    {
+      "image · ImageProvider<Object>": "必填，也可使用 asset、network 或 memory 命名构造函数。",
+      "width / height · double?": "可选，推荐传入尺寸或放在有界布局中避免加载期间跳动。",
+      "fit · BoxFit?": "默认 cover。",
+      "borderRadius · BorderRadiusGeometry": "默认四角圆角 12px。",
+      "placeholder · Widget?": "可选，加载时替换默认进度占位。",
+      "errorBuilder · ImageErrorWidgetBuilder?": "可选，替换默认错误图标。",
+      "semanticLabel · String?": "可选，为有内容的图片提供无障碍说明。",
+    },
+    ImageDemo(),
+  ),
+  Entry(
+    'column',
+    '布局',
+    '纵向布局',
+    'TrColumn',
+    LucideIcons.panelTop,
+    '沿垂直方向排列内容，默认在相邻子项间留 12px，可统一调整对齐和间距。',
+    {
+      "children · List<Widget>": "必填，按顺序垂直排列子项。",
+      "spacing · double": "默认 12px，设为 0 可贴合子项。",
+      "mainAxisAlignment / mainAxisSize": "控制垂直方向的分布和尺寸。",
+      "crossAxisAlignment": "控制水平方向的对齐。",
+      "textDirection / verticalDirection / textBaseline": "与 Column 同名参数一致。",
+    },
+    ColumnDemo(),
   ),
   Entry(
     'input',
@@ -130,6 +187,8 @@ const entries = [
     '支持表单校验、多行文本和键盘提交。试着留空保存，再填入显示名称。',
     {
       "hint / label · String?": "占位提示和浮动标签。",
+      "hintWidget / labelWidget / errorWidget · Widget?":
+          "可选，分别自定义占位内容、浮动标签和错误提示。",
       "controller / initialValue": "外部控制器和初始字符串二选一。",
       "icon / suffix": "前置 IconData 和尾部 Widget。",
       "onChanged / onSubmitted": "接收编辑或键盘提交的字符串。",
@@ -163,6 +222,7 @@ const entries = [
     '适合即时生效的二元设置。整行可点击，关闭通知后下级设置会禁用。',
     {
       "label · String": "必填，说明开启后的行为。",
+      "labelWidget / subtitleWidget · Widget?": "可选，分别替换标题和说明文本。",
       "value · bool": "必填，当前状态由父组件维护。",
       "onChanged · ValueChanged<bool>?": "必填，传 null 禁用。",
       "subtitle · String?": "可选说明。",
@@ -178,6 +238,7 @@ const entries = [
     '单个背景轨道内的滑块式分段选择。等宽切换少量同级内容，选中状态由父组件维护。',
     {
       "labels · List<String>": "位置参数，传入简短标签。",
+      "labelWidgets · List<Widget>?": "可选，按相同顺序替换标签内容，长度需要与 labels 相同。",
       "selected · int": "从 0 开始的选中下标。",
       "onSelect · ValueChanged<int>": "点击时更新选中下标和对应内容。",
     },
@@ -192,6 +253,7 @@ const entries = [
     '用短文本和图标表达状态。文字会随背景亮度调整对比度。',
     {
       "label · String": "必填，状态文本。",
+      "labelWidget · Widget?": "可选，替换标签文字以自定义布局。",
       "icon · IconData?": "可选，显示在文本前面。",
       "tone · TrTone": "neutral（默认）、info、success 或 danger。",
     },
@@ -206,6 +268,7 @@ const entries = [
     '组合多项独立选择。全选行使用三态表示只选中了部分项目。',
     {
       "label · String": "必填，点击文字也可切换。",
+      "labelWidget · Widget?": "可选，替换标签文字。",
       "value · bool?": "必填，仅三态允许 null。",
       "tristate · bool": "默认 false。设为 true 可显示部分选中。",
       "onChanged · ValueChanged<bool?>?": "必填，传 null 禁用。",
@@ -222,6 +285,7 @@ const entries = [
     {
       "value · double?": "范围 0 到 1，null 表示进度未知。",
       "label · String?": "显示任务名和可计算的百分比。",
+      "labelWidget · Widget?": "可选，替换任务名文本以组合图标或状态。",
       "TrBusy(size: 20)": "同类圆形等待指示器，默认直径 20。",
     },
     ProgressDemo(),
@@ -238,6 +302,7 @@ const entries = [
       "onChanged · ValueChanged<DateTime>?": "必填，传 null 禁用。",
       "firstDate / lastDate": "可选区间包含两端。默认从 1900 年到 2100 年。",
       "format / hint": "支持自定义日期显示方式与空值提示。",
+      "hintWidget · Widget?": "可选，替换未选择时的占位文字。",
     },
     DateDemo(),
   ),
@@ -268,7 +333,9 @@ const entries = [
       "minWidth / maxColumns / gap": "期望最小列宽、最大列数与间距；父容器需提供有限宽高。",
       "onLoadMore / hasMore / loading": "接近底部时触发加载；loading 期间显示进度条且不重复触发。",
       "error / onRetry": "加载下一页失败时显示错误行与重试。",
+      "errorWidget · Widget?": "可选，替换错误文字并保留重试操作。",
       "empty / endLabel": "空态与全部加载完的提示，endLabel 传 null 可隐藏。",
+      "endLabelWidget · Widget?": "可选，替换全部加载完的提示。",
       "padding / controller / physics / loadMoreThreshold":
           "滚动与布局的可选配置；阈值默认 240。",
       "animation · TrMasonryAnimation":
@@ -284,8 +351,9 @@ const entries = [
     LucideIcons.table2,
     '点击“数量”切换升降序。列可返回任意组件，宽表可横向滚动。',
     {
-      "columns · List<TrColumn<T>>":
+      "columns · List<TrTableColumn<T>>":
           "必填，每列传入标题和单元格构建方法。sortable 启用排序，numeric 让数字靠右。",
+      "TrTableColumn.labelWidget · Widget?": "可选，替换默认列标题。",
       "rows · List<T>": "必填，传入当前页的数据。",
       "onSort / sortColumnIndex / sortAscending": "回调给出列下标和升序标记，排序由调用方执行。",
       "empty · Widget": "空数据时显示的内容。",
@@ -319,6 +387,9 @@ const entries = [
       "label · String": "必填，说明目标位置。",
       "onTap · VoidCallback?": "必填，传 null 禁用。",
       "icon · IconData?": "可选尾部图标。",
+      "underline · bool": "默认 true，可关闭下划线，用于面包屑等导航。",
+      "foregroundColor · Color?": "可选，覆盖默认强调色。",
+      "labelWidget · Widget?": "可选，替换默认链接文字。",
     },
     LinkDemo(),
   ),
@@ -334,6 +405,7 @@ const entries = [
       "hint · String": "必填，工具提示与读屏名称。",
       "onTap · VoidCallback?": "必填，传 null 禁用。",
       "size · double": "默认图标 19，最小点击区域 44。",
+      "foregroundColor · Color?": "可选，覆盖默认强调色。",
     },
     ToolButtonDemo(),
   ),
@@ -346,6 +418,7 @@ const entries = [
     '用细线划分相邻区域，可在中间插入说明。',
     {
       "label · String?": "省略时显示连续横线。",
+      "labelWidget · Widget?": "可选，替换中间的默认文字标签。",
       "spacing · double": "上下留白各 16，可设为 0。",
       "horizontalInset · double": "左右留白各 16，可设为 0。",
     },
@@ -380,6 +453,7 @@ const entries = [
     '放在 Scaffold.appBar 中，提供页面标题、返回入口和常用操作。',
     {
       "title · String": "必填，过长时自动省略。",
+      "titleWidget · Widget?": "可选，替换默认文本标题，以加入图标、状态或其他自定义内容。",
       "leading · Widget?": "可选的前置按钮。",
       "actions · List<Widget>": "右侧操作区，次要操作可用 TrPopupMenu 收纳。",
       "automaticallyImplyLeading · bool": "默认根据页面路由决定是否显示返回按钮。",
@@ -397,6 +471,7 @@ const entries = [
       "items · List<TrDestination>": "必填，每项提供短标签和图标。",
       "index · int": "必填，当前选中项的下标。",
       "onChanged · ValueChanged<int>": "必填，点击时更新目标页面。",
+      "TrDestination.labelWidget · Widget?": "可选，替换导航项标签。",
       "axis · Axis": "默认 horizontal，侧边栏使用 vertical。",
     },
     NavigationBarDemo(),
@@ -410,6 +485,7 @@ const entries = [
     '展示层级路径，末项表示当前位置。试着点按任意上级目录。',
     {
       "labels · List<String>": "必填，从根目录到当前页的有序名称。",
+      "labelWidgets · List<Widget>?": "可选，按相同顺序替换路径标签，长度需要与 labels 相同。",
       "onTap · ValueChanged<int>?": "返回被点击的父级下标，省略时只展示路径。",
     },
     BreadcrumbsDemo(),
@@ -423,6 +499,7 @@ const entries = [
     '展示有顺序的流程，点击任意步骤设为当前项。',
     {
       "labels · List<String>": "必填，至少一个步骤，依次显示。",
+      "labelWidgets · List<Widget>?": "可选，按相同顺序替换步骤名称，长度需要与 labels 相同。",
       "current · int": "必填，从 0 开始。此前的项会显示为完成。",
       "onChanged · ValueChanged<int>?": "传入时允许切换，省略时只读。",
     },
@@ -450,7 +527,8 @@ const entries = [
     LucideIcons.list,
     '统一设置列表的图标、点击区域和悬停圆角。危险操作使用独立颜色并二次确认。',
     {
-      "title · String": "必填，操作名称。",
+      "title · String": "必填，默认操作名称。",
+      "titleWidget · Widget?": "可选，替换默认名称以显示图标、状态或自定义布局。",
       "leading / trailing / subtitle": "可选 Widget，行首、行尾和说明。",
       "enabled / destructive": "默认可用，默认使用普通文字色。",
       "onTap · VoidCallback?": "行点击回调。",
@@ -466,6 +544,7 @@ const entries = [
     '把低频操作收纳到有统一内缩和圆角 hover 高亮的菜单中。禁用的条目仍会显示。',
     {
       "items · Map<T, String>": "必填，从选项值到操作名称的映射。",
+      "itemBuilder · Widget Function(T, String)?": "可选，为每个菜单项构建自定义内容。",
       "onSelected · ValueChanged<T>?": "必填，选择后返回键，传 null 禁用。",
       "disabled · Set<T>": "不能选择的键。",
       "icon / tooltip": "触发按钮的图标和提示。",
@@ -481,6 +560,7 @@ const entries = [
     '点击底栏或左右拖动切换内容。放在有界高度内，为列表底部留出导航空间。',
     {
       "tabs · List<TrFilterTab>": "位置参数，包含标题、图标和可选的 badge。",
+      "TrFilterTab.labelWidget · Widget?": "可选，替换对应导航标签。",
       "index / select": "选中下标和落定后的回调。",
       "pageBuilder · IndexedWidgetBuilder": "必填，按下标构建页面。",
       "glass · bool": "必填，开启玻璃效果。减少动画时停用折射动画。",
@@ -496,6 +576,7 @@ const entries = [
     '提供桌面标题栏、细边框和最小化、最大化、关闭按钮。窗口拖动和系统操作由宿主应用接入。',
     {
       "title · String": "必填，显示在标题栏左侧。",
+      "titleWidget · Widget?": "可选，替换标题文本以加入自定义内容。",
       "child · Widget": "必填，窗口内容，需要放在有界高度内。",
       "leading / actions": "可选，标题图标与附加操作。",
       "isMaximized": "控制最大化与还原图标。",
@@ -513,6 +594,8 @@ const entries = [
     {
       "menus · List<TrMenuBarMenu>": "必填，每项对应一个顶层菜单。",
       "TrMenuBarMenu.items": "使用 TrMenuBarAction 定义命令，也可插入 separator。",
+      "labelWidget · Widget?":
+          "TrMenuBarMenu 和 TrMenuBarAction 均可传入自定义 Widget，替换默认文本。",
       "shortcut · MenuSerializableShortcut?": "可选，注册键盘快捷键。",
       "shortcutLabel · String?": "可选，显示给用户的快捷键文字。",
     },
@@ -539,9 +622,31 @@ const entries = [
     '快速滚动',
     'TrFastScrollView',
     LucideIcons.listOrdered,
-    '适合长列表。滚动时显示滚动条，停止操作 1 秒后淡出，侧边留出独立操作区。',
-    {"slivers · List<Widget>": "必填，传入 SliverList 等 sliver。组件内部管理滚动控制器。"},
+    '适合长列表。滚动时显示滚动条，停止操作 1 秒后淡出，滚动条不固定占用宽度。可共享控制器与回到顶部等组件联动。',
+    {
+      "slivers · List<Widget>": "必填，传入 SliverList 等 sliver。",
+      "controller · ScrollController?": "可选，与 TrBackToTop 等滚动组件共用；不传时由组件内部创建。",
+    },
     ScrollDemo(),
+  ),
+  Entry(
+    'back_to_top',
+    '导航',
+    '回到顶部',
+    'TrBackToTop',
+    LucideIcons.arrowUpToLine,
+    '滚动超过阈值后显示悬浮按钮，点击平滑返回列表顶部。示例与 TrFastScrollView 共用滚动控制器。',
+    {
+      "controller · ScrollController": "必填，同时传给 child 内的纵向滚动组件。",
+      "child · Widget": "必填，通常是 ListView 或 CustomScrollView。",
+      "threshold · double": "显示按钮的滚动距离，默认 320px。",
+      "duration / curve": "返回顶部动画时长默认跟随 TrMotionScope，曲线默认 easeOutCubic。",
+      "alignment / padding": "悬浮位置默认右下角，距边缘 16px。",
+      "tooltip / icon": "默认按钮的无障碍名称和图标。",
+      "buttonBuilder · Widget Function(BuildContext, VoidCallback)?":
+          "可选，构建自定义悬浮操作按钮。",
+    },
+    BackToTopDemo(),
   ),
   Entry(
     'select',
@@ -554,6 +659,8 @@ const entries = [
       "options · Map<T, String>": "必填，选项为空时自动禁用。",
       "value · T?": "必填，传入选项的键或 null。",
       "hint · String": "未选中时显示，默认“请选择”。",
+      "hintWidget · Widget?": "可选，替换未选择时的提示。",
+      "optionBuilder · Widget Function(T, String)?": "可选，为菜单项和已选值构建自定义内容。",
       "onChanged · ValueChanged<T>?": "必填，传 null 禁用。",
     },
     SelectDemo(),
@@ -570,6 +677,7 @@ const entries = [
       "value · Set<T>": "必填，当前选中键的集合。",
       "onChanged · ValueChanged<Set<T>>?": "必填，返回新集合，传 null 禁用。",
       "maxSelected · int?": "达到上限后禁用其余选项。默认不限。",
+      "labelBuilder · Widget Function(T, String)?": "可选，为每个选项构建自定义标签。",
     },
     MultiSelectDemo(),
   ),
@@ -584,6 +692,7 @@ const entries = [
       "options · Map<T, String>": "必填，按映射顺序展示。",
       "value · T?": "必填，可以为 null 表示尚未选择。",
       "onChanged · ValueChanged<T>?": "必填，传 null 禁用整组。",
+      "labelBuilder · Widget Function(T, String)?": "可选，为每个选项构建自定义内容。",
     },
     RadioDemo(),
   ),
@@ -597,6 +706,7 @@ const entries = [
     {
       "controller · TextEditingController": "必填，外部控制输入和释放资源。",
       "hint · String": "默认“搜索”。",
+      "hintWidget · Widget?": "可选，替换搜索占位文字。",
       "onChanged / onSubmitted": "用户输入或清除时通知变更，搜索键提交。",
       "trailing · Widget?": "仅在文本为空时显示。",
       "focusNode · FocusNode?": "外部管理焦点和快捷键。",
@@ -617,6 +727,7 @@ const entries = [
       "displayStringForOption": "从选项生成显示文本，默认调用 toString()。",
       "hint / initialValue": "占位提示和初始字符串。",
       "optionsMaxHeight · double": "候选列表最大高度，默认 240。",
+      "fieldViewBuilder / optionsViewBuilder": "可选 Widget 构建器，替换默认输入框或候选列表。",
     },
     AutocompleteDemo(),
   ),
@@ -633,6 +744,7 @@ const entries = [
       "enabled · bool": "默认 true。",
       "newPassword / next": "配置注册密码提示或跳至下一项。",
       "hint · String?": "自定义占位提示。",
+      "hintWidget · Widget?": "可选，替换密码框占位提示。",
     },
     PasswordDemo(),
   ),
@@ -647,6 +759,7 @@ const entries = [
       "value · TimeOfDay?": "必填，null 时显示占位提示。",
       "onChanged · ValueChanged<TimeOfDay>?": "必填，确认后返回时间。传 null 禁用。",
       "hint · String": "默认“选择时间”。",
+      "hintWidget · Widget?": "可选，替换未选择时的提示。",
     },
     TimeDemo(),
   ),
@@ -662,6 +775,7 @@ const entries = [
       "onChanged · ValueChanged<DateTimeRange>?": "必填，确认后返回区间。传 null 禁用。",
       "firstDate / lastDate": "可选日期边界，包含起止日期。",
       "hint · String": "默认“选择日期范围”。",
+      "hintWidget · Widget?": "可选，替换未选择时的提示。",
     },
     DateRangeDemo(),
   ),
@@ -729,7 +843,13 @@ const entries = [
     'TrBadge',
     LucideIcons.bellDot,
     '用紧凑数字显示数量。大于 99 时缩写，读屏保留完整数字。',
-    {"count · int": "必填，小于等于 0 时隐藏。"},
+    {
+      "count · int": "必填，小于等于 0 时隐藏徽标。",
+      "child · Widget?": "可选，徽标包裹的内容。省略时单独显示数字。",
+      "badgeWidget · Widget?": "可选，替换数字显示。",
+      "offset · Offset": "徽标相对右上角的位置偏移。",
+      "maxCount / backgroundColor": "数量上限默认 99，可覆盖徽标背景色。",
+    },
     BadgeDemo(),
   ),
   Entry(
@@ -755,7 +875,8 @@ const entries = [
     LucideIcons.chevronsUpDown,
     '点按标题展开详细内容。折叠后仍保留子组件状态。',
     {
-      "title · String": "必填，标题行。",
+      "title · String": "必填，默认标题文本。",
+      "titleWidget · Widget?": "可选，替换默认标题，可组合文字、图标、状态标签等内容。组件会合并标准标题文字样式。",
       "child · Widget": "必填，展开的内容。",
       "expanded · bool": "必填，由父组件维护，可组合成互斥面板。",
       "onChanged · ValueChanged<bool>?": "必填，传 null 禁用。",
@@ -784,6 +905,7 @@ const entries = [
     '展示有层级的数据。点击箭头展开和折叠，点击名称选择节点。',
     {
       "nodes · List<TrTreeNode<T>>": "必填，每个节点传入唯一值、名称，可选 children 和 icon。",
+      "TrTreeNode.labelWidget · Widget?": "可选，替换节点文本以自定义布局和状态展示。",
       "expanded · Set<T>": "必填，当前展开节点的值。",
       "onExpanded · ValueChanged<Set<T>>": "必填，切换后返回新集合。",
       "selected / onSelected": "可选的单选状态和对应回调。",
@@ -828,9 +950,10 @@ const entries = [
     LucideIcons.inbox,
     '区分无数据和加载失败。提供明确的下一步操作，或在错误行内重试。',
     {
-      "title · String": "必填，居中显示。",
-      "icon / hint / action": "可替换收件箱图标，补充说明和操作。",
+      "title · String / titleWidget · Widget?": "传入自定义标题 Widget 时替换默认文本。",
+      "icon / hint / hintWidget / action": "可替换收件箱图标，补充文字或自定义说明 Widget 和操作。",
       "TrErrorLine(text, retry: …)": "展示错误，可选重试回调。",
+      "TrErrorLine.textWidget · Widget?": "可选，替换错误文字内容。",
     },
     EmptyDemo(),
   ),
@@ -843,6 +966,7 @@ const entries = [
     '把需要保留的信息放在操作附近。点击关闭移除提示。',
     {
       "message · String": "必填，支持多行。",
+      "messageWidget · Widget?": "可选，替换消息文本以使用富文本或自定义布局。",
       "tone · TrTone": "默认 info，也可用 neutral、success 和 danger。",
       "onClose · VoidCallback?": "传入时显示关闭按钮，外部负责隐藏。",
     },
@@ -856,10 +980,11 @@ const entries = [
     LucideIcons.panelsRightBottom,
     '用轻量面板承载短表单。将触发按钮包在 TrPanelAnchor 中，可以从点击位置展开。',
     {
-      "TrPanelDialog(title, body)": "必填标题和内容，面板最大宽度 420。",
+      "TrPanelDialog(title, body, titleWidget: …)":
+          "必填标题和内容，可选自定义标题 Widget，面板最大宽度 420。",
       "showTrPanel<T>": "传入 context 和 builder，await 返回 T?。",
       "TrPanelAnchor.builder": "用 builder 的上下文作为触发位置。",
-      "showTrConfirm(context, title, detail, action)": "危险操作确认，取消或点遮罩返回 false。",
+      "showTrConfirm(context, title, detail, action)": "危险操作确认，可传 titleWidget、detailWidget 和 actionWidget 自定义内容。取消或点遮罩返回 false。",
     },
     DialogDemo(),
   ),
@@ -871,7 +996,8 @@ const entries = [
     LucideIcons.panelRight,
     '从屏幕一侧滑入。可在内容中返回选择结果，也可以点击遮罩取消。',
     {
-      "context / title / builder": "必填，页面上下文、标题和内容构建方法。内容区域自动滚动。",
+      "context / title / builder":
+          "必填，页面上下文、标题和内容构建方法。可传 titleWidget 自定义标题，内容区域自动滚动。",
       "width · double": "默认 400，最大不超过屏幕宽度。",
       "fromStart · bool": "默认 false，设为 true 时从阅读方向起始侧进入。",
       "Future<T?>": "通过 Navigator.pop 返回值，取消时为 null。",
@@ -886,7 +1012,7 @@ const entries = [
     LucideIcons.panelBottom,
     '从底部展示轻量操作列表。选择一个选项或向下拖动关闭。',
     {
-      "context / title / builder": "必填，页面上下文、标题和滚动内容构建方法。",
+      "context / title / builder": "必填，页面上下文、标题和滚动内容构建方法。可传 titleWidget 自定义标题。",
       "Future<T?>": "通过 Navigator.pop 返回结果，取消时为 null。",
     },
     SheetDemo(),
@@ -901,6 +1027,7 @@ const entries = [
     {
       "context · BuildContext": "必填，位于 ScaffoldMessenger 下。",
       "message · String": "必填，默认显示 3 秒。",
+      "messageWidget · Widget?": "可选，替换轻提示文字内容。",
       "action · SnackBarAction?": "可选的撤销或其他快捷操作。",
     },
     ToastDemo(),
@@ -916,6 +1043,7 @@ const entries = [
       "message · String": "必填，提示文字。",
       "child · Widget": "必填，触发区域。",
       "waitDuration · Duration": "鼠标停留多久后显示，默认 400 毫秒。",
+      "richMessage · InlineSpan?": "可选，使用富文本替换普通提示文字。",
     },
     TooltipDemo(),
   ),

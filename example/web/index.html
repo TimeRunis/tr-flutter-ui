@@ -7,14 +7,61 @@
   <title>TR Flutter UI</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <style>
-    body { margin:0; color:#202020; background:#fff; font: 14px system-ui,sans-serif }
-    main { display:grid; height:100vh; align-content:center; justify-items:center; gap:18px }
-    @media(prefers-color-scheme:dark) { body {color:#f3f3f3; background:#1b1b1b} }
+    :root { color-scheme: light dark; font: 14px system-ui,sans-serif; color:#202020; background:#fff }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; color:inherit; background:inherit }
+    #loading-screen {
+      position:fixed; inset:0; z-index:9999; display:grid; align-content:center;
+      justify-items:center; gap:16px; background:inherit; opacity:1;
+      transition:opacity 180ms ease-out
+    }
+    #loading-screen.loaded { opacity:0; pointer-events:none }
+    .brand-mark { width:48px; height:48px }
+    .brand-name { font-size:18px; font-weight:500; letter-spacing:.01em }
+    .loading-track { width:220px; height:3px; overflow:hidden; border-radius:999px; background:#20202018 }
+    .loading-indicator {
+      width:38%; height:100%; border-radius:inherit; background:#202020;
+      animation:loading-progress 1.2s ease-in-out infinite
+    }
+    .loading-status { color:#777; font-size:12px }
+    @keyframes loading-progress {
+      from { transform:translateX(-110%) }
+      to { transform:translateX(370%) }
+    }
+    @media(prefers-color-scheme:dark) {
+      :root { color:#f3f3f3; background:#1b1b1b }
+      .loading-track { background:#ffffff24 }
+      .loading-indicator { background:#f3f3f3 }
+      .loading-status { color:#aaa }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #loading-screen { transition:none }
+      .loading-indicator { width:100%; animation:none }
+    }
   </style>
 </head>
 <body>
-  <main><img alt="" src="favicon.svg" width="44" height="44">TR Flutter UI</main>
-  <script>window.addEventListener('flutter-first-frame', () => document.querySelector('main')?.remove());</script>
+  <main id="loading-screen" role="status" aria-live="polite" aria-label="正在加载 TR Flutter UI">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="9" fill="#202020"/>
+      <path d="m6 12 10-5 10 5-10 5zM6 16l10 5 10-5M6 20l10 5 10-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-name">TR Flutter UI</div>
+    <div class="loading-track" aria-hidden="true"><div class="loading-indicator"></div></div>
+    <div class="loading-status" id="loading-status">正在加载示例站…</div>
+  </main>
+  <script>
+    window.__trUpdateLoadingStatus = (message) => {
+      const status = document.getElementById('loading-status');
+      if (status) status.textContent = message;
+    };
+    window.addEventListener('flutter-first-frame', () => {
+      const screen = document.getElementById('loading-screen');
+      if (!screen) return;
+      screen.classList.add('loaded');
+      window.setTimeout(() => screen.remove(), 220);
+    }, { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ class MenuDemo extends StatelessWidget {
     children: [
       TrMenuRow(
         '个人资料',
+        titleWidget: const TrText('个人资料 · 自定义标题'),
         leading: const Icon(LucideIcons.userRound, size: 18),
         trailing: const Icon(LucideIcons.chevronRight, size: 16),
         onTap: () => showTrToast(context, '打开个人资料'),

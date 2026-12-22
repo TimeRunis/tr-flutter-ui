@@ -17,6 +17,7 @@ class _NoticeDemoState extends State<NoticeDemo> {
       if (visible)
         TrNotice(
           '当前为离线模式，仅显示本地数据。',
+          messageWidget: const TrText('当前为离线模式，查看本地数据。'),
           onClose: () => setState(() => visible = false),
         )
       else

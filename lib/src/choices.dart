@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'column.dart';
+
 import 'theme.dart';
+import 'text.dart';
 
 class TrSwitch extends StatelessWidget {
   const TrSwitch(
@@ -9,18 +12,29 @@ class TrSwitch extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.subtitle,
+    this.labelWidget,
+    this.subtitleWidget,
   });
   final String label;
   final String? subtitle;
+  final Widget? labelWidget, subtitleWidget;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) => SwitchListTile(
-    title: Text(label, style: const TextStyle(fontSize: 14)),
-    subtitle: subtitle == null
-        ? null
-        : Text(subtitle!, style: context.ui.caption),
+    title:
+        labelWidget ??
+        TrText(
+          label,
+          style: const TextStyle(fontSize: 14),
+          autoContrast: false,
+        ),
+    subtitle:
+        subtitleWidget ??
+        (subtitle == null
+            ? null
+            : TrText(subtitle!, style: context.ui.caption)),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
     activeTrackColor: context.accent,
@@ -40,14 +54,22 @@ class TrCheckbox extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.tristate = false,
+    this.labelWidget,
   }) : assert(tristate || value != null);
   final String label;
   final bool? value;
   final bool tristate;
   final ValueChanged<bool?>? onChanged;
+  final Widget? labelWidget;
   @override
   Widget build(BuildContext context) => CheckboxListTile(
-    title: Text(label, style: const TextStyle(fontSize: 14)),
+    title:
+        labelWidget ??
+        TrText(
+          label,
+          style: const TextStyle(fontSize: 14),
+          autoContrast: false,
+        ),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     contentPadding: const EdgeInsets.symmetric(horizontal: 8),
     controlAffinity: ListTileControlAffinity.leading,
@@ -68,10 +90,12 @@ class TrRadioGroup<T extends Object> extends StatelessWidget {
     required this.options,
     required this.value,
     required this.onChanged,
+    this.labelBuilder,
   });
   final Map<T, String> options;
   final T? value;
   final ValueChanged<T>? onChanged;
+  final Widget Function(T value, String label)? labelBuilder;
 
   @override
   Widget build(BuildContext context) => RadioGroup<T>(
@@ -79,12 +103,19 @@ class TrRadioGroup<T extends Object> extends StatelessWidget {
     onChanged: (next) {
       if (next != null) onChanged?.call(next);
     },
-    child: Column(
+    child: TrColumn(
       mainAxisSize: MainAxisSize.min,
+      spacing: 0,
       children: [
         for (final option in options.entries)
           RadioListTile<T>(
-            title: Text(option.value, style: const TextStyle(fontSize: 14)),
+            title:
+                labelBuilder?.call(option.key, option.value) ??
+                TrText(
+                  option.value,
+                  style: const TextStyle(fontSize: 14),
+                  autoContrast: false,
+                ),
             value: option.key,
             enabled: onChanged != null,
             activeColor: context.accent,

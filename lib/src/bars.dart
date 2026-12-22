@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'column.dart';
+
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 class TrAppBar extends StatelessWidget implements PreferredSizeWidget {
   const TrAppBar(
@@ -9,8 +13,10 @@ class TrAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leading,
     this.actions = const [],
     this.automaticallyImplyLeading = true,
+    this.titleWidget,
   });
   final String title;
+  final Widget? titleWidget;
   final Widget? leading;
   final List<Widget> actions;
   final bool automaticallyImplyLeading;
@@ -28,19 +34,18 @@ class TrAppBar extends StatelessWidget implements PreferredSizeWidget {
     backgroundColor: context.ui.canvas,
     foregroundColor: context.ui.ink,
     titleSpacing: leading == null ? 16 : 0,
-    title: Text(
-      title,
-      style: context.ui.title,
-      overflow: TextOverflow.ellipsis,
-    ),
+    title:
+        titleWidget ??
+        TrText(title, style: context.ui.title, overflow: TextOverflow.ellipsis),
     shape: Border(bottom: BorderSide(color: context.ui.line)),
   );
 }
 
 class TrDestination {
-  const TrDestination(this.label, this.icon);
+  const TrDestination(this.label, this.icon, {this.labelWidget});
   final String label;
   final IconData icon;
+  final Widget? labelWidget;
 }
 
 /// A bottom bar or a vertical list for a drawer or sidebar.
@@ -64,17 +69,17 @@ class TrNavigationBar extends StatelessWidget {
     Widget tile(int i) {
       final active = i == index;
       final foreground = active ? context.accent : ui.muted;
-      final label = Text(
-        items[i].label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      final label = DefaultTextStyle.merge(
         style: TextStyle(
           fontSize: vertical ? 14 : 12,
           color: foreground,
           fontWeight: active ? FontWeight.w600 : FontWeight.w400,
         ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        child: items[i].labelWidget ?? TrText(items[i].label),
       );
-      final icon = Icon(items[i].icon, size: 18, color: foreground);
+      final icon = TrIcon(items[i].icon, size: 18, color: foreground);
       return Semantics(
         selected: active,
         button: true,
@@ -97,7 +102,7 @@ class TrNavigationBar extends StatelessWidget {
                         Expanded(child: label),
                       ],
                     )
-                  : Column(
+                  : TrColumn(
                       mainAxisSize: MainAxisSize.min,
                       spacing: 4,
                       children: [icon, label],
@@ -114,7 +119,7 @@ class TrNavigationBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(6),
         child: vertical
-            ? Column(
+            ? TrColumn(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 4,
                 children: [for (int i = 0; i < items.length; i++) tile(i)],

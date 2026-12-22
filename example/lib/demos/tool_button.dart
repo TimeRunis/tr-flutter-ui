@@ -24,6 +24,12 @@ class _ToolButtonDemoState extends State<ToolButtonDemo> {
         setState(() => starred = !starred);
         showTrToast(context, starred ? '已添加星标' : '已取消星标');
       }),
+      TrToolButton(
+        LucideIcons.trash2,
+        '删除',
+        () => showTrToast(context, '已删除'),
+        foregroundColor: context.ui.danger,
+      ),
       const TrToolButton(LucideIcons.trash2, '删除', null),
     ],
   );

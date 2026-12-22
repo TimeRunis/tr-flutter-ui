@@ -14,7 +14,18 @@ class _ProgressDemoState extends State<ProgressDemo> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      TrProgress(label: '导入数据', value: progress),
+      TrProgress(
+        label: '导入数据',
+        value: progress,
+        labelWidget: const Row(
+          spacing: 8,
+          children: [
+            TrIcon(LucideIcons.folderInput, size: 16),
+            TrText('导入数据', autoContrast: false),
+            TrTag('进行中', tone: TrTone.info),
+          ],
+        ),
+      ),
       const SizedBox(height: 18),
       TrSlider(value: progress, onChanged: (v) => setState(() => progress = v)),
       const SizedBox(height: 16),

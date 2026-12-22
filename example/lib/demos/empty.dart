@@ -16,6 +16,8 @@ class _EmptyDemoState extends State<EmptyDemo> {
       : TrEmptyView(
           '暂无数据',
           hint: '新建项目后将在这里显示',
+          titleWidget: const TrText('这里可以放置自定义空状态标题'),
+          hintWidget: const TrTag('等待内容', tone: TrTone.info),
           icon: LucideIcons.inbox,
           action: TrButton(
             '模拟连接失败',

@@ -4,6 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'controls.dart';
 import 'row.dart';
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 /// A themed form field. [controller] and [initialValue] are mutually exclusive.
 class TrInput extends StatelessWidget {
@@ -25,12 +27,16 @@ class TrInput extends StatelessWidget {
     this.textInputAction,
     this.autofillHints,
     this.suffix,
+    this.labelWidget,
+    this.hintWidget,
+    this.errorWidget,
   }) : assert(controller == null || initialValue == null),
        assert(maxLines > 0);
 
   final String? hint, label, error, initialValue;
   final IconData? icon;
   final Widget? suffix;
+  final Widget? labelWidget, hintWidget, errorWidget;
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged, onSubmitted;
@@ -59,10 +65,13 @@ class TrInput extends StatelessWidget {
       color: enabled ? context.ui.ink : context.ui.muted,
     ),
     decoration: InputDecoration(
-      labelText: label,
-      hintText: hint,
-      errorText: error,
-      prefixIcon: icon == null ? null : Icon(icon, size: 18),
+      label: labelWidget,
+      labelText: labelWidget == null ? label : null,
+      hint: hintWidget,
+      hintText: hintWidget == null ? hint : null,
+      error: errorWidget,
+      errorText: errorWidget == null ? error : null,
+      prefixIcon: icon == null ? null : TrIcon(icon, size: 18),
       suffixIcon: suffix,
     ),
   );
@@ -74,6 +83,7 @@ class TrSearchField extends StatelessWidget {
     super.key,
     required this.controller,
     this.hint = '搜索',
+    this.hintWidget,
     this.onChanged,
     this.onSubmitted,
     this.focusNode,
@@ -82,6 +92,7 @@ class TrSearchField extends StatelessWidget {
 
   final TextEditingController controller;
   final String hint;
+  final Widget? hintWidget;
   final ValueChanged<String>? onChanged, onSubmitted;
   final FocusNode? focusNode;
   final Widget? trailing;
@@ -97,8 +108,9 @@ class TrSearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       style: const TextStyle(fontSize: 14),
       decoration: InputDecoration(
-        hintText: hint,
-        prefixIcon: const Icon(LucideIcons.search, size: 17),
+        hint: hintWidget,
+        hintText: hintWidget == null ? hint : null,
+        prefixIcon: const TrIcon(LucideIcons.search, size: 17),
         contentPadding: const EdgeInsets.symmetric(vertical: 10),
         prefixIconConstraints: const BoxConstraints(
           minWidth: 38,
@@ -124,12 +136,16 @@ class TrSelect<T extends Object> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.hint = '请选择',
+    this.optionBuilder,
+    this.hintWidget,
   });
 
   final Map<T, String> options;
   final T? value;
   final ValueChanged<T>? onChanged;
   final String hint;
+  final Widget Function(T value, String label)? optionBuilder;
+  final Widget? hintWidget;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -175,11 +191,14 @@ class TrSelect<T extends Object> extends StatelessWidget {
                   child: SizedBox(
                     width: itemWidth,
                     child: TrRow(
-                      title: Text(
-                        entry.value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      title:
+                          optionBuilder?.call(entry.key, entry.value) ??
+                          TrText(
+                            entry.value,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            autoContrast: false,
+                          ),
                       minHeight: 44,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -220,18 +239,31 @@ class TrSelect<T extends Object> extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        value == null ? hint : options[value] ?? hint,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: enabled ? ui.ink : ui.muted,
-                        ),
-                      ),
+                      child: value == null && hintWidget != null
+                          ? DefaultTextStyle.merge(
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: enabled ? ui.ink : ui.muted,
+                              ),
+                              child: hintWidget!,
+                            )
+                          : value != null &&
+                                options.containsKey(value) &&
+                                optionBuilder != null
+                          ? optionBuilder!(value!, options[value]!)
+                          : TrText(
+                              value == null ? hint : options[value] ?? hint,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: enabled ? ui.ink : ui.muted,
+                              ),
+                              autoContrast: false,
+                            ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(
+                    TrIcon(
                       controller.isOpen
                           ? LucideIcons.chevronUp
                           : LucideIcons.chevronDown,
@@ -259,12 +291,16 @@ class TrAutocomplete<T extends Object> extends StatelessWidget {
     this.hint,
     this.initialValue,
     this.optionsMaxHeight = 240,
+    this.optionsViewBuilder,
+    this.fieldViewBuilder,
   }) : assert(optionsMaxHeight > 0);
   final AutocompleteOptionsBuilder<T> optionsBuilder;
   final ValueChanged<T> onSelected;
   final String Function(T)? displayStringForOption;
   final String? hint, initialValue;
   final double optionsMaxHeight;
+  final AutocompleteOptionsViewBuilder<T>? optionsViewBuilder;
+  final AutocompleteFieldViewBuilder? fieldViewBuilder;
   @override
   Widget build(BuildContext context) => Autocomplete<T>(
     initialValue: initialValue == null
@@ -275,12 +311,15 @@ class TrAutocomplete<T extends Object> extends StatelessWidget {
     optionsMaxHeight: optionsMaxHeight,
     displayStringForOption:
         displayStringForOption ?? (option) => option.toString(),
-    fieldViewBuilder: (_, controller, node, submit) => TrInput(
-      controller: controller,
-      focusNode: node,
-      hint: hint,
-      icon: LucideIcons.search,
-      onSubmitted: (_) => submit(),
-    ),
+    optionsViewBuilder: optionsViewBuilder,
+    fieldViewBuilder:
+        fieldViewBuilder ??
+        (_, controller, node, submit) => TrInput(
+          controller: controller,
+          focusNode: node,
+          hint: hint,
+          icon: LucideIcons.search,
+          onSubmitted: (_) => submit(),
+        ),
   );
 }

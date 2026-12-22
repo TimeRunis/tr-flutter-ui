@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'display.dart';
+
 import 'controls.dart';
 
 class TrPasswordField extends StatefulWidget {
@@ -10,12 +12,14 @@ class TrPasswordField extends StatefulWidget {
     required this.onSubmit,
     this.enabled = true,
     this.hint,
+    this.hintWidget,
     this.newPassword = false,
     this.next = false,
   });
   final TextEditingController controller;
   final VoidCallback onSubmit;
   final String? hint;
+  final Widget? hintWidget;
   final bool enabled, newPassword, next;
   @override
   State<TrPasswordField> createState() => _PasswordFieldState();
@@ -36,8 +40,11 @@ class _PasswordFieldState extends State<TrPasswordField> {
     enableSuggestions: false,
     autocorrect: false,
     decoration: InputDecoration(
-      hintText: widget.hint ?? (widget.newPassword ? '新密码' : '密码'),
-      prefixIcon: const Icon(LucideIcons.lockKeyhole, size: 18),
+      hint: widget.hintWidget,
+      hintText: widget.hintWidget == null
+          ? widget.hint ?? (widget.newPassword ? '新密码' : '密码')
+          : null,
+      prefixIcon: const TrIcon(LucideIcons.lockKeyhole, size: 18),
       suffixIcon: TrToolButton(
         hidden ? LucideIcons.eye : LucideIcons.eyeOff,
         hidden ? '显示密码' : '隐藏密码',

@@ -8,6 +8,16 @@ class TooltipDemo extends StatelessWidget {
   Widget build(BuildContext context) => const Center(
     child: TrTooltip(
       '每 5 分钟自动保存一次',
+      richMessage: TextSpan(
+        children: [
+          TextSpan(text: '自动保存 '),
+          TextSpan(
+            text: '每 5 分钟',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          TextSpan(text: ' 一次'),
+        ],
+      ),
       child: TrTag('自动保存', icon: LucideIcons.info),
     ),
   );

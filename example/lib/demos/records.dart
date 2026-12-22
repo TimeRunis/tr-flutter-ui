@@ -47,8 +47,8 @@ class _RecordsDemoState extends State<RecordsDemo> {
         ),
         TrTable<(String, int)>(
           columns: [
-            TrColumn('名称', (r) => Text(r.$1)),
-            TrColumn(
+            TrTableColumn('名称', (r) => Text(r.$1)),
+            TrTableColumn(
               '数量',
               (r) => Text('${r.$2}'),
               sortable: true,

@@ -20,5 +20,27 @@ class AutocompleteDemo extends StatelessWidget {
       ].where((name) => name.contains(query));
     },
     onSelected: (name) => showTrToast(context, '已选择$name'),
+    optionsViewBuilder: (context, onSelected, options) => Align(
+      alignment: Alignment.topLeft,
+      child: Material(
+        color: context.ui.canvas,
+        borderRadius: BorderRadius.circular(14),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 220),
+          child: ListView(
+            padding: const EdgeInsets.all(4),
+            shrinkWrap: true,
+            children: [
+              for (final option in options)
+                TrMenuRow(
+                  option,
+                  leading: const TrIcon(LucideIcons.mapPin, size: 16),
+                  onTap: () => onSelected(option),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }

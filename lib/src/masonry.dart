@@ -6,6 +6,7 @@ import 'controls.dart';
 import 'motion.dart';
 import 'surfaces.dart';
 import 'theme.dart';
+import 'text.dart';
 
 /// How [TrMasonry] animates when its width or column count changes.
 enum TrMasonryAnimation {
@@ -50,6 +51,8 @@ class TrMasonry extends StatefulWidget {
     this.loadMoreThreshold = 240,
     this.empty,
     this.endLabel = '没有更多了',
+    this.errorWidget,
+    this.endLabelWidget,
     this.animation = TrMasonryAnimation.fade,
   }) : assert(itemCount >= 0),
        assert(minWidth > 0),
@@ -88,6 +91,9 @@ class TrMasonry extends StatefulWidget {
   /// The message for a failed page load.
   final String? error;
 
+  /// Replaces the default error message while keeping the retry action.
+  final Widget? errorWidget;
+
   /// Retries a failed page load. Defaults to [onLoadMore].
   final VoidCallback? onRetry;
 
@@ -99,6 +105,9 @@ class TrMasonry extends StatefulWidget {
 
   /// Shown after the last item once [hasMore] turns false. Set to null to hide.
   final String? endLabel;
+
+  /// Replaces [endLabel] with custom content.
+  final Widget? endLabelWidget;
 
   /// How width and column-count changes are animated. Respects reduced-motion
   /// settings through `context.feedbackTime`.
@@ -203,16 +212,22 @@ class _TrMasonryState extends State<TrMasonry>
           child: TrProgress(label: '正在加载'),
         );
       } else if (error != null) {
-        footer = TrErrorLine(error, retry: widget.onRetry ?? widget.onLoadMore);
+        footer = TrErrorLine(
+          error,
+          textWidget: widget.errorWidget,
+          retry: widget.onRetry ?? widget.onLoadMore,
+        );
       } else if (widget.onLoadMore != null &&
           !widget.hasMore &&
-          widget.endLabel != null) {
+          (widget.endLabel != null || widget.endLabelWidget != null)) {
         footer = Padding(
           padding: const EdgeInsets.symmetric(vertical: 18),
-          child: Text(
-            widget.endLabel!,
-            textAlign: TextAlign.center,
+          child: DefaultTextStyle.merge(
             style: ui.caption,
+            textAlign: TextAlign.center,
+            child:
+                widget.endLabelWidget ??
+                TrText(widget.endLabel!, textAlign: TextAlign.center),
           ),
         );
       }

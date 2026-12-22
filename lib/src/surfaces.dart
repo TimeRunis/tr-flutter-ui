@@ -1,7 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'column.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'controls.dart';
 import 'theme.dart';
+import 'display.dart';
+import 'text.dart';
 
 class TrCard extends StatelessWidget {
   const TrCard({
@@ -54,10 +60,17 @@ extension on TrTone {
 }
 
 class TrTag extends StatelessWidget {
-  const TrTag(this.label, {super.key, this.icon, this.tone = TrTone.neutral});
+  const TrTag(
+    this.label, {
+    super.key,
+    this.icon,
+    this.tone = TrTone.neutral,
+    this.labelWidget,
+  });
   final String label;
   final IconData? icon;
   final TrTone tone;
+  final Widget? labelWidget;
   @override
   Widget build(BuildContext context) {
     final fill = tone.background(context);
@@ -70,17 +83,17 @@ class TrTag extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, color: ink, size: 14),
+              TrIcon(icon, color: ink, size: 14),
               const SizedBox(width: 5),
             ],
             Flexible(
-              child: Text(
-                label,
+              child: DefaultTextStyle.merge(
                 style: TextStyle(
                   color: ink,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
+                child: labelWidget ?? TrText(label, autoContrast: false),
               ),
             ),
           ],
@@ -91,32 +104,61 @@ class TrTag extends StatelessWidget {
 }
 
 class TrBadge extends StatelessWidget {
-  const TrBadge(this.count, {super.key});
+  const TrBadge(
+    this.count, {
+    super.key,
+    this.child,
+    this.badgeWidget,
+    this.offset = Offset.zero,
+    this.maxCount = 99,
+    this.backgroundColor,
+  }) : assert(maxCount > 0);
   final int count;
+  final Widget? child, badgeWidget;
+  final Offset offset;
+  final int maxCount;
+  final Color? backgroundColor;
   @override
-  Widget build(BuildContext context) => count <= 0
-      ? const SizedBox.shrink()
-      : Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          constraints: const BoxConstraints(minWidth: 19, minHeight: 19),
-          decoration: ShapeDecoration(
-            color: context.accent,
-            shape: const StadiumBorder(),
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              count > 99 ? '99+' : '$count',
-              semanticsLabel: '$count',
-              style: TextStyle(
-                color: readableOn(context.accent),
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    final fill = backgroundColor ?? context.accent;
+    final badge = count <= 0
+        ? null
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            constraints: const BoxConstraints(minWidth: 19, minHeight: 19),
+            decoration: ShapeDecoration(
+              color: fill,
+              shape: const StadiumBorder(),
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: readableOn(fill),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+                child: badgeWidget == null
+                    ? TrText(
+                        count > maxCount ? '$maxCount+' : '$count',
+                        semanticsLabel: '$count',
+                        autoContrast: false,
+                      )
+                    : Semantics(label: '$count', child: badgeWidget),
               ),
             ),
-          ),
-        );
+          );
+    if (child == null) return badge ?? const SizedBox.shrink();
+    if (badge == null) return child!;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        child!,
+        Positioned(top: offset.dy, right: -offset.dx, child: badge),
+      ],
+    );
+  }
 }
 
 class TrNotice extends StatelessWidget {
@@ -125,10 +167,12 @@ class TrNotice extends StatelessWidget {
     super.key,
     this.tone = TrTone.info,
     this.onClose,
+    this.messageWidget,
   });
   final String message;
   final TrTone tone;
   final VoidCallback? onClose;
+  final Widget? messageWidget;
   @override
   Widget build(BuildContext context) {
     final fill = tone.background(context);
@@ -142,7 +186,7 @@ class TrNotice extends StatelessWidget {
           padding: const EdgeInsets.only(left: 14, right: 4),
           child: Row(
             children: [
-              Icon(tone.icon, color: ink, size: 18),
+              TrIcon(tone.icon, color: ink, size: 18),
               const SizedBox(width: 10),
               Expanded(
                 child: Padding(
@@ -150,17 +194,19 @@ class TrNotice extends StatelessWidget {
                     vertical: 14,
                     horizontal: 2,
                   ),
-                  child: Text(
-                    message,
+                  child: DefaultTextStyle.merge(
                     style: TextStyle(fontSize: 14, color: ink),
+                    child: messageWidget ?? TrText(message),
                   ),
                 ),
               ),
               if (onClose != null)
-                IconButton(
-                  tooltip: '关闭',
-                  onPressed: onClose,
-                  icon: Icon(LucideIcons.x, size: 17, color: ink),
+                TrToolButton(
+                  LucideIcons.x,
+                  '关闭',
+                  onClose,
+                  size: 17,
+                  foregroundColor: ink,
                 ),
             ],
           ),
@@ -171,27 +217,34 @@ class TrNotice extends StatelessWidget {
 }
 
 class TrProgress extends StatelessWidget {
-  const TrProgress({super.key, this.value, this.label})
+  const TrProgress({super.key, this.value, this.label, this.labelWidget})
     : assert(value == null || (value >= 0 && value <= 1));
   final double? value;
   final String? label;
+  final Widget? labelWidget;
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => TrColumn(
     mainAxisSize: MainAxisSize.min,
+    spacing: 0,
     children: [
-      if (label != null) ...[
+      if (label != null || labelWidget != null) ...[
         Row(
           children: [
-            Expanded(child: Text(label!, style: const TextStyle(fontSize: 13))),
+            Expanded(
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(fontSize: 13),
+                child: labelWidget ?? TrText(label!),
+              ),
+            ),
             if (value != null)
-              Text('${(value! * 100).round()}%', style: context.ui.caption),
+              TrText('${(value! * 100).round()}%', style: context.ui.caption),
           ],
         ),
         const SizedBox(height: 10),
       ],
       LinearProgressIndicator(
         value: value,
-        semanticsLabel: label,
+        semanticsLabel: labelWidget == null ? label : null,
         minHeight: 6,
         borderRadius: BorderRadius.circular(10),
         color: context.accent,
@@ -205,6 +258,7 @@ void showTrToast(
   BuildContext context,
   String message, {
   SnackBarAction? action,
+  Widget? messageWidget,
 }) {
   final ui = context.ui;
   ScaffoldMessenger.of(context)
@@ -216,7 +270,10 @@ void showTrToast(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         duration: const Duration(seconds: 3),
         action: action,
-        content: Text(message, style: TextStyle(color: ui.canvas)),
+        content: DefaultTextStyle.merge(
+          style: TextStyle(color: ui.canvas),
+          child: messageWidget ?? TrText(message),
+        ),
       ),
     );
 }

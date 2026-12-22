@@ -102,6 +102,14 @@ class _MasonryDemoState extends State<MasonryDemo> {
                     onLoadMore: _loadMore,
                     hasMore: _hasMore,
                     loading: _loading,
+                    endLabelWidget: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 6,
+                      children: [
+                        TrIcon(LucideIcons.circleCheck, size: 14),
+                        TrText('所有内容已加载', autoContrast: false),
+                      ],
+                    ),
                     empty: const TrEmptyView('暂无内容', icon: LucideIcons.image),
                   ),
                 ),

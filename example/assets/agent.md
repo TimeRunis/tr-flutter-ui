@@ -1,59 +1,89 @@
 # TR Flutter UI 组件接入指南
 
+本指南对应仓库版本 `0.1.2`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
+
 ## 开始前
 
-- 先查看目标应用的 pubspec.yaml，再读组件库的 lib/tr_flutter_ui.dart 和 example/lib/catalog.dart。根据中文名称或 Dart 类型查找示例，以公开构造函数和现有测试为准。实现前先判断需求能否通过组合现有组件完成。
-- 组件包名为 `tr_flutter_ui`，使用 Flutter 3.50.2、Dart 3.14.2 和 `material_ui ^1.13.0`。以目标 pubspec.yaml 的目录为基准配置 path，同级项目使用 `../tr-flutter-ui`。在应用目录执行 `flutter pub get`。
-- 使用 `import 'package:material_ui/material_ui.dart';` 和 `import 'package:tr_flutter_ui/tr_flutter_ui.dart';`。后者导出 LucideIcons。遇到命名冲突可加 `as tr` 并通过 `tr.TrButton` 等类型调用。避免跨包引用 lib/src 或示例代码。
-- 在 MaterialApp 中配置 `theme: trTheme()` 与 `darkTheme: trTheme(dark: true)`，用 themeMode 切换。可选 primary 与 background。中文界面配置 GlobalMaterialLocalizations.delegates 与 Locale('zh', 'CN')，日期和时间弹框将使用中文。
-- 为控件提供 Material 与有界宽度。页面通常用 Scaffold 包裹。通过按钮上下文打开浮层或显示轻提示。
+- 先查看目标应用的 `pubspec.yaml`，确认 Flutter SDK 兼容；当前仓库使用 Flutter 3.50.2、Dart 3.14.2，依赖 `material_ui ^1.13.0`。
+- 新项目建议固定到已发布标签，避免依赖主分支后 API 随更新变化：
 
-## 操作与布局
+  ```yaml
+  dependencies:
+    material_ui: ^1.13.0
+    tr_flutter_ui:
+      git:
+        url: https://github.com/TimeRunis/tr-flutter-ui.git
+        ref: v0.1.2
+  ```
 
-- 文字用 TrText；普通界面文字按背景自动选择对比色，按钮或列表项等需要继承状态色时设 autoContrast 为 false。图标用 TrIcon，默认 18px 并继承 IconTheme 颜色。图片用 TrImage，资源、网络和内存图像都可用，统一处理圆角、加载占位和错误状态。纵向堆叠用 TrColumn，默认子项间距为 12px。
-- 主操作用 `TrButton('保存', onPressed: save, loading: busy)`，次操作用 TrButtonStyle.secondary，轻操作用 ghost，危险操作用 danger。需要固定文字色时传 foregroundColor；默认按填充色自动选择对比色。行内或对话框操作可设 compact: true。图标按钮用 `TrToolButton(LucideIcons.search, '搜索', openSearch)`，可传 foregroundColor 覆盖强调色。文字导航用 TrLink，可通过 underline 和 foregroundColor 调整链接样式。
-- 展示型组件保留 String 默认参数，并提供 Widget 覆盖参数。标题常用 titleWidget，文案常用 labelWidget 或 messageWidget，菜单选项可用 itemBuilder、optionBuilder 或 labelBuilder，列表文案可用 labelWidgets。输入控件可用 hintWidget 和 labelWidget，自定义候选内容可用 fieldViewBuilder 或 optionsViewBuilder。适合组合图标、TrTag、TrBadge、富文本和自定义排版。传入覆盖 Widget 后由调用方负责该 Widget 内部排版，组件会尽量继承现有颜色与文字样式。
-- 响应式布局用 TrGrid，指定 minWidth、gap 与 maxColumns。重复的信息行用 TrRow，统一管理标题、副标题、首尾内容、内边距、最小高度和选中背景；行间距用 Wrap、Column 或 ListView 控制。操作菜单行用 TrMenuRow，菜单分组使用 TrDivider。弹出菜单与下拉选择项使用 TrRow 统一内边距和 hover 高亮区域，hover 区域四周各内缩 4 像素。TrDivider 默认左右各留 16 像素边距、上下各留 16 像素间距，可通过 horizontalInset 与 spacing 调整。内容容器用 TrCard，按需设置 selected 和 onTap。收起详情用 TrAccordion，多个面板可共用一个展开下标。
-- 无限瀑布流用 TrMasonry，需给有限高度；itemBuilder 返回自然高度的子项，并通过 onLoadMore、hasMore 与 loading 加载下一页。宽度变化默认淡入，animation 可设为 reflow 逐项重排或 none。已有 CustomScrollView（例如需要把页头、瀑布流和底部一起滚动）时改用 TrMasonrySliver：它接收同一套 itemBuilder / minWidth / gap / animation，但不自己拥有滚动视图。
-- 操作菜单项使用 TrMenuRow，信息类行使用 TrRow。长列表使用 TrFastScrollView 并传入 slivers。controller 可选，适合与 TrBackToTop 等组件共用。滚动条在滚动时显示，停止操作 1 秒后渐隐。需要回到列表顶部时，让 TrBackToTop 与 TrFastScrollView 共用同一个 ScrollController，可用 threshold 控制按钮出现距离。滚动视图和 TrFloatingFilters 需要有限高度。
+- 同级本地开发时可用 `path: ../tr-flutter-ui`。在应用目录运行 `flutter pub get`。更新依赖标签后应重新检查公开 API 与示例。
+- 使用 `import 'package:material_ui/material_ui.dart';` 和 `import 'package:tr_flutter_ui/tr_flutter_ui.dart';`。组件库入口也导出 `LucideIcons`。遇到符号冲突可导入为 `tr` 并写 `tr.TrButton`。应用只能依赖公开入口，避免引用组件库的 `lib/src` 或示例代码。
+- 在 `MaterialApp` 配置 `theme: trTheme()`、`darkTheme: trTheme(dark: true)` 和 `themeMode: ThemeMode.system`。可通过 `primary` 与 `background` 设置品牌强调色和画布色。日期与时间本地化还需配置 `GlobalMaterialLocalizations.delegates` 和 `supportedLocales`。
+- 大多数浮层需要有 `MaterialApp`、`Scaffold` 和可用的 `BuildContext`。滚动与布局控件需由父级提供有限宽度或高度，具体要求见下文。
 
-## 桌面窗口和托盘
+## 文字、图标与布局
 
-- 桌面顶层菜单用 TrMenuBar、TrMenuBarMenu 和 TrMenuBarAction。菜单项可传 shortcut 注册快捷键，shortcutLabel 显示快捷键文字。分组间插入 TrMenuBarAction.separator()。
-- 自绘桌面窗口用 TrWindowFrame。组件提供标题栏、边框和最小化、最大化、关闭按钮。onDragStart、onMinimize、onToggleMaximize 和 onClose 由应用连接到 window_manager 等窗口 API。child 需要位于有界高度内。
-- 系统托盘用 TrSystemTray，iconPath 指向打包资源或绝对路径。Windows、macOS 和 Linux 使用 tray_manager 创建原生图标和菜单。组件不占据 Flutter 布局空间。网页预览用 TrSystemTrayPreview。系统托盘菜单是操作系统原生菜单，颜色和 hover 样式由系统控制。
+- 常规界面文本优先使用 `TrText`，默认按最近的纯色背景选择对比色。位于按钮、菜单项或其他状态色容器内时，传 `autoContrast: false` 继承外层颜色。渐变、图片或自绘背景可传 `background`；显式 `color` 或 `style.color` 优先。
+- 使用 `TrIcon` 统一图标尺寸，默认 18px 并继承 `IconTheme` 颜色。`TrImage` 支持 `ImageProvider`，也有 `.asset`、`.network` 和 `.memory` 构造方式，统一图片裁切、圆角、加载占位和错误展示。
+- `TrColumn` 用于带统一间距的纵向排布，默认 `spacing` 为 12。`TrGrid` 按有限宽度、`minWidth`、`gap` 和 `maxColumns` 计算栅格列数。
+- `TrRow` 统一标题、副标题、首尾内容、内边距和最小行高。信息展示使用 `TrRow`，菜单选项使用 `TrMenuRow`。`TrDivider` 默认水平内缩 16px，线条上下分别留 16px，可调 `horizontalInset` 与 `spacing`。
+- 通用展示组件保留 String 默认参数，并提供 Widget 自定义入口。常见名称包括 `titleWidget`、`labelWidget`、`messageWidget`、`hintWidget`、`labelWidgets`、`itemBuilder`、`optionBuilder` 和 `fieldViewBuilder`。传入 Widget 后，调用方负责该子树内部的布局、换行和溢出策略。
+- 当前组件库保留 Flutter 系统文字缩放，没有全局组件尺寸或字体自适应缩放。`TrGrid`、`TrMasonry` 等组件只处理自身约定范围内的宽度变化。窄屏自定义标题或行内容请按实际空间配置 `Flexible`、`Expanded`、省略或换行，不要假定任意 Widget 会自动缩放。
 
-## 表单与选择
+## 操作、表单与选择
 
-- 普通文本用 TrInput，controller 与 initialValue 二选一。表单校验使用 Form 和 validator，多行输入设置 maxLines。密码用 TrPasswordField，搜索用 TrSearchField，输入候选用 TrAutocomplete<T>。参考 example/lib/demos/login.dart。
-- 即时开关用 TrSwitch，独立选项用 TrCheckbox，三态勾选启用 tristate。单选用 TrRadioGroup<T> 或 TrSelect<T>，多选用 TrMultiSelect<T>。options 是 Map<T, String>，多选 value 为 Set<T>。设置联动参考 example/lib/demos/settings.dart。
-- 整数步进用 TrStepper，连续数值用 TrSlider，区间用 TrRangeSlider，整星评分用 TrRating。颜色编辑用 TrColorPicker，值为 HSVColor。
-- TrDatePicker 接收 DateTime?，TrTimePicker 接收 TimeOfDay?，TrDateRangePicker 接收 DateTimeRange?。空值显示 hint，选择器确认后才调用 onChanged。应用自行处理时区和持久化。
+- 主操作使用 `TrButton('保存', onPressed: save, loading: busy)`。样式为 `TrButtonStyle.primary`、`secondary`、`ghost` 或 `danger`，可传 `foregroundColor`、`compact` 和 `labelWidget`。加载中会禁用重复提交。工具栏操作使用带无障碍提示的 `TrToolButton`；文字导航用 `TrLink`，路由和 URL 打开由应用处理。
+- `TrInput` 支持 Form 校验、多行输入、键盘动作和自定义提示、标签及错误 Widget。`controller` 与 `initialValue` 二选一。`TrSearchField`、`TrPasswordField` 使用必传 controller，由创建方释放。搜索字段可响应程序化 controller 更新，并提供清空操作。候选输入用 `TrAutocomplete<T>`，按需传 `fieldViewBuilder` 或 `optionsViewBuilder`。
+- 即时开关用 `TrSwitch`，独立勾选用 `TrCheckbox`，单选用 `TrRadioGroup<T>` 或 `TrSelect<T>`，多选用 `TrMultiSelect<T>`。`TrSelect` 与 `TrMultiSelect` 的 `options` 都是 `Map<T, String>`，多选值是 `Set<T>`。多选可用 `maxSelected` 限制数量。
+- 数值输入可用 `TrStepper`、`TrSlider`、`TrRangeSlider` 和 `TrRating`。`TrRating` 将 `onChanged` 设为 null 可只读。颜色编辑器 `TrColorPicker` 使用 `HSVColor`。
+- `TrDatePicker`、`TrTimePicker`、`TrDateRangePicker` 都是受控组件，确认后才通过 `onChanged` 返回值，取消不更改外部状态。时间和日期的本地化取决于应用配置。应用负责时区、存储与日期业务规则。
 
-## 导航与展示
+## 列表、导航与展示
 
-- 顶栏用 TrAppBar。普通底部和侧边导航用 TrNavigationBar 与 TrDestination，侧栏指定 Axis.vertical。短标签分段用 TrTabs，按钮保留 hover 反馈并在轨道内缩进 2 像素；TrFloatingFilters 的 hover 高亮也缩进 2 像素。层级路径用 TrBreadcrumbs，流程用 TrSteps，低频操作用 TrPopupMenu<T>。
-- 表格用 TrTable<T> 和 TrTableColumn<T>，每列提供标签与单元格构建函数。指定 sortable 后在 onSort 中处理排序。同一数据集先筛选再排序再分页，改变筛选条件时重置页码。TrPagination 的页码从 1 开始，空列表隐藏分页。参考 example/lib/demos/records.dart。
-- 层级数据用 TrTree<T> 和 TrTreeNode<T>，为每个节点分配唯一值，分别维护展开集合和选中值。按时间排列的记录用 TrTimeline，滑动展示多项内容用 TrCarousel。
-- 头像用 TrAvatar 和 TrPresenceDot，状态用 TrTag 与 TrTone，数量用 TrBadge。数字为零时徽标自动隐藏。
+- 长列表可用 `TrFastScrollView(slivers: ...)`。`controller` 可选；需要与 `TrBackToTop` 联动时，让两者共享同一个纵向 `ScrollController`。未传控制器时由 `TrFastScrollView` 内部创建。外部创建的控制器由应用负责释放。滚动条在滚动时显示，停止约 1 秒后淡出。
+- 无限瀑布流 `TrMasonry` 需要有界宽高，按子项自然高度放入当前最短列。通过 `onLoadMore`、`hasMore`、`loading` 和 `error` 管理加载状态。宽度变化默认淡入，`animation` 可选 `fade`、`reflow` 或 `none`。已有 `CustomScrollView` 时用 `TrMasonrySliver`，它不创建自己的滚动视图。
+- `TrBackToTop` 需要与内部纵向滚动组件共用 `ScrollController`，默认超过 320px 显示按钮。可通过 `threshold`、`alignment`、`padding`、`duration`、`curve` 和 `buttonBuilder` 自定义。
+- `TrNavigationBar` 与 `TrDestination` 表示受控的底部或侧边导航。短标签分段使用 `TrTabs`；需要页面内容与底部浮动导航联动时使用 `TrFloatingFilters` 和 `TrFilterTab`，其父级要提供有限尺寸。
+- 层级路径用 `TrBreadcrumbs`，流程用 `TrSteps`，低频操作用 `TrPopupMenu<T>`。表格用 `TrTable<T>` 与 `TrTableColumn<T>`；可排序列由 `onSort` 通知应用，筛选、排序及分页数据由应用管理。分页 `TrPagination` 从 1 开始计数，窄于 280px 时自动隐藏首页和末页按钮。
+- 层级数据用 `TrTree<T>` 和 `TrTreeNode<T>`。节点值应唯一，展开状态与选中值由父级分别维护。`TrAccordion` 同样是受控展开状态。时间线使用 `TrTimeline`，可滑动内容使用 `TrCarousel`，后者按用户滑动或按钮操作切换，不会自动轮播。
+- 展示与反馈组件包括 `TrAvatar`、`TrPresenceDot`、`TrTag`、`TrBadge`、`TrCard`、`TrSkeleton`、`TrEmptyView`、`TrErrorLine`、`TrNotice`、`TrProgress` 和 `TrBusy`。短时操作反馈使用 `showTrToast`。
 
-## 反馈与浮层
+## 弹窗与桌面
 
-- 加载占位用 TrSkeleton，等待用 TrBusy，可量化进度用 TrProgress，值在 0 到 1 之间。无数据用 TrEmptyView，可重试错误用 TrErrorLine。持续提示用 TrNotice，短反馈用 showTrToast，悬停说明用 TrTooltip。
-- 对话框用 showTrPanel 与 TrPanelDialog，使用 TrPanelAnchor 时从 builder 获取触发上下文。需要确认的操作用 `await showTrConfirm(context, title, detail, action)`，返回 true 后再执行。
-- 侧边面板用 showTrDrawer<T>，底部面板用 showTrSheet<T>。使用 builder 的上下文调用 Navigator.pop 返回选择值，取消会返回 null。面板内置滚动，内容适合用高度随内容变化的 Column。
+- 对话框使用 `showTrPanel` 或 `TrPanelDialog`。`TrPanelAnchor` 从 builder 提供触发位置上下文。危险操作可 `await showTrConfirm(...)`，仅在返回 true 后执行。
+- 侧边面板使用 `showTrDrawer<T>`，底部面板使用 `showTrSheet<T>`。在 builder 子树中调用 `Navigator.pop(context, result)` 返回结果；关闭或取消通常返回 null。面板自带滚动。
+- `TrTooltip` 用于非关键补充说明，重要操作仍应有可见标签。
+- 桌面菜单使用 `TrMenuBar`、`TrMenuBarMenu` 和 `TrMenuBarAction`。快捷键通过 `shortcut` 注册，`shortcutLabel` 只负责显示文字，分组使用 `TrMenuBarAction.separator()`。
+- `TrWindowFrame` 负责绘制标题栏、边框和窗口按钮，不调用系统窗口 API。应用需把拖动、最小化、最大化和关闭回调连接到宿主窗口管理库。组件本身需要有界尺寸。
+- `TrSystemTray` 是 Windows、macOS、Linux 的原生托盘封装，`iconPath` 指向应用打包资源或绝对路径，菜单项用 `TrTrayMenuItem`。错误可通过 `onError` 接收。Web 示例用 `TrSystemTrayPreview`，它不会注册原生系统托盘。
 
-## 视觉和状态
+## 状态、生命周期与动效
 
-- 使用 context.ui 的 canvas、panel、soft、selected、line、ink、muted、success、danger。操作色用 context.accent，选中背景用 context.selectionTint。自定义主色时，trTheme 保留按钮填充色并调整前景色对比度。
-- TrText 识别最近的 Material、ColoredBox、DecoratedBox 或 Ink 纯色背景；渐变、图片或自绘背景传 background。显式 color 或 style.color 优先。
-- 优先采用 4 的倍数作为间距。菜单行圆角 12，输入框 13，卡片 16，弹窗 24。标题使用 ui.heading 和 ui.title，辅助文字用 ui.caption。保留系统字体缩放，给图标操作提供语义说明，状态同时用文字表达。
-- 受控组件接收值和回调。可空操作回调传 null 表示禁用。页面管理异步任务与错误，提交时防止重复操作，失败保留用户输入。控制器与 FocusNode 由创建者释放，跨 await 后先检查 mounted。
-- 使用 context.motion 和 context.feedbackTime，尊重系统减少动画设置。页面级时长可通过 TrMotionScope 覆盖。
+- 语义色通过 `context.ui` 读取，包括 `canvas`、`panel`、`soft`、`selected`、`line`、`ink`、`muted`、`success` 和 `danger`。强调色用 `context.accent`，选中底色用 `context.selectionTint`。
+- `TrText` 在纯色背景下自动选择文字对比色，渐变、图片或复杂自绘背景可显式传 `background`。显式文字颜色和样式颜色具有更高优先级。
+- 遵守 Flutter 系统文字缩放与减少动画设置。页面级动效可用 `TrMotionScope` 覆盖，时长读取 `context.motion` 与 `context.feedbackTime`。
+- 组件的值与回调通常由父级维护。仅在 API 将回调声明为 nullable 时，传 null 表示不可操作。控制器、`FocusNode` 等由创建方释放；异步操作返回后先检查 `context.mounted` 或 State 的 `mounted`。
+- 为图标操作提供无障碍提示，不能只靠颜色区分状态。自定义 Widget 尽量沿用父级颜色和文字样式，仍需由调用方验证其窄屏布局和读屏语义。
 
-## 增加组件和验收
+## 添加或更新组件
 
-- 仅将跨项目可复用的 API 放入 lib/src 并从 lib/tr_flutter_ui.dart 导出。路由、请求、存储、业务模型与权限由应用负责。具体流程放在 example 的“案例”分类。
-- 在 example/lib/demos/<id>.dart 创建可独立编译的 Widget，在 example/lib/catalog.dart 注册同名 id、类型、示例和参数。站点从同一 Dart 文件加载可复制源码。检查 #/<id> 深链接、预览、重置和源码切换。
-- 新交互补充对应测试，包括禁用、边界、空态、键盘行为与取消路径。覆盖明暗主题、320 像素宽度和放大文字。首次运行先在根目录和 example 中分别执行 `flutter pub get`。
-- 根目录执行 `dart format lib test example/lib example/test`、`flutter analyze --no-pub` 和 `flutter test --no-pub`。进入 example 后执行 `flutter test --no-pub` 和 `flutter build web --release --no-pub --no-web-resources-cdn`。使用 FVM 时在命令前加 fvm。
+- 只把跨项目复用的 API 放在 `lib/src/`，并从 `lib/tr_flutter_ui.dart` 导出。路由、请求、存储、业务模型和权限由应用负责。
+- 新建 `example/lib/demos/<id>.dart`，在 `example/lib/catalog.dart` 注册同一 `id`、中文名、类型、参数和 demo。文档站由 catalog 路由 `#/<id>`，复制的源码来自同一 demo 文件。检查预览、源码、重置和深链接。
+- 公共参数变化时同步更新构造函数文档、catalog 参数、demo 和测试。更新、移除或更名公开 API 时同步检查本指南和 README。发布新版时按补丁版本步进更新根 `pubspec.yaml`、示例 lockfile 和 Git tag，并在这里更新对应发布版本。
+- 测试需涵盖正常、禁用、边界和取消路径；交互复杂时覆盖键盘和无障碍语义。与布局有关的改动按需求检查明暗主题、窄屏和放大文字。新增组件的可变子树要对自定义 Widget 保持测试。
+
+## 检查与构建
+
+先在根目录及 `example/` 分别执行 `flutter pub get`。改动后从根目录运行：
+
+```powershell
+fvm dart format lib test example/lib example/test
+fvm flutter analyze --no-pub
+fvm flutter test --no-pub
+Set-Location example
+fvm flutter analyze --no-pub
+fvm flutter test --no-pub
+fvm flutter build web --release --no-pub --no-web-resources-cdn
+```
+
+部署到 `/trui/` 时额外传 `--base-href /trui/`。SDK 固定在 `.fvmrc`，也可直接调用相同版本的 Flutter，省略命令中的 `fvm`。

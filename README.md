@@ -145,6 +145,18 @@ python -m http.server 8176 --bind 127.0.0.1 --directory build/web
 fvm flutter build web --release --no-pub --no-web-resources-cdn --base-href /trui/
 ```
 
+示例站包含 `example/web/.htaccess`，构建后会复制到 `build/web/.htaccess`。Apache 需要启用 `mod_mime` 和 `mod_rewrite`，并允许站点目录使用 `.htaccess`（`AllowOverride FileInfo` 或 `AllowOverride All`）。其中 `.wasm` 必须返回 `application/wasm`。如果服务器禁止 `.htaccess`，在虚拟主机中加入以下等效配置：
+
+```apache
+AddType application/wasm .wasm
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
+```
+
+部署后可在浏览器开发者工具的 Network 中检查 `canvaskit/chromium/canvaskit.wasm`，响应类型应为 `application/wasm`，状态码应为 `200`。不要把使用 `--base-href /trui/` 构建的文件直接挂在站点根路径，构建前缀和 Apache URL 路径需要一致。
+
 组件测试在 [test](test)，站点测试在 [example/test](example/test)。新增组件时同步更新公开导出、示例、目录元数据和测试。具体流程见 [AGENTS.md](AGENTS.md)。
 
 ## 资源与许可

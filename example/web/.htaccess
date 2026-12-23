@@ -1,0 +1,15 @@
+# Flutter Web uses WebAssembly for the CanvasKit and skwasm renderers.
+# Apache must send the binary with this MIME type instead of octet-stream or
+# the HTML fallback page.
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+</IfModule>
+
+# Hash routes are handled by Flutter in the browser. Only unknown paths should
+# fall back to index.html, while JavaScript, fonts, images and WASM stay files.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>

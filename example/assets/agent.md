@@ -98,3 +98,5 @@ fvm flutter build web --release --no-pub --no-web-resources-cdn
 ```
 
 部署到 `/trui/` 时额外传 `--base-href /trui/`。SDK 固定在 `.fvmrc`，也可直接调用相同版本的 Flutter，省略命令中的 `fvm`。
+
+Apache 部署时上传完整的 `example/build/web`，包括 `.htaccess`。服务器需启用 `mod_mime` 和 `mod_rewrite`，并允许 `FileInfo` 覆盖。`.wasm` 响应必须是 `application/wasm`，未知路径回退到 `index.html`。构建前缀必须和 Apache 挂载路径一致，例如 `/trui/`。

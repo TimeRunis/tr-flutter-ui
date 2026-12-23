@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'controls.dart';
 import 'motion.dart';
 import 'surfaces.dart';
@@ -200,15 +201,19 @@ class _TrMasonryState extends State<TrMasonry>
 
   @override
   Widget build(BuildContext context) {
-    final pad = widget.padding.resolve(Directionality.of(context));
+    final adaptive = context.trAdaptive;
+    final padding = widget.padding * adaptive.spacing;
+    final pad = padding.resolve(Directionality.of(context));
+    final gap = adaptive.space(widget.gap);
+    final minWidth = adaptive.componentSize(widget.minWidth);
     final ui = context.ui;
     final duration = context.feedbackTime;
     final error = widget.error;
     Widget? footer;
     if (widget.itemCount > 0) {
       if (widget.loading) {
-        footer = const Padding(
-          padding: EdgeInsets.symmetric(vertical: 18),
+        footer = Padding(
+          padding: EdgeInsets.symmetric(vertical: adaptive.space(18)),
           child: TrProgress(label: '正在加载'),
         );
       } else if (error != null) {
@@ -221,7 +226,7 @@ class _TrMasonryState extends State<TrMasonry>
           !widget.hasMore &&
           (widget.endLabel != null || widget.endLabelWidget != null)) {
         footer = Padding(
-          padding: const EdgeInsets.symmetric(vertical: 18),
+          padding: EdgeInsets.symmetric(vertical: adaptive.space(18)),
           child: DefaultTextStyle.merge(
             style: ui.caption,
             textAlign: TextAlign.center,
@@ -242,9 +247,10 @@ class _TrMasonryState extends State<TrMasonry>
               )
             : double.infinity;
         final columns = innerWidth.isFinite
-            ? ((innerWidth + widget.gap) / (widget.minWidth + widget.gap))
-                  .floor()
-                  .clamp(1, widget.maxColumns)
+            ? ((innerWidth + gap) / (minWidth + gap)).floor().clamp(
+                1,
+                widget.maxColumns,
+              )
             : widget.maxColumns;
         Widget? state;
         if (widget.itemCount == 0) {
@@ -262,8 +268,8 @@ class _TrMasonryState extends State<TrMasonry>
         final reflow = widget.animation == TrMasonryAnimation.reflow;
         final grid = SliverMasonryGrid.count(
           crossAxisCount: columns,
-          mainAxisSpacing: widget.gap,
-          crossAxisSpacing: widget.gap,
+          mainAxisSpacing: gap,
+          crossAxisSpacing: gap,
           childCount: widget.itemCount,
           itemBuilder: reflow
               ? (context, index) => _ReflowItem(
@@ -277,7 +283,7 @@ class _TrMasonryState extends State<TrMasonry>
             ? _ReflowSliver(
                 reflow: _reflow,
                 columns: columns,
-                gap: widget.gap,
+                gap: gap,
                 duration: duration,
                 child: grid,
               )
@@ -289,7 +295,7 @@ class _TrMasonryState extends State<TrMasonry>
             if (widget.itemCount > 0)
               SliverPadding(
                 padding: footer == null
-                    ? widget.padding
+                    ? padding
                     : EdgeInsets.fromLTRB(pad.left, pad.top, pad.right, 0),
                 sliver: gridSliver,
               )
@@ -297,7 +303,7 @@ class _TrMasonryState extends State<TrMasonry>
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
-                  child: Padding(padding: widget.padding, child: state),
+                  child: Padding(padding: padding, child: state),
                 ),
               ),
             if (footer != null)
@@ -305,7 +311,7 @@ class _TrMasonryState extends State<TrMasonry>
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     pad.left,
-                    16,
+                    adaptive.space(16),
                     pad.right,
                     pad.bottom,
                   ),
@@ -374,20 +380,24 @@ class _TrMasonrySliverState extends State<TrMasonrySliver>
 
   @override
   Widget build(BuildContext context) {
+    final adaptive = context.trAdaptive;
+    final gap = adaptive.space(widget.gap);
+    final minWidth = adaptive.componentSize(widget.minWidth);
     final duration = context.feedbackTime;
     final reflow = widget.animation == TrMasonryAnimation.reflow;
     return SliverLayoutBuilder(
       builder: (context, constraints) {
         final innerWidth = constraints.crossAxisExtent;
         final columns = innerWidth.isFinite
-            ? ((innerWidth + widget.gap) / (widget.minWidth + widget.gap))
-                  .floor()
-                  .clamp(1, widget.maxColumns)
+            ? ((innerWidth + gap) / (minWidth + gap)).floor().clamp(
+                1,
+                widget.maxColumns,
+              )
             : widget.maxColumns;
         final grid = SliverMasonryGrid.count(
           crossAxisCount: columns,
-          mainAxisSpacing: widget.gap,
-          crossAxisSpacing: widget.gap,
+          mainAxisSpacing: gap,
+          crossAxisSpacing: gap,
           childCount: widget.itemCount,
           itemBuilder: reflow
               ? (context, index) => _ReflowItem(
@@ -401,7 +411,7 @@ class _TrMasonrySliverState extends State<TrMasonrySliver>
         return _ReflowSliver(
           reflow: _reflow,
           columns: columns,
-          gap: widget.gap,
+          gap: gap,
           duration: duration,
           child: grid,
         );

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -27,12 +28,15 @@ class TrCard extends StatelessWidget {
     color: selected ? context.selectionTint : context.ui.canvas,
     shape: RoundedRectangleBorder(
       side: BorderSide(color: selected ? context.accent : context.ui.line),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(context.trAdaptive.componentSize(16)),
     ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
-      child: Padding(padding: padding, child: child),
+      child: Padding(
+        padding: padding * context.trAdaptive.spacing,
+        child: child,
+      ),
     ),
   );
 }
@@ -78,13 +82,16 @@ class TrTag extends StatelessWidget {
     return DecoratedBox(
       decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        padding: EdgeInsets.symmetric(
+          horizontal: context.trAdaptive.space(11),
+          vertical: context.trAdaptive.space(5),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
               TrIcon(icon, color: ink, size: 14),
-              const SizedBox(width: 5),
+              SizedBox(width: context.trAdaptive.space(5)),
             ],
             Flexible(
               child: DefaultTextStyle.merge(
@@ -124,8 +131,13 @@ class TrBadge extends StatelessWidget {
     final badge = count <= 0
         ? null
         : Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5),
-            constraints: const BoxConstraints(minWidth: 19, minHeight: 19),
+            padding: EdgeInsets.symmetric(
+              horizontal: context.trAdaptive.space(5),
+            ),
+            constraints: BoxConstraints(
+              minWidth: context.trAdaptive.componentSize(19),
+              minHeight: context.trAdaptive.componentSize(19),
+            ),
             decoration: ShapeDecoration(
               color: fill,
               shape: const StadiumBorder(),
@@ -181,18 +193,23 @@ class TrNotice extends StatelessWidget {
       liveRegion: true,
       child: Material(
         color: fill,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(
+          context.trAdaptive.componentSize(12),
+        ),
         child: Padding(
-          padding: const EdgeInsets.only(left: 14, right: 4),
+          padding: EdgeInsets.only(
+            left: context.trAdaptive.space(14),
+            right: context.trAdaptive.space(4),
+          ),
           child: Row(
             children: [
               TrIcon(tone.icon, color: ink, size: 18),
-              const SizedBox(width: 10),
+              SizedBox(width: context.trAdaptive.space(10)),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 2,
+                  padding: EdgeInsets.symmetric(
+                    vertical: context.trAdaptive.space(14),
+                    horizontal: context.trAdaptive.space(2),
                   ),
                   child: DefaultTextStyle.merge(
                     style: TextStyle(fontSize: 14, color: ink),
@@ -240,13 +257,15 @@ class TrProgress extends StatelessWidget {
               TrText('${(value! * 100).round()}%', style: context.ui.caption),
           ],
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: context.trAdaptive.space(10)),
       ],
       LinearProgressIndicator(
         value: value,
         semanticsLabel: labelWidget == null ? label : null,
-        minHeight: 6,
-        borderRadius: BorderRadius.circular(10),
+        minHeight: context.trAdaptive.componentSize(6),
+        borderRadius: BorderRadius.circular(
+          context.trAdaptive.componentSize(10),
+        ),
         color: context.accent,
         backgroundColor: context.ui.line,
       ),
@@ -267,7 +286,11 @@ void showTrToast(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: ui.ink,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            context.trAdaptive.componentSize(14),
+          ),
+        ),
         duration: const Duration(seconds: 3),
         action: action,
         content: DefaultTextStyle.merge(

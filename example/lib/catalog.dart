@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tr_flutter_ui/tr_flutter_ui.dart';
 
 import 'demos/accordion.dart';
+import 'demos/adaptive.dart';
 import 'demos/app_bar.dart';
 import 'demos/autocomplete.dart';
 import 'demos/avatar.dart';
@@ -177,6 +178,23 @@ const entries = [
       "textDirection / verticalDirection / textBaseline": "与 Column 同名参数一致。",
     },
     ColumnDemo(),
+  ),
+  Entry(
+    'adaptive',
+    '布局',
+    '自适应尺寸',
+    'TrAdaptiveScope',
+    LucideIcons.scan,
+    '组件大小、间距和文字会根据 Flutter 视图的逻辑宽度自动调整，也可以在局部作用域设置固定比例。',
+    {
+      '默认比例': '组件在 360–1280px 逻辑宽度间从 0.82 过渡到 1.0，宽于 1280px 时平缓增至 1.12。',
+      '间距比例': '在窄屏适度收紧，并在宽屏稍微增加。',
+      '文字比例': '调整幅度较小，并继续遵守系统无障碍文字缩放。',
+      'componentScale / spacingScale / textScale · double?':
+          '可选的固定倍率。省略某项时该项继续按视图宽度自动计算，设置为 1 可保留该类别的基准尺寸。',
+      'TrAdaptiveScope': '放在需要覆盖尺寸比例的子树外层。组件原有尺寸参数仍可自定义，比例统一作用于作用域中的框架组件。',
+    },
+    AdaptiveDemo(),
   ),
   Entry(
     'input',

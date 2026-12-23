@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'display.dart';
 import 'motion.dart';
 import 'theme.dart';
@@ -98,7 +99,8 @@ class _TrBackToTopState extends State<TrBackToTop> {
   void _updateVisibility() {
     final next =
         widget.controller.hasClients &&
-        widget.controller.offset > widget.threshold;
+        widget.controller.offset >
+            context.trAdaptive.componentSize(widget.threshold);
     if (next != _visible && mounted) setState(() => _visible = next);
   }
 
@@ -125,8 +127,8 @@ class _TrBackToTopState extends State<TrBackToTop> {
         icon: TrIcon(widget.icon, size: 18),
         style: IconButton.styleFrom(
           foregroundColor: context.accent,
-          minimumSize: const Size.square(48),
-          fixedSize: const Size.square(48),
+          minimumSize: Size.square(context.trAdaptive.touchTarget(48)),
+          fixedSize: Size.square(context.trAdaptive.touchTarget(48)),
           padding: EdgeInsets.zero,
           shape: const CircleBorder(),
         ),
@@ -149,7 +151,7 @@ class _TrBackToTopState extends State<TrBackToTop> {
             child: Align(
               alignment: widget.alignment,
               child: Padding(
-                padding: widget.padding,
+                padding: widget.padding * context.trAdaptive.spacing,
                 child: AnimatedOpacity(
                   opacity: _visible ? 1 : 0,
                   duration: context.feedbackTime,

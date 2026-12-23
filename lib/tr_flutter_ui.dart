@@ -3,6 +3,7 @@ library;
 
 export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
 
+export 'src/adaptive.dart';
 export 'src/color_picker.dart';
 export 'src/column.dart';
 export 'src/controls.dart';

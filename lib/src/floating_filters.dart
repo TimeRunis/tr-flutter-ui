@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'theme.dart';
@@ -156,6 +157,7 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
   );
 
   Widget _bar(BuildContext context) {
+    final adaptive = context.trAdaptive;
     final ui = context.ui;
     final primary = Theme.of(context).colorScheme.primary;
     final accent = primary != ui.ink
@@ -163,16 +165,21 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
         : (ui.dark ? const Color(0xff4aa6ff) : const Color(0xff007aff));
     final count = widget.tabs.length;
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 4, 12, 14),
-      constraints: const BoxConstraints(maxWidth: 410),
-      height: 66,
+      margin: EdgeInsets.fromLTRB(
+        adaptive.space(12),
+        adaptive.space(4),
+        adaptive.space(12),
+        adaptive.space(14),
+      ),
+      constraints: BoxConstraints(maxWidth: adaptive.componentSize(410)),
+      height: adaptive.componentSize(66),
       child: Stack(
         clipBehavior: Clip.none,
         fit: StackFit.expand,
         children: [
           _BarSurface(glass: widget.glass),
           Padding(
-            padding: const EdgeInsets.all(5),
+            padding: EdgeInsets.all(adaptive.space(5)),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth / count;
@@ -199,14 +206,18 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
                                 : Curves.easeOut.transform(_lift.value))
                           : 0.0;
                       final stretch = (x - x.round()).abs() * width * .94;
-                      final hoverInset = width < 4 ? width / 2 : 2.0;
+                      final hoverInset = width < 4
+                          ? width / 2
+                          : adaptive.componentSize(2);
                       final lens = Rect.fromCenter(
                         center: Offset(
                           (x + .5) * width,
                           constraints.maxHeight / 2,
                         ),
                         width: width + (width * .24 + stretch) * lift,
-                        height: constraints.maxHeight + 20 * lift,
+                        height:
+                            constraints.maxHeight +
+                            adaptive.componentSize(20) * lift,
                       );
                       return Stack(
                         clipBehavior: Clip.none,
@@ -218,8 +229,8 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
                             Positioned(
                               left: i * width + hoverInset,
                               width: width - hoverInset * 2,
-                              top: 2,
-                              bottom: 2,
+                              top: adaptive.space(2),
+                              bottom: adaptive.space(2),
                               child: DecoratedBox(
                                 key: const ValueKey(
                                   'floating-hover-background',
@@ -308,10 +319,13 @@ class _TabContent extends StatelessWidget {
               backgroundColor: context.accent == context.ui.ink
                   ? const Color(0xffff3b30)
                   : context.accent,
-              offset: const Offset(5, -3),
+              offset: Offset(
+                context.trAdaptive.componentSize(5),
+                context.trAdaptive.componentSize(-3),
+              ),
               child: TrIcon(tab.icon, size: 26, color: color),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: context.trAdaptive.space(2)),
             DefaultTextStyle.merge(
               style: TextStyle(
                 fontSize: 11,
@@ -335,7 +349,7 @@ class _BarSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final radius = BorderRadius.circular(48);
+    final radius = BorderRadius.circular(context.trAdaptive.componentSize(48));
     final fill =
         ui.background ?? (ui.dark ? const Color(0xff333337) : Colors.white);
     final surface = DecoratedBox(

@@ -11,23 +11,28 @@ void main() {
     Widget app() => MaterialApp(
       theme: trTheme(),
       home: Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.all(12),
-              sliver: TrMasonrySliver(
-                minWidth: 120,
-                maxColumns: 3,
-                gap: 10,
-                itemCount: 4,
-                itemBuilder: (_, index) => SizedBox(
-                  key: ValueKey('ms-$index'),
-                  height: [40.0, 80.0, 60.0, 50.0][index],
-                  child: Text('$index'),
+        body: TrAdaptiveScope(
+          componentScale: 1,
+          spacingScale: 1,
+          textScale: 1,
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.all(12),
+                sliver: TrMasonrySliver(
+                  minWidth: 120,
+                  maxColumns: 3,
+                  gap: 10,
+                  itemCount: 4,
+                  itemBuilder: (_, index) => SizedBox(
+                    key: ValueKey('ms-$index'),
+                    height: [40.0, 80.0, 60.0, 50.0][index],
+                    child: Text('$index'),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

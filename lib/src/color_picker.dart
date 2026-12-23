@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 /// A saturation/value plane and a separate hue strip. Preserve the hue even
@@ -16,13 +17,18 @@ class TrColorPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TrColumn(
     spacing: 0,
-    children: [_plane(false), const SizedBox(height: 12), _plane(true)],
+    children: [
+      _plane(false),
+      SizedBox(height: context.trAdaptive.space(12)),
+      _plane(true),
+    ],
   );
 
   Widget _plane(bool hue) => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
-      final height = hue ? 26.0 : 148.0;
+      final adaptive = context.trAdaptive;
+      final height = adaptive.componentSize(hue ? 26.0 : 148.0);
       final x = hue ? value.hue / 360 : value.saturation;
       final y = hue ? .5 : 1 - value.value;
       void update(Offset point) {
@@ -49,7 +55,9 @@ class TrColorPicker extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(
+                    adaptive.componentSize(12),
+                  ),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -72,15 +80,18 @@ class TrColorPicker extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                  left: x * width - 9,
-                  top: y * height - 9,
+                  left: x * width - adaptive.componentSize(9),
+                  top: y * height - adaptive.componentSize(9),
                   child: Container(
-                    width: 18,
-                    height: 18,
+                    width: adaptive.componentSize(18),
+                    height: adaptive.componentSize(18),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: hue ? tone(value.hue) : value.toColor(),
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(
+                        color: Colors.white,
+                        width: adaptive.componentSize(2),
+                      ),
                       boxShadow: const [
                         BoxShadow(color: Colors.black45, blurRadius: 4),
                       ],

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
 import 'theme.dart';
 
 /// A consistently sized icon that preserves the surrounding IconTheme color.
@@ -37,7 +38,7 @@ class TrIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Icon(
     icon,
-    size: size,
+    size: size == null ? null : context.trAdaptive.componentSize(size!),
     fill: fill,
     weight: weight,
     grade: grade,
@@ -238,10 +239,11 @@ class TrImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final adaptive = context.trAdaptive;
     final image = Image(
       image: this.image,
-      width: width,
-      height: height,
+      width: width == null ? null : adaptive.componentSize(width!),
+      height: height == null ? null : adaptive.componentSize(height!),
       color: color,
       colorBlendMode: colorBlendMode,
       opacity: opacity,
@@ -279,7 +281,10 @@ class TrImage extends StatelessWidget {
           errorBuilder?.call(context, error, stackTrace) ??
           const _TrImagePlaceholder(),
     );
-    return ClipRRect(borderRadius: borderRadius, child: image);
+    return ClipRRect(
+      borderRadius: borderRadius * adaptive.component,
+      child: image,
+    );
   }
 }
 

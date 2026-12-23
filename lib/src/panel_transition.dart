@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'motion.dart';
 import 'theme.dart';
 
@@ -96,7 +97,7 @@ class TrPanelSurface extends StatelessWidget {
     final surface = Material(
       color: canvas,
       elevation: 6,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(context.trAdaptive.componentSize(24)),
       child: child,
     );
     if (flight == null) return surface;
@@ -118,7 +119,9 @@ class TrPanelSurface extends StatelessWidget {
                     key: const ValueKey('panel-flight'),
                     decoration: BoxDecoration(
                       color: canvas,
-                      borderRadius: BorderRadius.circular(14 + 10 * t),
+                      borderRadius: BorderRadius.circular(
+                        context.trAdaptive.componentSize(14 + 10 * t),
+                      ),
                       boxShadow: const [
                         BoxShadow(color: Colors.black12, blurRadius: 16),
                       ],

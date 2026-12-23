@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -30,26 +31,27 @@ class TrPopupMenu<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    final adaptive = context.trAdaptive;
     final enabled = onSelected != null && items.isNotEmpty;
     return MenuAnchor(
       animated: true,
-      alignmentOffset: const Offset(0, 4),
+      alignmentOffset: Offset(0, adaptive.space(4)),
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(ui.canvas),
         shadowColor: const WidgetStatePropertyAll(Colors.black26),
         elevation: const WidgetStatePropertyAll(4),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
+        padding: WidgetStatePropertyAll(EdgeInsets.all(adaptive.space(4))),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             side: BorderSide(color: ui.line),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(adaptive.componentSize(16)),
           ),
         ),
       ),
       menuChildren: [
         for (final entry in items.entries)
           Padding(
-            padding: const EdgeInsets.all(4),
+            padding: EdgeInsets.all(adaptive.space(4)),
             child: MenuItemButton(
               onPressed: enabled && !disabled.contains(entry.key)
                   ? () => onSelected!(entry.key)
@@ -57,7 +59,9 @@ class TrPopupMenu<T extends Object> extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               style: ButtonStyle(
                 padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                minimumSize: const WidgetStatePropertyAll(Size(184, 44)),
+                minimumSize: WidgetStatePropertyAll(
+                  Size(adaptive.componentSize(184), adaptive.componentSize(44)),
+                ),
                 shape: WidgetStatePropertyAll(
                   RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -65,7 +69,7 @@ class TrPopupMenu<T extends Object> extends StatelessWidget {
                 ),
               ),
               child: SizedBox(
-                width: 184,
+                width: adaptive.componentSize(184),
                 child: TrRow(
                   title:
                       itemBuilder?.call(entry.key, entry.value) ??
@@ -122,11 +126,17 @@ class TrTooltip extends StatelessWidget {
     message: richMessage == null ? message : null,
     richMessage: richMessage,
     waitDuration: waitDuration,
-    textStyle: TextStyle(color: context.ui.canvas, fontSize: 13),
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    textStyle: TextStyle(
+      color: context.ui.canvas,
+      fontSize: context.trAdaptive.text * 13,
+    ),
+    padding: EdgeInsets.symmetric(
+      horizontal: context.trAdaptive.space(12),
+      vertical: context.trAdaptive.space(8),
+    ),
     decoration: BoxDecoration(
       color: context.ui.ink,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(context.trAdaptive.componentSize(10)),
     ),
     child: child,
   );
@@ -139,10 +149,10 @@ class _PanelBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
-      20,
-      12,
-      20,
-      20 + MediaQuery.viewInsetsOf(context).bottom,
+      context.trAdaptive.space(20),
+      context.trAdaptive.space(12),
+      context.trAdaptive.space(20),
+      context.trAdaptive.space(20) + MediaQuery.viewInsetsOf(context).bottom,
     ),
     child: TrColumn(
       mainAxisSize: MainAxisSize.min,
@@ -163,7 +173,7 @@ class _PanelBody extends StatelessWidget {
             TrToolButton(LucideIcons.x, '关闭', () => Navigator.pop(context)),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.trAdaptive.space(12)),
         Flexible(
           child: SingleChildScrollView(child: Builder(builder: builder)),
         ),
@@ -206,7 +216,7 @@ Future<T?> showTrDrawer<T>(
       Align(
         alignment: left ? Alignment.centerLeft : Alignment.centerRight,
         child: SizedBox(
-          width: width,
+          width: context.trAdaptive.componentSize(width),
           height: double.infinity,
           child: Material(
             color: background,
@@ -233,8 +243,10 @@ Future<T?> showTrSheet<T>(
   isScrollControlled: true,
   useSafeArea: true,
   sheetAnimationStyle: context.dialogMotion,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(
+      top: Radius.circular(context.trAdaptive.componentSize(24)),
+    ),
   ),
   backgroundColor: context.ui.canvas,
   clipBehavior: Clip.antiAlias,

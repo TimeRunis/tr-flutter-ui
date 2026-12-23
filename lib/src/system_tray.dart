@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
 import 'layout.dart';
 import 'controls.dart';
 import 'row.dart';
@@ -105,18 +106,19 @@ class TrSystemTrayPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    final adaptive = context.trAdaptive;
     return MenuAnchor(
       animated: true,
-      alignmentOffset: const Offset(0, -4),
+      alignmentOffset: Offset(0, -adaptive.space(4)),
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(ui.canvas),
         shadowColor: const WidgetStatePropertyAll(Colors.black26),
         elevation: const WidgetStatePropertyAll(4),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
+        padding: WidgetStatePropertyAll(EdgeInsets.all(adaptive.space(4))),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             side: BorderSide(color: ui.line),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(adaptive.componentSize(14)),
           ),
         ),
       ),
@@ -126,13 +128,18 @@ class TrSystemTrayPreview extends StatelessWidget {
             const TrDivider(spacing: 4, horizontalInset: 12)
           else
             Padding(
-              padding: const EdgeInsets.all(4),
+              padding: EdgeInsets.all(adaptive.space(4)),
               child: MenuItemButton(
                 onPressed: entry.enabled ? entry.onPressed : null,
                 clipBehavior: Clip.antiAlias,
                 style: ButtonStyle(
                   padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                  minimumSize: const WidgetStatePropertyAll(Size(192, 44)),
+                  minimumSize: WidgetStatePropertyAll(
+                    Size(
+                      adaptive.componentSize(192),
+                      adaptive.componentSize(44),
+                    ),
+                  ),
                   shape: WidgetStatePropertyAll(
                     RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -140,7 +147,7 @@ class TrSystemTrayPreview extends StatelessWidget {
                   ),
                 ),
                 child: SizedBox(
-                  width: 192,
+                  width: adaptive.componentSize(192),
                   child: TrRow(
                     title: TrText(entry.label, autoContrast: false),
                     enabled: entry.enabled,
@@ -159,22 +166,26 @@ class TrSystemTrayPreview extends StatelessWidget {
       builder: (context, controller, child) => DecoratedBox(
         decoration: BoxDecoration(
           color: ui.soft,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(adaptive.componentSize(12)),
           border: Border.all(color: ui.line),
         ),
         child: SizedBox(
-          height: 48,
+          height: adaptive.componentSize(48),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TrIcon(LucideIcons.wifi, color: ui.muted, size: 16),
-              const SizedBox(width: 12),
+              SizedBox(width: adaptive.space(12)),
               TrIcon(LucideIcons.volume2, color: ui.muted, size: 16),
-              const SizedBox(width: 8),
-              Container(width: 1, height: 24, color: ui.line),
-              const SizedBox(width: 8),
+              SizedBox(width: adaptive.space(8)),
+              Container(
+                width: adaptive.componentSize(1),
+                height: adaptive.componentSize(24),
+                color: ui.line,
+              ),
+              SizedBox(width: adaptive.space(8)),
               TrText('09:41', style: TextStyle(color: ui.muted, fontSize: 12)),
-              const SizedBox(width: 4),
+              SizedBox(width: adaptive.space(4)),
               TrToolButton(icon, '打开托盘菜单', () {
                 if (controller.isOpen) {
                   controller.close();
@@ -182,7 +193,7 @@ class TrSystemTrayPreview extends StatelessWidget {
                   controller.open();
                 }
               }, size: 17),
-              const SizedBox(width: 5),
+              SizedBox(width: adaptive.space(5)),
             ],
           ),
         ),

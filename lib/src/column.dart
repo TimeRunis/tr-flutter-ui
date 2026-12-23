@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
+
 /// A vertical layout with a shared default gap between children.
 class TrColumn extends StatelessWidget {
   const TrColumn({
@@ -31,7 +33,7 @@ class TrColumn extends StatelessWidget {
     textDirection: textDirection,
     verticalDirection: verticalDirection,
     textBaseline: textBaseline,
-    spacing: spacing,
+    spacing: context.trAdaptive.space(spacing),
     children: children,
   );
 }

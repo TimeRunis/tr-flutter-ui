@@ -213,7 +213,7 @@ void main() {
     ).formatMediumDate(DateTime(2027, 4, 12));
     final header = tester
         .widgetList<Text>(find.text(dateText))
-        .firstWhere((text) => text.style?.fontSize != null);
+        .firstWhere((text) => text.style?.fontSize == 18);
     expect(header.style?.fontSize, 18);
   });
 

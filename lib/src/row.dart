@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'theme.dart';
@@ -58,6 +59,7 @@ class TrRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final adaptive = context.trAdaptive;
     final ui = context.ui;
     final foreground = enabled ? ui.ink : ui.muted;
     final surface =
@@ -74,17 +76,19 @@ class TrRow extends StatelessWidget {
         color: surface,
         shape: RoundedRectangleBorder(
           side: BorderSide(color: outline),
-          borderRadius: borderRadius,
+          borderRadius: borderRadius * adaptive.component,
         ),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: minHeight),
+          constraints: BoxConstraints(
+            minHeight: adaptive.componentSize(minHeight),
+          ),
           child: InkWell(
             onTap: enabled ? onTap : null,
             child: Padding(
-              padding: padding,
+              padding: padding * adaptive.spacing,
               child: Row(
-                spacing: spacing,
+                spacing: adaptive.space(spacing),
                 children: [
                   if (leading != null)
                     IconTheme.merge(
@@ -105,10 +109,14 @@ class TrRow extends StatelessWidget {
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
-                          child: title,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: title,
+                          ),
                         ),
                         if (subtitle != null) ...[
-                          const SizedBox(height: 4),
+                          SizedBox(height: adaptive.space(4)),
                           DefaultTextStyle.merge(
                             style: TextStyle(
                               color: ui.muted,

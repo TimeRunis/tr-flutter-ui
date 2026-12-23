@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -20,12 +21,15 @@ class TrPresenceDot extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: online ? '在线' : '离线',
     child: Container(
-      width: 12,
-      height: 12,
+      width: context.trAdaptive.componentSize(12),
+      height: context.trAdaptive.componentSize(12),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: online ? const Color(0xff26bf70) : const Color(0xff94999e),
-        border: Border.all(width: 1.7, color: context.ui.canvas),
+        border: Border.all(
+          width: context.trAdaptive.componentSize(1.7),
+          color: context.ui.canvas,
+        ),
       ),
     ),
   );
@@ -47,6 +51,8 @@ class TrAvatar extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) {
+    final adaptive = context.trAdaptive;
+    final diameter = adaptive.componentSize(size);
     final ui = context.ui;
     final colors = const [
       Color(0xff5e77b4),
@@ -59,7 +65,7 @@ class TrAvatar extends StatelessWidget {
     if (image != null || photo != null) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(
-          icon == null ? size / 2 : size * .34,
+          icon == null ? diameter / 2 : diameter * .34,
         ),
         child:
             photo ??
@@ -73,15 +79,15 @@ class TrAvatar extends StatelessWidget {
       );
     }
     return Container(
-      width: size,
-      height: size,
+      width: diameter,
+      height: diameter,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: icon == null
             ? color.withValues(alpha: ui.dark ? 0.26 : .15)
             : context.selectionTint,
         borderRadius: BorderRadius.circular(
-          icon == null ? size / 2 : size * .34,
+          icon == null ? diameter / 2 : diameter * .34,
         ),
       ),
       child: icon == null
@@ -119,7 +125,7 @@ class TrToolButton extends StatelessWidget {
     icon: TrIcon(icon, size: size),
     style: IconButton.styleFrom(
       foregroundColor: foregroundColor ?? context.accent,
-      minimumSize: const Size.square(44),
+      minimumSize: Size.square(context.trAdaptive.touchTarget(44)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
   );
@@ -131,8 +137,10 @@ class TrBusy extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: SizedBox.square(
-      dimension: size,
-      child: const CircularProgressIndicator(strokeWidth: 2),
+      dimension: context.trAdaptive.componentSize(size),
+      child: CircularProgressIndicator(
+        strokeWidth: context.trAdaptive.componentSize(2),
+      ),
     ),
   );
 }
@@ -157,7 +165,7 @@ class TrEmptyView extends StatelessWidget {
     final ui = context.ui;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(context.trAdaptive.space(20)),
         child: TrColumn(
           mainAxisSize: MainAxisSize.min,
           spacing: 0,
@@ -166,7 +174,7 @@ class TrEmptyView extends StatelessWidget {
               TrIcon(LucideIcons.inbox, color: ui.muted, size: 36)
             else
               TrIcon(icon, color: ui.muted, size: 28),
-            const SizedBox(height: 16),
+            SizedBox(height: context.trAdaptive.space(16)),
             DefaultTextStyle.merge(
               style: icon == null ? ui.heading : ui.title,
               textAlign: TextAlign.center,
@@ -174,7 +182,7 @@ class TrEmptyView extends StatelessWidget {
             ),
             if (hintWidget != null || hint != null)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: EdgeInsets.only(top: context.trAdaptive.space(8)),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(color: ui.muted, height: 1.5),
                   textAlign: TextAlign.center,
@@ -183,7 +191,10 @@ class TrEmptyView extends StatelessWidget {
                 ),
               ),
             if (action != null)
-              Padding(padding: const EdgeInsets.only(top: 18), child: action!),
+              Padding(
+                padding: EdgeInsets.only(top: context.trAdaptive.space(18)),
+                child: action!,
+              ),
           ],
         ),
       ),
@@ -198,11 +209,14 @@ class TrErrorLine extends StatelessWidget {
   final Widget? textWidget;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+    padding: EdgeInsets.symmetric(
+      vertical: context.trAdaptive.space(6),
+      horizontal: context.trAdaptive.space(12),
+    ),
     child: Row(
       children: [
         TrIcon(LucideIcons.circleAlert, color: context.ui.danger, size: 16),
-        const SizedBox(width: 7),
+        SizedBox(width: context.trAdaptive.space(7)),
         Expanded(
           child: DefaultTextStyle.merge(
             style: TextStyle(color: context.ui.danger, fontSize: 13),
@@ -236,13 +250,14 @@ class TrTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (labels.isEmpty) return const SizedBox.shrink();
+    final adaptive = context.trAdaptive;
     final ui = context.ui;
     final position = labels.length == 1
         ? .5
         : selected.clamp(0, labels.length - 1) / (labels.length - 1);
     final thumb = ui.dark ? ui.selected : ui.canvas;
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: EdgeInsets.all(adaptive.space(3)),
       decoration: BoxDecoration(
         color: ui.soft,
         borderRadius: BorderRadius.circular(12),
@@ -260,7 +275,9 @@ class TrTabs extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: thumb,
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(
+                      adaptive.componentSize(9),
+                    ),
                     border: Border.all(color: ui.line),
                   ),
                 ),
@@ -273,19 +290,21 @@ class TrTabs extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     key: ValueKey('tab-inset-$i'),
-                    padding: const EdgeInsets.all(2),
+                    padding: EdgeInsets.all(adaptive.space(2)),
                     child: Semantics(
                       selected: i == selected,
                       child: TextButton(
                         onPressed: () => onSelect(i),
                         style: TextButton.styleFrom(
-                          minimumSize: const Size(0, 36),
+                          minimumSize: Size(0, adaptive.componentSize(36)),
                           padding: EdgeInsets.zero,
                           foregroundColor: i == selected
                               ? context.accent
                               : ui.muted,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(9),
+                            borderRadius: BorderRadius.circular(
+                              adaptive.componentSize(9),
+                            ),
                           ),
                         ),
                         child: DefaultTextStyle.merge(
@@ -321,12 +340,22 @@ class TrPanelDialog extends StatelessWidget {
     backgroundColor: Colors.transparent,
     elevation: 0,
     insetAnimationDuration: context.feedbackTime,
-    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+    insetPadding: EdgeInsets.symmetric(
+      horizontal: context.trAdaptive.space(16),
+      vertical: context.trAdaptive.space(20),
+    ),
     child: TrPanelSurface(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: BoxConstraints(
+          maxWidth: context.trAdaptive.componentSize(420),
+        ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
+          padding: EdgeInsets.fromLTRB(
+            context.trAdaptive.space(22),
+            context.trAdaptive.space(14),
+            context.trAdaptive.space(22),
+            context.trAdaptive.space(24),
+          ),
           child: TrColumn(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -347,7 +376,7 @@ class TrPanelDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.trAdaptive.space(12)),
               body,
             ],
           ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'theme.dart';
 import 'text.dart';
 
@@ -17,7 +18,6 @@ class TrMenuRow extends StatelessWidget {
     this.titleWidget,
   });
 
-  static const inset = EdgeInsets.symmetric(horizontal: 16);
   final String title;
   final Widget? titleWidget;
   final Widget? leading, trailing, subtitle;
@@ -27,12 +27,15 @@ class TrMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    final adaptive = context.trAdaptive;
     return ListTile(
       enabled: enabled,
       dense: true,
-      minTileHeight: subtitle == null ? 48 : 60,
-      contentPadding: inset,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      minTileHeight: adaptive.touchTarget(subtitle == null ? 48 : 60),
+      contentPadding: EdgeInsets.symmetric(horizontal: adaptive.space(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(adaptive.componentSize(12)),
+      ),
       textColor: destructive ? ui.danger : ui.ink,
       iconColor: destructive
           ? ui.danger

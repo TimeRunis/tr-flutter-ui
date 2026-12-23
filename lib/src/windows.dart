@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -46,6 +47,9 @@ class TrWindowFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    final adaptive = context.trAdaptive;
+    final titleBarHeight = adaptive.componentSize(this.titleBarHeight);
+    final borderRadius = this.borderRadius * adaptive.component;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ui.canvas,
@@ -76,12 +80,14 @@ class TrWindowFrame extends StatelessWidget {
                             ? MouseCursor.defer
                             : SystemMouseCursors.move,
                         child: Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 14),
+                          padding: EdgeInsetsDirectional.only(
+                            start: adaptive.space(14),
+                          ),
                           child: Row(
                             children: [
                               if (leading != null) ...[
                                 leading!,
-                                const SizedBox(width: 9),
+                                SizedBox(width: adaptive.space(9)),
                               ],
                               Expanded(
                                 child: DefaultTextStyle.merge(
@@ -92,7 +98,14 @@ class TrWindowFrame extends StatelessWidget {
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  child: titleWidget ?? TrText(title),
+                                  child: titleWidget == null
+                                      ? TrText(title)
+                                      : FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment:
+                                              AlignmentDirectional.centerStart,
+                                          child: titleWidget,
+                                        ),
                                 ),
                               ),
                             ],
@@ -151,17 +164,20 @@ class _WindowCaptionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    final adaptive = context.trAdaptive;
+    final width = adaptive.componentSize(46);
+    final height = adaptive.componentSize(this.height);
     return SizedBox(
-      width: 46,
+      width: width,
       height: height,
       child: IconButton(
         tooltip: tooltip,
         onPressed: onPressed,
         icon: TrIcon(icon, size: 15),
-        constraints: BoxConstraints.tightFor(width: 46, height: height),
+        constraints: BoxConstraints.tightFor(width: width, height: height),
         style: ButtonStyle(
-          minimumSize: WidgetStatePropertyAll(Size(46, height)),
-          maximumSize: WidgetStatePropertyAll(Size(46, height)),
+          minimumSize: WidgetStatePropertyAll(Size(width, height)),
+          maximumSize: WidgetStatePropertyAll(Size(width, height)),
           padding: const WidgetStatePropertyAll(EdgeInsets.zero),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) return ui.muted;
@@ -238,6 +254,7 @@ class TrMenuBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    final adaptive = context.trAdaptive;
     return Container(
       decoration: BoxDecoration(
         color: ui.panel,
@@ -247,8 +264,11 @@ class TrMenuBar extends StatelessWidget {
         style: MenuStyle(
           backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
           elevation: const WidgetStatePropertyAll(0),
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(
+              horizontal: adaptive.space(8),
+              vertical: adaptive.space(4),
+            ),
           ),
           shape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
         ),
@@ -260,22 +280,30 @@ class TrMenuBar extends StatelessWidget {
                 backgroundColor: WidgetStatePropertyAll(ui.canvas),
                 shadowColor: const WidgetStatePropertyAll(Colors.black26),
                 elevation: const WidgetStatePropertyAll(4),
-                padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.all(adaptive.space(4)),
+                ),
                 shape: WidgetStatePropertyAll(
                   RoundedRectangleBorder(
                     side: BorderSide(color: ui.line),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(
+                      adaptive.componentSize(14),
+                    ),
                   ),
                 ),
               ),
               style: ButtonStyle(
-                minimumSize: const WidgetStatePropertyAll(Size(0, 34)),
-                padding: const WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: WidgetStatePropertyAll(
+                  Size(0, adaptive.componentSize(34)),
+                ),
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: adaptive.space(10)),
                 ),
                 shape: WidgetStatePropertyAll(
                   RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(
+                      adaptive.componentSize(8),
+                    ),
                   ),
                 ),
                 textStyle: WidgetStatePropertyAll(
@@ -288,27 +316,34 @@ class TrMenuBar extends StatelessWidget {
                     const TrDivider(spacing: 4, horizontalInset: 12)
                   else
                     Padding(
-                      padding: const EdgeInsets.all(4),
+                      padding: EdgeInsets.all(adaptive.space(4)),
                       child: MenuItemButton(
                         onPressed: action.onPressed,
                         shortcut: action.shortcut,
                         leadingIcon: action.icon == null
-                            ? const SizedBox(width: 16)
+                            ? SizedBox(width: adaptive.componentSize(16))
                             : TrIcon(
                                 action.icon,
                                 size: 16,
                                 color: action.destructive ? ui.danger : null,
                               ),
                         style: ButtonStyle(
-                          minimumSize: const WidgetStatePropertyAll(
-                            Size(216, 40),
+                          minimumSize: WidgetStatePropertyAll(
+                            Size(
+                              adaptive.componentSize(216),
+                              adaptive.componentSize(40),
+                            ),
                           ),
-                          padding: const WidgetStatePropertyAll(
-                            EdgeInsets.symmetric(horizontal: 12),
+                          padding: WidgetStatePropertyAll(
+                            EdgeInsets.symmetric(
+                              horizontal: adaptive.space(12),
+                            ),
                           ),
                           shape: WidgetStatePropertyAll(
                             RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(9),
+                              borderRadius: BorderRadius.circular(
+                                adaptive.componentSize(9),
+                              ),
                             ),
                           ),
                           foregroundColor: WidgetStatePropertyAll(
@@ -316,7 +351,7 @@ class TrMenuBar extends StatelessWidget {
                           ),
                         ),
                         child: SizedBox(
-                          width: 178,
+                          width: adaptive.componentSize(178),
                           child: Row(
                             children: [
                               Expanded(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'theme.dart';
@@ -22,28 +23,32 @@ class TrSwitch extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   @override
-  Widget build(BuildContext context) => SwitchListTile(
-    title:
-        labelWidget ??
-        TrText(
-          label,
-          style: const TextStyle(fontSize: 14),
-          autoContrast: false,
-        ),
-    subtitle:
-        subtitleWidget ??
-        (subtitle == null
-            ? null
-            : TrText(subtitle!, style: context.ui.caption)),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-    activeTrackColor: context.accent,
-    activeThumbColor: readableOn(context.accent),
-    inactiveTrackColor: context.ui.line,
-    inactiveThumbColor: context.ui.canvas,
-    trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-    value: value,
-    onChanged: onChanged,
+  Widget build(BuildContext context) => Theme(
+    data: Theme.of(context)
+        .copyWith(visualDensity: context.trAdaptive.visualDensity),
+    child: SwitchListTile(
+      title:
+          labelWidget ??
+          TrText(
+            label,
+            style: const TextStyle(fontSize: 14),
+            autoContrast: false,
+          ),
+      subtitle:
+          subtitleWidget ??
+          (subtitle == null
+              ? null
+              : TrText(subtitle!, style: context.ui.caption)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      activeTrackColor: context.accent,
+      activeThumbColor: readableOn(context.accent),
+      inactiveTrackColor: context.ui.line,
+      inactiveThumbColor: context.ui.canvas,
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      value: value,
+      onChanged: onChanged,
+    ),
   );
 }
 
@@ -62,25 +67,29 @@ class TrCheckbox extends StatelessWidget {
   final ValueChanged<bool?>? onChanged;
   final Widget? labelWidget;
   @override
-  Widget build(BuildContext context) => CheckboxListTile(
-    title:
-        labelWidget ??
-        TrText(
-          label,
-          style: const TextStyle(fontSize: 14),
-          autoContrast: false,
-        ),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-    controlAffinity: ListTileControlAffinity.leading,
-    checkboxShape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(5),
+  Widget build(BuildContext context) => Theme(
+    data: Theme.of(context)
+        .copyWith(visualDensity: context.trAdaptive.visualDensity),
+    child: CheckboxListTile(
+      title:
+          labelWidget ??
+          TrText(
+            label,
+            style: const TextStyle(fontSize: 14),
+            autoContrast: false,
+          ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      controlAffinity: ListTileControlAffinity.leading,
+      checkboxShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(5),
+      ),
+      activeColor: context.accent,
+      checkColor: readableOn(context.accent),
+      value: value,
+      tristate: tristate,
+      onChanged: onChanged,
     ),
-    activeColor: context.accent,
-    checkColor: readableOn(context.accent),
-    value: value,
-    tristate: tristate,
-    onChanged: onChanged,
   );
 }
 
@@ -98,33 +107,37 @@ class TrRadioGroup<T extends Object> extends StatelessWidget {
   final Widget Function(T value, String label)? labelBuilder;
 
   @override
-  Widget build(BuildContext context) => RadioGroup<T>(
-    groupValue: value,
-    onChanged: (next) {
-      if (next != null) onChanged?.call(next);
-    },
-    child: TrColumn(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 0,
-      children: [
-        for (final option in options.entries)
-          RadioListTile<T>(
-            title:
-                labelBuilder?.call(option.key, option.value) ??
-                TrText(
-                  option.value,
-                  style: const TextStyle(fontSize: 14),
-                  autoContrast: false,
-                ),
-            value: option.key,
-            enabled: onChanged != null,
-            activeColor: context.accent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+  Widget build(BuildContext context) => Theme(
+    data: Theme.of(context)
+        .copyWith(visualDensity: context.trAdaptive.visualDensity),
+    child: RadioGroup<T>(
+      groupValue: value,
+      onChanged: (next) {
+        if (next != null) onChanged?.call(next);
+      },
+      child: TrColumn(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 0,
+        children: [
+          for (final option in options.entries)
+            RadioListTile<T>(
+              title:
+                  labelBuilder?.call(option.key, option.value) ??
+                  TrText(
+                    option.value,
+                    style: const TextStyle(fontSize: 14),
+                    autoContrast: false,
+                  ),
+              value: option.key,
+              enabled: onChanged != null,
+              activeColor: context.accent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-          ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -147,15 +160,19 @@ class TrSlider extends StatelessWidget {
   final ValueChanged<double>? onChanged, onChangeEnd;
 
   @override
-  Widget build(BuildContext context) => Slider(
-    value: value,
-    min: min,
-    max: max,
-    divisions: divisions,
-    label: label,
-    onChanged: onChanged,
-    onChangeEnd: onChangeEnd,
-    activeColor: context.accent,
-    inactiveColor: context.ui.line,
+  Widget build(BuildContext context) => Theme(
+    data: Theme.of(context)
+        .copyWith(visualDensity: context.trAdaptive.visualDensity),
+    child: Slider(
+      value: value,
+      min: min,
+      max: max,
+      divisions: divisions,
+      label: label,
+      onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
+      activeColor: context.accent,
+      inactiveColor: context.ui.line,
+    ),
   );
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
 import 'controls.dart';
 import 'row.dart';
 import 'theme.dart';
@@ -61,7 +62,7 @@ class TrInput extends StatelessWidget {
     textInputAction: textInputAction,
     autofillHints: autofillHints,
     style: TextStyle(
-      fontSize: 15,
+      fontSize: context.trAdaptive.text * 15,
       color: enabled ? context.ui.ink : context.ui.muted,
     ),
     decoration: InputDecoration(
@@ -73,6 +74,10 @@ class TrInput extends StatelessWidget {
       errorText: errorWidget == null ? error : null,
       prefixIcon: icon == null ? null : TrIcon(icon, size: 18),
       suffixIcon: suffix,
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: context.trAdaptive.space(15),
+        vertical: context.trAdaptive.space(15),
+      ),
     ),
   );
 }
@@ -106,17 +111,21 @@ class TrSearchField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       textInputAction: TextInputAction.search,
-      style: const TextStyle(fontSize: 14),
+      style: TextStyle(fontSize: context.trAdaptive.text * 14),
       decoration: InputDecoration(
         hint: hintWidget,
         hintText: hintWidget == null ? hint : null,
         prefixIcon: const TrIcon(LucideIcons.search, size: 17),
-        contentPadding: const EdgeInsets.symmetric(vertical: 10),
-        prefixIconConstraints: const BoxConstraints(
-          minWidth: 38,
-          minHeight: 44,
+        contentPadding: EdgeInsets.symmetric(
+          vertical: context.trAdaptive.space(10),
         ),
-        suffixIconConstraints: const BoxConstraints(maxHeight: 44),
+        prefixIconConstraints: BoxConstraints(
+          minWidth: context.trAdaptive.componentSize(38),
+          minHeight: context.trAdaptive.componentSize(44),
+        ),
+        suffixIconConstraints: BoxConstraints(
+          maxHeight: context.trAdaptive.componentSize(44),
+        ),
         suffixIcon: value.text.isEmpty
             ? trailing
             : TrToolButton(LucideIcons.x, '清空搜索', () {
@@ -150,41 +159,48 @@ class TrSelect<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final adaptive = context.trAdaptive;
       final enabled = onChanged != null && options.isNotEmpty;
       final fieldWidth = constraints.maxWidth.isFinite
           ? constraints.maxWidth
           : 240.0;
-      final itemWidth = (fieldWidth - 16).clamp(112.0, 520.0).toDouble();
+      final itemWidth = (fieldWidth - adaptive.space(16))
+          .clamp(adaptive.componentSize(112), adaptive.componentSize(520))
+          .toDouble();
       final ui = context.ui;
       final shape = RoundedRectangleBorder(
         side: BorderSide(color: ui.line),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(adaptive.componentSize(16)),
       );
       return SizedBox(
         width: constraints.maxWidth.isFinite ? fieldWidth : null,
         child: MenuAnchor(
           animated: true,
-          alignmentOffset: const Offset(0, 4),
+          alignmentOffset: Offset(0, adaptive.space(4)),
           style: MenuStyle(
             backgroundColor: WidgetStatePropertyAll(ui.canvas),
             shadowColor: const WidgetStatePropertyAll(Colors.black26),
             elevation: const WidgetStatePropertyAll(4),
-            padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
+            padding: WidgetStatePropertyAll(EdgeInsets.all(adaptive.space(4))),
             shape: WidgetStatePropertyAll(shape),
           ),
           menuChildren: [
             for (final entry in options.entries)
               Padding(
-                padding: const EdgeInsets.all(4),
+                padding: EdgeInsets.all(adaptive.space(4)),
                 child: MenuItemButton(
                   clipBehavior: Clip.antiAlias,
                   onPressed: enabled ? () => onChanged!(entry.key) : null,
                   style: ButtonStyle(
                     padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                    minimumSize: WidgetStatePropertyAll(Size(itemWidth, 44)),
+                    minimumSize: WidgetStatePropertyAll(
+                      Size(itemWidth, adaptive.componentSize(44)),
+                    ),
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(
+                          adaptive.componentSize(10),
+                        ),
                       ),
                     ),
                   ),
@@ -204,7 +220,9 @@ class TrSelect<T extends Object> extends StatelessWidget {
                         horizontal: 12,
                         vertical: 6,
                       ),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(
+                        adaptive.componentSize(10),
+                      ),
                       backgroundColor: value == entry.key
                           ? context.selectionTint
                           : Colors.transparent,
@@ -221,7 +239,7 @@ class TrSelect<T extends Object> extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
             ),
             child: InkWell(
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(adaptive.componentSize(13)),
               onTap: enabled
                   ? () {
                       if (controller.isOpen) {
@@ -232,9 +250,9 @@ class TrSelect<T extends Object> extends StatelessWidget {
                     }
                   : null,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 13,
+                padding: EdgeInsets.symmetric(
+                  horizontal: adaptive.space(15),
+                  vertical: adaptive.space(13),
                 ),
                 child: Row(
                   children: [
@@ -262,7 +280,7 @@ class TrSelect<T extends Object> extends StatelessWidget {
                               autoContrast: false,
                             ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: adaptive.space(8)),
                     TrIcon(
                       controller.isOpen
                           ? LucideIcons.chevronUp

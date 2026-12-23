@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'display.dart';
 
 import 'controls.dart';
@@ -39,6 +40,7 @@ class _PasswordFieldState extends State<TrPasswordField> {
     ],
     enableSuggestions: false,
     autocorrect: false,
+    style: TextStyle(fontSize: context.trAdaptive.text * 15),
     decoration: InputDecoration(
       hint: widget.hintWidget,
       hintText: widget.hintWidget == null
@@ -50,6 +52,10 @@ class _PasswordFieldState extends State<TrPasswordField> {
         hidden ? '显示密码' : '隐藏密码',
         () => setState(() => hidden = !hidden),
         size: 17,
+      ),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: context.trAdaptive.space(15),
+        vertical: context.trAdaptive.space(15),
       ),
     ),
   );

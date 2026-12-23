@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'theme.dart';
 import 'display.dart';
 import 'text.dart';
@@ -32,6 +33,7 @@ class TrButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final adaptive = context.trAdaptive;
     final theme = Theme.of(context);
     final ui = context.ui;
     final fill = switch (style) {
@@ -54,9 +56,14 @@ class TrButton extends StatelessWidget {
     return FilledButton(
       style: FilledButton.styleFrom(
         shape: const StadiumBorder(),
-        minimumSize: Size(64, compact ? 40 : 46),
+        minimumSize: Size(
+          adaptive.componentSize(64),
+          adaptive.componentSize(compact ? 40 : 46),
+        ),
         visualDensity: VisualDensity.standard,
-        padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
+        padding: EdgeInsets.symmetric(
+          horizontal: adaptive.space(compact ? 16 : 20),
+        ),
         backgroundColor: fill,
         foregroundColor: ink,
         disabledBackgroundColor: loading ? fill : ui.soft,
@@ -69,17 +76,17 @@ class TrButton extends StatelessWidget {
         children: [
           if (loading) ...[
             SizedBox.square(
-              dimension: 16,
+              dimension: adaptive.componentSize(16),
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: ink,
                 semanticsLabel: '处理中',
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: adaptive.space(8)),
           ] else if (icon != null) ...[
             TrIcon(icon, size: 17),
-            const SizedBox(width: 8),
+            SizedBox(width: adaptive.space(8)),
           ],
           Flexible(
             child:
@@ -124,11 +131,11 @@ class TrLink extends StatelessWidget {
         onPressed: onTap,
         style: TextButton.styleFrom(
           foregroundColor: ink,
-          minimumSize: const Size(44, 44),
+          minimumSize: Size.square(context.trAdaptive.touchTarget(44)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: 6,
+          spacing: context.trAdaptive.space(6),
           children: [
             Flexible(
               child: DefaultTextStyle.merge(

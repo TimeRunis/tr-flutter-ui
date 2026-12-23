@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'theme.dart';
 
 /// Text whose color contrasts with the surface behind it.
@@ -68,11 +69,17 @@ class TrText extends StatelessWidget {
     } else {
       ink = null;
     }
+    final inherited = DefaultTextStyle.of(context).style;
+    final effectiveStyle = inherited.merge(style);
+    final fontSize = effectiveStyle.fontSize;
+    final responsiveStyle = fontSize == null
+        ? effectiveStyle
+        : effectiveStyle.copyWith(fontSize: context.trAdaptive.text * fontSize);
     return Text(
       text,
       style: ink == null
-          ? style
-          : (style ?? const TextStyle()).copyWith(color: ink),
+          ? responsiveStyle
+          : responsiveStyle.copyWith(color: ink),
       strutStyle: strutStyle,
       textAlign: textAlign,
       textDirection: textDirection,

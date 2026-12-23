@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart'
     show RenderBox, RenderObject, RendererBinding;
 
+import 'adaptive.dart';
 import 'controls.dart';
 import 'row.dart';
 import 'theme.dart';
@@ -143,9 +144,15 @@ class _DatePickerHoverInsetState extends State<_DatePickerHoverInset> {
       fontSize: 18,
     );
     final compactStyle =
-        datePickerTheme.headerHeadlineStyle ?? defaultCompactStyle;
+        datePickerTheme.headerHeadlineStyle?.copyWith(
+          fontSize: context.trAdaptive.text * 18,
+        ) ??
+        defaultCompactStyle;
     final compactRangeStyle =
-        datePickerTheme.rangePickerHeaderHeadlineStyle ?? defaultCompactStyle;
+        datePickerTheme.rangePickerHeaderHeadlineStyle?.copyWith(
+          fontSize: context.trAdaptive.text * 18,
+        ) ??
+        defaultCompactStyle;
     final dateHoverColor = WidgetStateProperty.resolveWith<Color?>((states) {
       if (states.contains(WidgetState.hovered)) return Colors.transparent;
       return null;
@@ -166,6 +173,7 @@ class _DatePickerHoverInsetState extends State<_DatePickerHoverInset> {
         textTheme: compactHeader && widget.entryMode != null
             ? theme.textTheme.copyWith(headlineSmall: compactStyle)
             : theme.textTheme,
+        visualDensity: context.trAdaptive.visualDensity,
         hoverColor: Colors.transparent,
         iconButtonTheme: IconButtonThemeData(
           style: ButtonStyle(overlayColor: dateHoverColor),
@@ -363,7 +371,9 @@ class TrStepper extends StatelessWidget {
     child: Material(
       shape: RoundedRectangleBorder(
         side: BorderSide(color: context.ui.line),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(
+          context.trAdaptive.componentSize(14),
+        ),
       ),
       color: context.ui.canvas,
       child: Row(
@@ -379,7 +389,9 @@ class TrStepper extends StatelessWidget {
           ),
           Flexible(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 48),
+              constraints: BoxConstraints(
+                minWidth: context.trAdaptive.componentSize(48),
+              ),
               child: TrText(
                 '$value',
                 textAlign: TextAlign.center,
@@ -417,45 +429,49 @@ class TrMultiSelect<T extends Object> extends StatelessWidget {
   final Widget Function(T value, String label)? labelBuilder;
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 6,
+    spacing: context.trAdaptive.space(8),
+    runSpacing: context.trAdaptive.space(6),
     children: [
       for (final option in options.entries)
-        FilterChip(
-          label:
-              labelBuilder?.call(option.key, option.value) ??
-              TrText(option.value),
-          labelStyle: TextStyle(
-            color: value.contains(option.key)
-                ? context.ui.canvas
-                : context.ui.ink,
-            fontSize: 14,
+        Theme(
+          data: Theme.of(context)
+              .copyWith(visualDensity: context.trAdaptive.visualDensity),
+          child: FilterChip(
+            label:
+                labelBuilder?.call(option.key, option.value) ??
+                TrText(option.value),
+            labelStyle: TextStyle(
+              color: value.contains(option.key)
+                  ? context.ui.canvas
+                  : context.ui.ink,
+              fontSize: 14,
+            ),
+            checkmarkColor: context.ui.canvas,
+            selectedColor: context.ui.ink,
+            backgroundColor: context.ui.canvas,
+            shape: const StadiumBorder(),
+            side: BorderSide(
+              color: value.contains(option.key)
+                  ? context.ui.ink
+                  : context.ui.line,
+            ),
+            selected: value.contains(option.key),
+            onSelected:
+                onChanged == null ||
+                    (!value.contains(option.key) &&
+                        maxSelected != null &&
+                        value.length >= maxSelected!)
+                ? null
+                : (selected) {
+                    final result = Set<T>.of(value);
+                    if (selected) {
+                      result.add(option.key);
+                    } else {
+                      result.remove(option.key);
+                    }
+                    onChanged!(result);
+                  },
           ),
-          checkmarkColor: context.ui.canvas,
-          selectedColor: context.ui.ink,
-          backgroundColor: context.ui.canvas,
-          shape: const StadiumBorder(),
-          side: BorderSide(
-            color: value.contains(option.key)
-                ? context.ui.ink
-                : context.ui.line,
-          ),
-          selected: value.contains(option.key),
-          onSelected:
-              onChanged == null ||
-                  (!value.contains(option.key) &&
-                      maxSelected != null &&
-                      value.length >= maxSelected!)
-              ? null
-              : (selected) {
-                  final result = Set<T>.of(value);
-                  if (selected) {
-                    result.add(option.key);
-                  } else {
-                    result.remove(option.key);
-                  }
-                  onChanged!(result);
-                },
         ),
     ],
   );
@@ -479,16 +495,20 @@ class TrRangeSlider extends StatelessWidget {
   final ValueChanged<RangeValues>? onChanged, onChangeEnd;
 
   @override
-  Widget build(BuildContext context) => RangeSlider(
-    values: values,
-    min: min,
-    max: max,
-    divisions: divisions,
-    labels: labels,
-    activeColor: context.accent,
-    inactiveColor: context.ui.line,
-    onChanged: onChanged,
-    onChangeEnd: onChangeEnd,
+  Widget build(BuildContext context) => Theme(
+    data: Theme.of(context)
+        .copyWith(visualDensity: context.trAdaptive.visualDensity),
+    child: RangeSlider(
+      values: values,
+      min: min,
+      max: max,
+      divisions: divisions,
+      labels: labels,
+      activeColor: context.accent,
+      inactiveColor: context.ui.line,
+      onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
+    ),
   );
 }
 

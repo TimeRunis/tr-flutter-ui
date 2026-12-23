@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -65,10 +66,10 @@ class TrTable<T> extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                   dataTextStyle: TextStyle(fontSize: 14, color: context.ui.ink),
-                  headingRowHeight: 48,
-                  horizontalMargin: 16,
-                  columnSpacing: 24,
-                  dataRowMinHeight: 48,
+                  headingRowHeight: context.trAdaptive.componentSize(48),
+                  horizontalMargin: context.trAdaptive.space(16),
+                  columnSpacing: context.trAdaptive.space(24),
+                  dataRowMinHeight: context.trAdaptive.componentSize(48),
                   dataRowMaxHeight: double.infinity,
                   sortColumnIndex: sortColumnIndex,
                   sortAscending: sortAscending,
@@ -97,7 +98,7 @@ class TrTable<T> extends StatelessWidget {
           ),
           if (rows.isEmpty)
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(context.trAdaptive.space(24)),
               child: Center(child: empty),
             ),
         ],
@@ -119,7 +120,7 @@ class TrPagination extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final edges = box.maxWidth >= 280;
+      final edges = box.maxWidth >= context.trAdaptive.componentSize(280);
       VoidCallback? go(int dest) =>
           onChanged == null || dest == page || dest < 1 || dest > pageCount
           ? null
@@ -132,7 +133,9 @@ class TrPagination extends StatelessWidget {
             TrToolButton(LucideIcons.chevronsLeft, '首页', go(1), size: 17),
           TrToolButton(LucideIcons.chevronLeft, '上一页', go(page - 1), size: 17),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: context.trAdaptive.space(12),
+            ),
             child: Semantics(
               liveRegion: true,
               child: TrText(
@@ -186,7 +189,7 @@ class TrBreadcrumbs extends StatelessWidget {
             Flexible(
               child: index == labels.length - 1
                   ? Padding(
-                      padding: const EdgeInsets.all(10),
+                      padding: EdgeInsets.all(context.trAdaptive.space(10)),
                       child: Semantics(
                         selected: true,
                         child: DefaultTextStyle.merge(
@@ -231,8 +234,8 @@ class TrSteps extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(current >= 0 && current < labels.length);
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: context.trAdaptive.space(6),
+      runSpacing: context.trAdaptive.space(6),
       children: [
         for (final (index, label) in labels.indexed)
           Semantics(
@@ -241,18 +244,20 @@ class TrSteps extends StatelessWidget {
               color: current == index
                   ? context.selectionTint
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(
+                context.trAdaptive.componentSize(12),
+              ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onChanged == null ? null : () => onChanged!(index),
                 child: Padding(
-                  padding: const EdgeInsets.all(10),
+                  padding: EdgeInsets.all(context.trAdaptive.space(10)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 8,
+                    spacing: context.trAdaptive.space(8),
                     children: [
                       CircleAvatar(
-                        radius: 13,
+                        radius: context.trAdaptive.componentSize(13),
                         backgroundColor: index <= current
                             ? context.accent
                             : context.ui.soft,

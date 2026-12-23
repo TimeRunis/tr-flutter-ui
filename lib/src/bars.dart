@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'theme.dart';
@@ -33,10 +34,18 @@ class TrAppBar extends StatelessWidget implements PreferredSizeWidget {
     scrolledUnderElevation: 0,
     backgroundColor: context.ui.canvas,
     foregroundColor: context.ui.ink,
-    titleSpacing: leading == null ? 16 : 0,
-    title:
-        titleWidget ??
-        TrText(title, style: context.ui.title, overflow: TextOverflow.ellipsis),
+    titleSpacing: leading == null ? context.trAdaptive.space(16) : 0,
+    title: titleWidget == null
+        ? TrText(
+            title,
+            style: context.ui.title,
+            overflow: TextOverflow.ellipsis,
+          )
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: titleWidget,
+          ),
     shape: Border(bottom: BorderSide(color: context.ui.line)),
   );
 }
@@ -65,6 +74,7 @@ class TrNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(index >= 0 && index < items.length);
     final vertical = axis == Axis.vertical;
+    final adaptive = context.trAdaptive;
     final ui = context.ui;
     Widget tile(int i) {
       final active = i == index;
@@ -85,18 +95,18 @@ class TrNavigationBar extends StatelessWidget {
         button: true,
         child: Material(
           color: active ? context.selectionTint : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(adaptive.componentSize(12)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => onChanged(i),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: vertical ? 12 : 4,
-                vertical: vertical ? 13 : 8,
+                horizontal: adaptive.space(vertical ? 12 : 4),
+                vertical: adaptive.space(vertical ? 13 : 8),
               ),
               child: vertical
                   ? Row(
-                      spacing: 12,
+                      spacing: adaptive.space(12),
                       children: [
                         icon,
                         Expanded(child: label),
@@ -104,7 +114,7 @@ class TrNavigationBar extends StatelessWidget {
                     )
                   : TrColumn(
                       mainAxisSize: MainAxisSize.min,
-                      spacing: 4,
+                      spacing: adaptive.space(4),
                       children: [icon, label],
                     ),
             ),
@@ -117,15 +127,15 @@ class TrNavigationBar extends StatelessWidget {
       top: false,
       bottom: !vertical,
       child: Padding(
-        padding: const EdgeInsets.all(6),
+        padding: EdgeInsets.all(adaptive.space(6)),
         child: vertical
             ? TrColumn(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 4,
+                spacing: adaptive.space(4),
                 children: [for (int i = 0; i < items.length; i++) tile(i)],
               )
             : Row(
-                spacing: 4,
+                spacing: adaptive.space(4),
                 children: [
                   for (int i = 0; i < items.length; i++)
                     Expanded(child: tile(i)),

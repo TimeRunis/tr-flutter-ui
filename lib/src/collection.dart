@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'column.dart';
 
 import 'controls.dart';
@@ -68,7 +69,9 @@ class TrTree<T extends Object> extends StatelessWidget {
           leading: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(width: 16.0 * depth.clamp(0, 6)),
+              SizedBox(
+                width: context.trAdaptive.space(16.0 * depth.clamp(0, 6)),
+              ),
               if (branch)
                 TrToolButton(
                   open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
@@ -77,7 +80,7 @@ class TrTree<T extends Object> extends StatelessWidget {
                   size: 15,
                 )
               else
-                const SizedBox(width: 44),
+                SizedBox(width: context.trAdaptive.componentSize(44)),
               TrIcon(
                 node.icon ?? (branch ? LucideIcons.folder : LucideIcons.file),
                 size: 16,
@@ -178,9 +181,11 @@ class _TrCarouselState extends State<TrCarousel> {
       spacing: 0,
       children: [
         SizedBox(
-          height: widget.height,
+          height: context.trAdaptive.componentSize(widget.height),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(
+              context.trAdaptive.componentSize(16),
+            ),
             child: PageView(
               controller: controller,
               onPageChanged: (i) {

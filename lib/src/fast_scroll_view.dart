@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
 import 'theme.dart';
 
 /// A fast scroll view with a scrollbar that fades after scrolling stops.
@@ -35,11 +36,11 @@ class _FastScrollViewState extends State<TrFastScrollView> {
       interactive: true,
       timeToFade: const Duration(seconds: 1),
       thumbColor: context.ui.muted,
-      radius: const Radius.circular(8),
-      thickness: 10,
-      minThumbLength: 48,
-      mainAxisMargin: 6,
-      crossAxisMargin: 4,
+      radius: Radius.circular(context.trAdaptive.componentSize(8)),
+      thickness: context.trAdaptive.componentSize(10),
+      minThumbLength: context.trAdaptive.componentSize(48),
+      mainAxisMargin: context.trAdaptive.space(6),
+      crossAxisMargin: context.trAdaptive.space(4),
       padding: EdgeInsets.zero,
       child: CustomScrollView(controller: _controller, slivers: widget.slivers),
     ),

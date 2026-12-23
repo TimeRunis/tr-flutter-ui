@@ -1,6 +1,6 @@
 # TR Flutter UI 组件接入指南
 
-本指南对应仓库版本 `0.1.2`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
+本指南对应仓库版本 `0.1.3`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
 
 ## 开始前
 
@@ -13,7 +13,7 @@
     tr_flutter_ui:
       git:
         url: https://github.com/TimeRunis/tr-flutter-ui.git
-        ref: v0.1.2
+        ref: v0.1.3
   ```
 
 - 同级本地开发时可用 `path: ../tr-flutter-ui`。在应用目录运行 `flutter pub get`。更新依赖标签后应重新检查公开 API 与示例。
@@ -28,7 +28,18 @@
 - `TrColumn` 用于带统一间距的纵向排布，默认 `spacing` 为 12。`TrGrid` 按有限宽度、`minWidth`、`gap` 和 `maxColumns` 计算栅格列数。
 - `TrRow` 统一标题、副标题、首尾内容、内边距和最小行高。信息展示使用 `TrRow`，菜单选项使用 `TrMenuRow`。`TrDivider` 默认水平内缩 16px，线条上下分别留 16px，可调 `horizontalInset` 与 `spacing`。
 - 通用展示组件保留 String 默认参数，并提供 Widget 自定义入口。常见名称包括 `titleWidget`、`labelWidget`、`messageWidget`、`hintWidget`、`labelWidgets`、`itemBuilder`、`optionBuilder` 和 `fieldViewBuilder`。传入 Widget 后，调用方负责该子树内部的布局、换行和溢出策略。
-- 当前组件库保留 Flutter 系统文字缩放，没有全局组件尺寸或字体自适应缩放。`TrGrid`、`TrMasonry` 等组件只处理自身约定范围内的宽度变化。窄屏自定义标题或行内容请按实际空间配置 `Flexible`、`Expanded`、省略或换行，不要假定任意 Widget 会自动缩放。
+- 框架控件默认按 Flutter 视图的逻辑宽度自适应组件尺寸、文字和间距。极窄手机的 360–420px 之间组件、间距和文字从 `.82`、`.8`、`.94` 平滑过渡到 `1`。420–1280px 保持基准尺寸。1280px 以上逐步增大，1920px 达到 `1.12`、`1.1`、`1.05` 后封顶。文字自适应会继续叠加 Flutter 系统无障碍文字缩放。常用交互目标会保持至少 44px。
+- 需要锁定或微调某类默认比例时，在页面或局部子树外包 `TrAdaptiveScope`。未设置的类别仍根据宽度自适应。传 `1` 保留基准尺寸。自定义组件的原有 `size`、`padding`、`spacing` 等参数可以继续设置，这些值作为自适应前的基准。自定义 Widget 内部的尺寸由调用方处理。
+
+  ```dart
+  TrAdaptiveScope(
+    componentScale: 1,
+    spacingScale: 1.1,
+    child: SettingsPanel(),
+  )
+  ```
+
+- `TrGrid` 和 `TrMasonry` 会先适配最小列宽与间距，再根据剩余宽度计算列数。窄屏自定义标题或行内容仍应按可用空间配置 `Flexible`、`Expanded`、省略或换行。
 
 ## 操作、表单与选择
 

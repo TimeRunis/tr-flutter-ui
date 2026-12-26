@@ -242,11 +242,38 @@ class TrTabs extends StatelessWidget {
     this.onSelect, {
     super.key,
     this.labelWidgets,
+    this.labelBuilder,
+    this.tabPaddingBuilder,
+    this.padding = const EdgeInsets.all(5),
   }) : assert(labelWidgets == null || labelWidgets.length == labels.length);
   final List<String> labels;
+
+  /// Optional static content for each tab. The list length must match
+  /// [labels].
   final List<Widget>? labelWidgets;
+
+  /// Builds custom content for a tab and receives its index, default label and
+  /// current selected state. This takes precedence over [labelWidgets].
+  final Widget Function(int index, String label, bool selected)? labelBuilder;
+
+  /// Returns per-tab content padding for each label. When omitted, a compact
+  /// 2px inset is used on each side and scaled by `TrAdaptiveScope`.
+  final EdgeInsetsGeometry Function(
+    BuildContext context,
+    int index,
+    String label,
+    bool selected,
+    double availableWidth,
+  )?
+  tabPaddingBuilder;
   final int selected;
   final ValueChanged<int> onSelect;
+
+  /// Inner space between the segmented track and its tab buttons.
+  ///
+  /// The default follows the same compact inset used by the framework's
+  /// surface controls. It is scaled by `TrAdaptiveScope`.
+  final EdgeInsetsGeometry padding;
   @override
   Widget build(BuildContext context) {
     if (labels.isEmpty) return const SizedBox.shrink();
@@ -256,8 +283,14 @@ class TrTabs extends StatelessWidget {
         ? .5
         : selected.clamp(0, labels.length - 1) / (labels.length - 1);
     final thumb = ui.dark ? ui.selected : ui.canvas;
+    Widget label(int index) =>
+        labelBuilder?.call(index, labels[index], index == selected) ??
+        labelWidgets?[index] ??
+        TrText(labels[index], autoContrast: false);
     return Container(
-      padding: EdgeInsets.all(adaptive.space(3)),
+      key: const ValueKey('tr-tabs-track'),
+      width: double.infinity,
+      padding: padding * adaptive.spacing,
       decoration: BoxDecoration(
         color: ui.soft,
         borderRadius: BorderRadius.circular(12),
@@ -288,16 +321,23 @@ class TrTabs extends StatelessWidget {
             children: [
               for (var i = 0; i < labels.length; i++)
                 Expanded(
-                  child: Padding(
-                    key: ValueKey('tab-inset-$i'),
-                    padding: EdgeInsets.all(adaptive.space(2)),
-                    child: Semantics(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Semantics(
+                      key: ValueKey('tab-inset-$i'),
                       selected: i == selected,
                       child: TextButton(
                         onPressed: () => onSelect(i),
                         style: TextButton.styleFrom(
                           minimumSize: Size(0, adaptive.componentSize(36)),
-                          padding: EdgeInsets.zero,
+                          padding:
+                              tabPaddingBuilder?.call(
+                                context,
+                                i,
+                                labels[i],
+                                i == selected,
+                                constraints.maxWidth,
+                              ) ??
+                              EdgeInsets.all(adaptive.space(2)),
                           foregroundColor: i == selected
                               ? context.accent
                               : ui.muted,
@@ -314,9 +354,7 @@ class TrTabs extends StatelessWidget {
                                 ? FontWeight.w600
                                 : FontWeight.w400,
                           ),
-                          child:
-                              labelWidgets?[i] ??
-                              TrText(labels[i], autoContrast: false),
+                          child: label(i),
                         ),
                       ),
                     ),
@@ -394,9 +432,15 @@ Future<bool> showTrConfirm(
   Widget? titleWidget,
   Widget? detailWidget,
   Widget? actionWidget,
-}) async =>
-    await showDialog<bool>(
+}) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final result = await navigator.push<bool>(
+    DialogRoute<bool>(
       context: context,
+      // The app theme remains live above Navigator. Keep any local inherited
+      // theme scopes, as the standard Flutter dialog helpers do.
+      themes: themes,
       animationStyle: context.dialogMotion,
       builder: (ctx) => AlertDialog(
         title: titleWidget ?? TrText(title, style: ctx.ui.title),
@@ -417,5 +461,7 @@ Future<bool> showTrConfirm(
           ),
         ],
       ),
-    ) ??
-    false;
+    ),
+  );
+  return result ?? false;
+}

@@ -30,12 +30,40 @@ class TrFloatingFilters extends StatefulWidget {
     super.key,
     required this.glass,
     required this.pageBuilder,
+    this.margin,
+    this.padding = const EdgeInsets.all(7),
+    this.tabPaddingBuilder,
   });
   final List<TrFilterTab> tabs;
   final int index;
   final ValueChanged<int> select;
   final bool glass;
   final IndexedWidgetBuilder pageBuilder;
+
+  /// Margin around the floating navigation bar.
+  ///
+  /// Defaults to 12px horizontally, 4px above, and 14px below. Custom values
+  /// follow `TrAdaptiveScope` spacing scaling.
+  final EdgeInsetsGeometry? margin;
+
+  /// Inner space between the floating surface and its tab content.
+  ///
+  /// The default leaves a visible breathing room around the tab hit areas and
+  /// is scaled by `TrAdaptiveScope`.
+  final EdgeInsetsGeometry padding;
+
+  /// Returns individual tab padding based on its content and available width.
+  ///
+  /// When omitted, each tab receives a compact 4px horizontal and 2px
+  /// vertical inset, scaled by `TrAdaptiveScope`.
+  final EdgeInsetsGeometry Function(
+    BuildContext context,
+    int index,
+    String label,
+    bool selected,
+    double availableWidth,
+  )?
+  tabPaddingBuilder;
 
   @override
   State<TrFloatingFilters> createState() => _FloatingFiltersState();
@@ -164,28 +192,34 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
         ? primary
         : (ui.dark ? const Color(0xff4aa6ff) : const Color(0xff007aff));
     final count = widget.tabs.length;
+    final tabGap = adaptive.space(8);
     return Container(
-      margin: EdgeInsets.fromLTRB(
-        adaptive.space(12),
-        adaptive.space(4),
-        adaptive.space(12),
-        adaptive.space(14),
-      ),
-      constraints: BoxConstraints(maxWidth: adaptive.componentSize(410)),
+      margin:
+          (widget.margin ?? const EdgeInsets.fromLTRB(12, 4, 12, 14)) *
+          adaptive.spacing,
+      width: double.infinity,
       height: adaptive.componentSize(66),
+      key: const ValueKey('floating-bar-container'),
       child: Stack(
         clipBehavior: Clip.none,
         fit: StackFit.expand,
         children: [
           _BarSurface(glass: widget.glass),
           Padding(
-            padding: EdgeInsets.all(adaptive.space(5)),
+            key: const ValueKey('floating-content-padding'),
+            padding: widget.padding * adaptive.spacing,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final width = constraints.maxWidth / count;
+                final width =
+                    (constraints.maxWidth - tabGap * (count - 1)) / count;
                 void drag(Offset point) {
                   if (!_dragging) _begin();
-                  _move(point.dx / width - .5);
+                  _move(
+                    ((point.dx - width / 2) / (width + tabGap)).clamp(
+                      0.0,
+                      count - 1.0,
+                    ),
+                  );
                 }
 
                 return GestureDetector(
@@ -205,19 +239,19 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
                                 ? Curves.easeIn.transform(_lift.value)
                                 : Curves.easeOut.transform(_lift.value))
                           : 0.0;
-                      final stretch = (x - x.round()).abs() * width * .94;
+                      final stretch = (x - x.round()).abs() * width * 1.15;
                       final hoverInset = width < 4
                           ? width / 2
                           : adaptive.componentSize(2);
                       final lens = Rect.fromCenter(
                         center: Offset(
-                          (x + .5) * width,
+                          x * (width + tabGap) + width / 2,
                           constraints.maxHeight / 2,
                         ),
-                        width: width + (width * .24 + stretch) * lift,
+                        width: width + (width * .38 + stretch) * lift,
                         height:
                             constraints.maxHeight +
-                            adaptive.componentSize(20) * lift,
+                            adaptive.componentSize(32) * lift,
                       );
                       return Stack(
                         clipBehavior: Clip.none,
@@ -227,7 +261,7 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
                           if (_hovered case final i?
                               when lift == 0 && i != x.round())
                             Positioned(
-                              left: i * width + hoverInset,
+                              left: i * (width + tabGap) + hoverInset,
                               width: width - hoverInset * 2,
                               top: adaptive.space(2),
                               bottom: adaptive.space(2),
@@ -251,36 +285,68 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
                             lens: lens,
                             selected: x.round(),
                             child: Row(
+                              spacing: tabGap,
                               children: [
                                 for (final (i, tab) in widget.tabs.indexed)
                                   Expanded(
-                                    child: Semantics(
-                                      button: true,
-                                      selected: i == x.round(),
-                                      child: Material(
-                                        color: Colors.transparent,
-                                        child: InkWell(
-                                          key: ValueKey('floating-tab-$i'),
-                                          customBorder: const StadiumBorder(),
-                                          hoverColor: Colors.transparent,
-                                          onHover: (active) {
-                                            if (active || _hovered == i) {
-                                              setState(
-                                                () => _hovered = active
-                                                    ? i
-                                                    : null,
-                                              );
-                                            }
-                                          },
-                                          highlightColor: Colors.transparent,
-                                          splashFactory: NoSplash.splashFactory,
-                                          onTap: () => _snap(i),
-                                          child: _TabContent(
-                                            tab,
-                                            i == x.round() ? accent : ui.ink,
+                                    child: LayoutBuilder(
+                                      builder: (context, tabConstraints) =>
+                                          Semantics(
+                                            button: true,
+                                            selected: i == x.round(),
+                                            child: Material(
+                                              color: Colors.transparent,
+                                              child: InkWell(
+                                                key: ValueKey(
+                                                  'floating-tab-$i',
+                                                ),
+                                                customBorder:
+                                                    const StadiumBorder(),
+                                                hoverColor: Colors.transparent,
+                                                onHover: (active) {
+                                                  if (active || _hovered == i) {
+                                                    setState(
+                                                      () => _hovered = active
+                                                          ? i
+                                                          : null,
+                                                    );
+                                                  }
+                                                },
+                                                highlightColor:
+                                                    Colors.transparent,
+                                                splashFactory:
+                                                    NoSplash.splashFactory,
+                                                onTap: () => _snap(i),
+                                                child: Padding(
+                                                  key: ValueKey(
+                                                    'floating-tab-padding-$i',
+                                                  ),
+                                                  padding:
+                                                      widget.tabPaddingBuilder
+                                                          ?.call(
+                                                            context,
+                                                            i,
+                                                            tab.label,
+                                                            i == x.round(),
+                                                            tabConstraints
+                                                                .maxWidth,
+                                                          ) ??
+                                                      EdgeInsets.symmetric(
+                                                        horizontal: adaptive
+                                                            .space(4),
+                                                        vertical: adaptive
+                                                            .space(2),
+                                                      ),
+                                                  child: _TabContent(
+                                                    tab,
+                                                    i == x.round()
+                                                        ? accent
+                                                        : ui.ink,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
                                     ),
                                   ),
                               ],
@@ -312,20 +378,20 @@ class _TabContent extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: TrColumn(
           mainAxisSize: MainAxisSize.min,
-          spacing: 0,
+          spacing: 4,
           children: [
             TrBadge(
               tab.badge,
               backgroundColor: context.accent == context.ui.ink
                   ? const Color(0xffff3b30)
                   : context.accent,
+              foregroundColor: Colors.white,
               offset: Offset(
                 context.trAdaptive.componentSize(5),
                 context.trAdaptive.componentSize(-3),
               ),
               child: TrIcon(tab.icon, size: 26, color: color),
             ),
-            SizedBox(height: context.trAdaptive.space(2)),
             DefaultTextStyle.merge(
               style: TextStyle(
                 fontSize: 11,
@@ -353,6 +419,7 @@ class _BarSurface extends StatelessWidget {
     final fill =
         ui.background ?? (ui.dark ? const Color(0xff333337) : Colors.white);
     final surface = DecoratedBox(
+      key: const ValueKey('floating-bar-surface'),
       decoration: BoxDecoration(
         borderRadius: radius,
         color: glass ? null : ui.canvas,
@@ -390,7 +457,7 @@ class _BarSurface extends StatelessWidget {
           ? ClipRRect(
               borderRadius: radius,
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 child: surface,
               ),
             )

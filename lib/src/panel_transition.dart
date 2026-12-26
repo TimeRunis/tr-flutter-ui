@@ -28,19 +28,24 @@ Future<T?> showTrPanel<T>({
 }) {
   final duration = context.motion;
   if (context.widget is! TrPanelAnchor || duration == Duration.zero) {
-    return showDialog<T>(
-      context: context,
-      builder: builder,
-      animationStyle: context.dialogMotion,
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    return navigator.push<T>(
+      DialogRoute<T>(
+        context: context,
+        themes: themes,
+        builder: builder,
+        animationStyle: context.dialogMotion,
+      ),
     );
   }
   final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
   final box = context.findRenderObject()! as RenderBox;
   final origin = box.localToGlobal(
     box.size.center(Offset.zero),
     ancestor: navigator.context.findRenderObject(),
   );
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
   final route = PageRouteBuilder<T>(
     opaque: false,
     barrierColor: Colors.black54,

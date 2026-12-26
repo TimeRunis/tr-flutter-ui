@@ -56,77 +56,104 @@ class Gallery extends StatelessWidget {
     final ui = context.ui;
     final cases = group == '案例';
     final all = entries.where((e) => e.group != '案例');
-    final items = group == '全部' ? all : entries.where((e) => e.group == group);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        cases
-            ? const PageHeading('组合案例', '通过登录、偏好设置和数据列表，查看多个组件如何协作。案例仅使用本地数据。')
-            : PageHeading(
-                '组件总览',
-                '${all.length} 组通用 Flutter 组件。选择组件，查看交互示例、源码与参数。',
-              ),
-        const SizedBox(height: 22),
-        if (!cases) ...[
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final g in ['全部', ...groups.where((g) => g != '案例')])
-                Semantics(
-                  selected: group == g,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      backgroundColor: g == group ? ui.ink : ui.panel,
-                      foregroundColor: g == group ? ui.canvas : ui.muted,
-                      minimumSize: const Size(60, 34),
-                      visualDensity: VisualDensity.standard,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      shape: const StadiumBorder(),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    onPressed: () => onFilter(g),
-                    child: Text(g),
+    final items = (group == '全部' ? all : entries.where((e) => e.group == group))
+        .toList(growable: false);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns = box.maxWidth >= 790
+            ? 3
+            : box.maxWidth >= 510
+            ? 2
+            : 1;
+        return SizedBox(
+          width: double.infinity,
+          child: CustomScrollView(
+            key: PageStorageKey('gallery-$group'),
+            primary: false,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      cases
+                          ? const PageHeading(
+                              '组合案例',
+                              '通过登录、偏好设置和数据列表，查看多个组件如何协作。案例仅使用本地数据。',
+                            )
+                          : PageHeading(
+                              '组件总览',
+                              '${all.length} 组通用 Flutter 组件。选择组件，查看交互示例、源码与参数。',
+                            ),
+                      if (!cases) ...[
+                        const SizedBox(height: 22),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final g in [
+                              '全部',
+                              ...groups.where((g) => g != '案例'),
+                            ])
+                              Semantics(
+                                selected: group == g,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: g == group
+                                        ? ui.ink
+                                        : ui.panel,
+                                    foregroundColor: g == group
+                                        ? ui.canvas
+                                        : ui.muted,
+                                    minimumSize: const Size(60, 34),
+                                    visualDensity: VisualDensity.standard,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                    ),
+                                    shape: const StadiumBorder(),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    textStyle: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  onPressed: () => onFilter(g),
+                                  child: Text(g),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
                 ),
+              ),
+              SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisExtent: cases ? 258 : 190,
+                  crossAxisSpacing: 20,
+                  mainAxisSpacing: 26,
+                ),
+                itemCount: items.length,
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  return _Tile(item, () => go(item.id), key: ValueKey(item.id));
+                },
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 64)),
             ],
           ),
-          const SizedBox(height: 26),
-        ],
-        LayoutBuilder(
-          builder: (context, box) {
-            final columns = box.maxWidth >= 790
-                ? 3
-                : box.maxWidth >= 510
-                ? 2
-                : 1;
-            const gap = 20.0;
-            final width = (box.maxWidth - (columns - 1) * gap) / columns;
-            return Wrap(
-              spacing: gap,
-              runSpacing: 26,
-              children: [
-                for (final item in items)
-                  SizedBox(
-                    key: ValueKey(item.id),
-                    width: width,
-                    child: _Tile(item, () => go(item.id)),
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
+        );
+      },
     );
   }
 }
 
 class _Tile extends StatefulWidget {
-  const _Tile(this.item, this.open);
+  const _Tile(this.item, this.open, {super.key});
   final Entry item;
   final VoidCallback open;
   @override
@@ -165,22 +192,33 @@ class _TileState extends State<_Tile> {
                 borderRadius: BorderRadius.circular(16),
                 child: IgnorePointer(
                   child: ExcludeFocus(
-                    child: TickerMode(
-                      enabled: false,
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: SizedBox(
-                              width: cases ? 292 : 232,
-                              child: Material(
-                                type: MaterialType.transparency,
-                                child: MediaQuery.withNoTextScaling(
-                                  child: _Sample(item),
+                    child: KeyedSubtree(
+                      key: ValueKey('gallery-preview-${item.id}-${ui.dark}'),
+                      child: TickerMode(
+                        enabled: false,
+                        child: Theme(
+                          // Gallery previews use one complete palette. The tile
+                          // key remounts this paused subtree when brightness flips.
+                          data: ui.theme,
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: SizedBox(
+                                  width: cases ? 292 : 232,
+                                  child: Material(
+                                    type: MaterialType.transparency,
+                                    child: DefaultTextStyle.merge(
+                                      style: TextStyle(color: ui.ink),
+                                      child: MediaQuery.withNoTextScaling(
+                                        child: _Sample(item),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -342,6 +380,27 @@ class _Sample extends StatelessWidget {
           TrCard(child: Center(child: Text('B'))),
           TrCard(child: Center(child: Text('C'))),
         ],
+      ),
+      'masonry' => SizedBox(
+        height: 126,
+        child: TrMasonry(
+          itemCount: 5,
+          minWidth: 66,
+          maxColumns: 3,
+          gap: 6,
+          animation: TrMasonryAnimation.none,
+          itemBuilder: (context, index) => Container(
+            height: [44.0, 62.0, 52.0, 72.0, 46.0][index],
+            alignment: Alignment.topLeft,
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: Color.lerp(ui.canvas, ui.panel, .55),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: ui.line),
+            ),
+            child: Text('${index + 1}', style: ui.caption),
+          ),
+        ),
       ),
       _ => item.demo,
     };

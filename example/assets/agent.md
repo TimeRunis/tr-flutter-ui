@@ -27,7 +27,7 @@
 - 使用 `TrIcon` 统一图标尺寸，默认 18px 并继承 `IconTheme` 颜色。`TrImage` 支持 `ImageProvider`，也有 `.asset`、`.network` 和 `.memory` 构造方式，统一图片裁切、圆角、加载占位和错误展示。
 - `TrColumn` 用于带统一间距的纵向排布，默认 `spacing` 为 12。`TrGrid` 按有限宽度、`minWidth`、`gap` 和 `maxColumns` 计算栅格列数。
 - `TrRow` 统一标题、副标题、首尾内容、内边距和最小行高。信息展示使用 `TrRow`，菜单选项使用 `TrMenuRow`。`TrDivider` 默认水平内缩 16px，线条上下分别留 16px，可调 `horizontalInset` 与 `spacing`。
-- 通用展示组件保留 String 默认参数，并提供 Widget 自定义入口。常见名称包括 `titleWidget`、`labelWidget`、`messageWidget`、`hintWidget`、`labelWidgets`、`itemBuilder`、`optionBuilder` 和 `fieldViewBuilder`。传入 Widget 后，调用方负责该子树内部的布局、换行和溢出策略。
+- 通用展示组件保留 String 默认参数，并提供 Widget 自定义入口。常见名称包括 `titleWidget`、`labelWidget`、`labelWidgets`、`labelBuilder`、`messageWidget`、`hintWidget`、`itemBuilder`、`optionBuilder` 和 `fieldViewBuilder`。`TrTabs.labelBuilder` 接收下标、默认文本和选中状态，优先级高于 `labelWidgets`。`tabPaddingBuilder` 可依据每个标签的内容及可用宽度返回独立内边距，默认四周 2px。
 - 框架控件默认按 Flutter 视图的逻辑宽度自适应组件尺寸、文字和间距。极窄手机的 360–420px 之间组件、间距和文字从 `.82`、`.8`、`.94` 平滑过渡到 `1`。420–1280px 保持基准尺寸。1280px 以上逐步增大，1920px 达到 `1.12`、`1.1`、`1.05` 后封顶。文字自适应会继续叠加 Flutter 系统无障碍文字缩放。常用交互目标会保持至少 44px。
 - 需要锁定或微调某类默认比例时，在页面或局部子树外包 `TrAdaptiveScope`。未设置的类别仍根据宽度自适应。传 `1` 保留基准尺寸。自定义组件的原有 `size`、`padding`、`spacing` 等参数可以继续设置，这些值作为自适应前的基准。自定义 Widget 内部的尺寸由调用方处理。
 
@@ -51,13 +51,13 @@
 
 ## 列表、导航与展示
 
-- 长列表可用 `TrFastScrollView(slivers: ...)`。`controller` 可选；需要与 `TrBackToTop` 联动时，让两者共享同一个纵向 `ScrollController`。未传控制器时由 `TrFastScrollView` 内部创建。外部创建的控制器由应用负责释放。滚动条在滚动时显示，停止约 1 秒后淡出。
-- 无限瀑布流 `TrMasonry` 需要有界宽高，按子项自然高度放入当前最短列。通过 `onLoadMore`、`hasMore`、`loading` 和 `error` 管理加载状态。宽度变化默认淡入，`animation` 可选 `fade`、`reflow` 或 `none`。已有 `CustomScrollView` 时用 `TrMasonrySliver`，它不创建自己的滚动视图。
+- 通用长列表用 `TrListView(itemCount: ..., itemBuilder: ...)`，默认 `lazy: true`，只按视口和缓存范围调用构建器。设 `lazy: false` 会预先创建所有条目的 Widget 配置。`TrFastScrollView(slivers: ...)` 适合组合 Sliver，懒加载由传入的 delegate 决定，例如 `SliverList.builder`。`controller` 可选；需要与 `TrBackToTop` 联动时，让两者共享同一个纵向 `ScrollController`。未传控制器时由 `TrFastScrollView` 内部创建。外部创建的控制器由应用负责释放。滚动条在滚动时显示，停止约 1 秒后淡出。
+- 无限瀑布流 `TrMasonry` 需要有界宽高，按子项自然高度放入当前最短列。`lazy` 默认 true，设为 false 会预先创建全部条目的 Widget 配置。通过 `onLoadMore`、`hasMore`、`loading` 和 `error` 管理分页加载状态。宽度变化默认淡入，`animation` 可选 `fade`、`reflow` 或 `none`。已有 `CustomScrollView` 时用 `TrMasonrySliver`，它不创建自己的滚动视图，也支持 `lazy` 开关。
 - `TrBackToTop` 需要与内部纵向滚动组件共用 `ScrollController`，默认超过 320px 显示按钮。可通过 `threshold`、`alignment`、`padding`、`duration`、`curve` 和 `buttonBuilder` 自定义。
-- `TrNavigationBar` 与 `TrDestination` 表示受控的底部或侧边导航。短标签分段使用 `TrTabs`；需要页面内容与底部浮动导航联动时使用 `TrFloatingFilters` 和 `TrFilterTab`，其父级要提供有限尺寸。
+- `TrNavigationBar` 与 `TrDestination` 表示受控的底部或侧边导航。短标签分段使用 `TrTabs`，宽度填充父级。`TrTabs.padding` 可调整轨道边缘留白，默认 5px，标签各自默认再留 2px。需要页面内容与底部浮动导航联动时使用 `TrFloatingFilters` 和 `TrFilterTab`，页面区域由父级尺寸决定，导航条填充父级可用宽度。可通过 `margin` 自定义导航条外边距，默认水平 12px、上 4px、下 14px，通过 `padding` 自定义玻璃表面与标签内容之间的内部留白，默认 7px。悬浮导航每个标签默认水平留白 4px、垂直留白 2px，标签之间默认间隔 8px。
 - 层级路径用 `TrBreadcrumbs`，流程用 `TrSteps`，低频操作用 `TrPopupMenu<T>`。表格用 `TrTable<T>` 与 `TrTableColumn<T>`；可排序列由 `onSort` 通知应用，筛选、排序及分页数据由应用管理。分页 `TrPagination` 从 1 开始计数，窄于 280px 时自动隐藏首页和末页按钮。
 - 层级数据用 `TrTree<T>` 和 `TrTreeNode<T>`。节点值应唯一，展开状态与选中值由父级分别维护。`TrAccordion` 同样是受控展开状态。时间线使用 `TrTimeline`，可滑动内容使用 `TrCarousel`，后者按用户滑动或按钮操作切换，不会自动轮播。
-- 展示与反馈组件包括 `TrAvatar`、`TrPresenceDot`、`TrTag`、`TrBadge`、`TrCard`、`TrSkeleton`、`TrEmptyView`、`TrErrorLine`、`TrNotice`、`TrProgress` 和 `TrBusy`。短时操作反馈使用 `showTrToast`。
+- 展示与反馈组件包括 `TrAvatar`、`TrPresenceDot`、`TrTag`、`TrBadge`、`TrCard`、`TrSkeleton`、`TrEmptyView`、`TrErrorLine`、`TrNotice`、`TrProgress` 和 `TrBusy`。`TrBadge` 默认按底色自动选择文字对比色，也可用 `foregroundColor` 覆盖。短时操作反馈使用 `showTrToast`。
 
 ## 弹窗与桌面
 
@@ -73,6 +73,7 @@
 - 语义色通过 `context.ui` 读取，包括 `canvas`、`panel`、`soft`、`selected`、`line`、`ink`、`muted`、`success` 和 `danger`。强调色用 `context.accent`，选中底色用 `context.selectionTint`。
 - `TrText` 在纯色背景下自动选择文字对比色，渐变、图片或复杂自绘背景可显式传 `background`。显式文字颜色和样式颜色具有更高优先级。
 - 遵守 Flutter 系统文字缩放与减少动画设置。页面级动效可用 `TrMotionScope` 覆盖，时长读取 `context.motion` 与 `context.feedbackTime`。
+- 打开的抽屉、面板、确认框、日期/时间选择器和提示条会跟随应用级主题更新。局部 `Theme` 等位于 Navigator 页面子树中的继承主题按打开时的 Flutter 标准捕获行为传入浮层。
 - 组件的值与回调通常由父级维护。仅在 API 将回调声明为 nullable 时，传 null 表示不可操作。控制器、`FocusNode` 等由创建方释放；异步操作返回后先检查 `context.mounted` 或 State 的 `mounted`。
 - 为图标操作提供无障碍提示，不能只靠颜色区分状态。自定义 Widget 尽量沿用父级颜色和文字样式，仍需由调用方验证其窄屏布局和读屏语义。
 

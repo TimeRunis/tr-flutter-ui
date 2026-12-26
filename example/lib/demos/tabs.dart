@@ -18,6 +18,15 @@ class _TabsDemoState extends State<TabsDemo> {
         const ['全部', '待办', '完成'],
         tab,
         (i) => setState(() => tab = i),
+        tabPaddingBuilder: (_, index, label, selected, width) {
+          final horizontal = (width * (label == '待办' ? .045 : .075))
+              .clamp(2.0, 10.0)
+              .toDouble();
+          return EdgeInsets.symmetric(
+            horizontal: horizontal,
+            vertical: selected ? 3 : 2,
+          );
+        },
         labelWidgets: const [
           TrText('全部', autoContrast: false),
           Row(

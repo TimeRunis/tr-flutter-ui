@@ -3,6 +3,61 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tr_flutter_ui/tr_flutter_ui.dart';
 
 void main() {
+  testWidgets('TrMasonrySliver can switch lazy item creation', (tester) async {
+    var lazyBuilds = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            height: 220,
+            child: CustomScrollView(
+              slivers: [
+                TrMasonrySliver(
+                  minWidth: 110,
+                  animation: TrMasonryAnimation.none,
+                  itemCount: 100,
+                  itemBuilder: (_, index) {
+                    lazyBuilds++;
+                    return SizedBox(height: 64, child: Text('$index'));
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(lazyBuilds, lessThan(100));
+
+    var eagerBuilds = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            height: 220,
+            child: CustomScrollView(
+              slivers: [
+                TrMasonrySliver(
+                  minWidth: 110,
+                  animation: TrMasonryAnimation.none,
+                  itemCount: 100,
+                  lazy: false,
+                  itemBuilder: (_, index) {
+                    eagerBuilds++;
+                    return SizedBox(height: 64, child: Text('$index'));
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(eagerBuilds, 100);
+  });
+
   testWidgets('TrMasonrySliver 按自然高度分列，并随可用宽度重排', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(430, 800);

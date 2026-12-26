@@ -119,12 +119,14 @@ class TrBadge extends StatelessWidget {
     this.offset = Offset.zero,
     this.maxCount = 99,
     this.backgroundColor,
+    this.foregroundColor,
   }) : assert(maxCount > 0);
   final int count;
   final Widget? child, badgeWidget;
   final Offset offset;
   final int maxCount;
   final Color? backgroundColor;
+  final Color? foregroundColor;
   @override
   Widget build(BuildContext context) {
     final fill = backgroundColor ?? context.accent;
@@ -147,7 +149,7 @@ class TrBadge extends StatelessWidget {
               heightFactor: 1,
               child: DefaultTextStyle.merge(
                 style: TextStyle(
-                  color: readableOn(fill),
+                  color: foregroundColor ?? readableOn(fill),
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -279,13 +281,11 @@ void showTrToast(
   SnackBarAction? action,
   Widget? messageWidget,
 }) {
-  final ui = context.ui;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: ui.ink,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
             context.trAdaptive.componentSize(14),
@@ -293,10 +293,7 @@ void showTrToast(
         ),
         duration: const Duration(seconds: 3),
         action: action,
-        content: DefaultTextStyle.merge(
-          style: TextStyle(color: ui.canvas),
-          child: messageWidget ?? TrText(message),
-        ),
+        content: messageWidget ?? TrText(message),
       ),
     );
 }

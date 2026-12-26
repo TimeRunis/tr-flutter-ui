@@ -266,6 +266,30 @@ class _DocsShellState extends State<DocsShell> {
                                 : size.maxWidth > 660
                                 ? 36.0
                                 : 18.0;
+                            final pageContent = Align(
+                              alignment: Alignment.topCenter,
+                              child: ConstrainedBox(
+                                constraints:
+                                    ['', 'examples'].contains(widget.id)
+                                    ? const BoxConstraints()
+                                    : const BoxConstraints(maxWidth: 860),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: content,
+                                ),
+                              ),
+                            );
+                            if (widget.id == '' || widget.id == 'examples') {
+                              return Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  inset,
+                                  narrow ? 26 : 40,
+                                  inset,
+                                  0,
+                                ),
+                                child: pageContent,
+                              );
+                            }
                             return SingleChildScrollView(
                               key: ValueKey(widget.id),
                               primary: false,
@@ -275,21 +299,7 @@ class _DocsShellState extends State<DocsShell> {
                                 inset,
                                 64,
                               ),
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth:
-                                        ['', 'examples'].contains(widget.id)
-                                        ? 1120
-                                        : 860,
-                                  ),
-                                  child: SizedBox(
-                                    width: double.infinity,
-                                    child: content,
-                                  ),
-                                ),
-                              ),
+                              child: pageContent,
                             );
                           },
                         ),

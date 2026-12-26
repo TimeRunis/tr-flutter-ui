@@ -161,6 +161,11 @@ class TrPalette extends ThemeExtension<TrPalette> {
           borderRadius: BorderRadius.circular(16),
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: ink,
+        actionTextColor: canvas,
+        disabledActionTextColor: canvas.withValues(alpha: .38),
+      ),
     );
   }
 }

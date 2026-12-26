@@ -32,6 +32,7 @@ class TrSwitch extends StatelessWidget {
           TrText(
             label,
             style: const TextStyle(fontSize: 14),
+            color: onChanged == null ? context.ui.muted : context.ui.ink,
             autoContrast: false,
           ),
       subtitle:
@@ -76,6 +77,7 @@ class TrCheckbox extends StatelessWidget {
           TrText(
             label,
             style: const TextStyle(fontSize: 14),
+            color: onChanged == null ? context.ui.muted : context.ui.ink,
             autoContrast: false,
           ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -126,6 +128,9 @@ class TrRadioGroup<T extends Object> extends StatelessWidget {
                   TrText(
                     option.value,
                     style: const TextStyle(fontSize: 14),
+                    color: onChanged == null
+                        ? context.ui.muted
+                        : context.ui.ink,
                     autoContrast: false,
                   ),
               value: option.key,

@@ -253,10 +253,15 @@ const entries = [
     '分段选择',
     'TrTabs',
     LucideIcons.panelsTopLeft,
-    '单个背景轨道内的滑块式分段选择。等宽切换少量同级内容，选中状态由父组件维护。',
+    '单个背景轨道内的滑块式分段选择。默认按父级可用宽度展开；等宽切换少量同级内容，选中状态由父组件维护。',
     {
       "labels · List<String>": "位置参数，传入简短标签。",
       "labelWidgets · List<Widget>?": "可选，按相同顺序替换标签内容，长度需要与 labels 相同。",
+      "labelBuilder · Widget Function(int, String, bool)?":
+          "可选，按下标、默认文本和选中状态动态构建标签内容，优先级高于 labelWidgets。",
+      "tabPaddingBuilder · EdgeInsetsGeometry Function(...) ?":
+          "可选，按下标、文本、选中状态和单个标签可用宽度返回各自内边距。默认四周 2px。",
+      "padding · EdgeInsetsGeometry": "可选，轨道和标签之间的内部留白，默认四周 5px，并随自适应间距缩放。",
       "selected · int": "从 0 开始的选中下标。",
       "onSelect · ValueChanged<int>": "点击时更新选中下标和对应内容。",
     },
@@ -358,6 +363,7 @@ const entries = [
           "滚动与布局的可选配置；阈值默认 240。",
       "animation · TrMasonryAnimation":
           "fade（默认，列数变化时淡入）、reflow（子项从旧位置滑到新位置）或 none。",
+      "lazy · bool": "默认 true，仅为视口和缓存范围请求条目。设为 false 会预先创建全部条目的 Widget 配置。",
     },
     MasonryDemo(),
   ),
@@ -575,13 +581,18 @@ const entries = [
     '浮动导航',
     'TrFloatingFilters',
     LucideIcons.panelBottom,
-    '点击底栏或左右拖动切换内容。放在有界高度内，为列表底部留出导航空间。',
+    '点击底栏或左右拖动切换内容。导航条填充父级宽度；组件需放在有界高度内，并为列表底部留出导航空间。',
     {
       "tabs · List<TrFilterTab>": "位置参数，包含标题、图标和可选的 badge。",
       "TrFilterTab.labelWidget · Widget?": "可选，替换对应导航标签。",
       "index / select": "选中下标和落定后的回调。",
       "pageBuilder · IndexedWidgetBuilder": "必填，按下标构建页面。",
       "glass · bool": "必填，开启玻璃效果。减少动画时停用折射动画。",
+      "margin · EdgeInsetsGeometry?":
+          "可选，覆盖导航条外边距。默认水平 12、上 4、下 14，并随 TrAdaptiveScope 间距缩放。",
+      "padding · EdgeInsetsGeometry": "可选，玻璃表面和标签内容之间的内部留白，默认四周 7px，并随自适应间距缩放。",
+      "tabPaddingBuilder · EdgeInsetsGeometry Function(...) ?":
+          "可选，按下标、文本、选中状态和单个标签可用宽度返回各自内边距。默认水平 4px、垂直 2px，标签之间另有 8px 间距。",
     },
     FiltersDemo(),
   ),
@@ -640,10 +651,15 @@ const entries = [
     '快速滚动',
     'TrFastScrollView',
     LucideIcons.listOrdered,
-    '适合长列表。滚动时显示滚动条，停止操作 1 秒后淡出，滚动条不固定占用宽度。可共享控制器与回到顶部等组件联动。',
+    'TrListView 提供可切换懒加载的通用列表。TrFastScrollView 接收 Sliver，可用 SliverList.builder 按视口构建长列表。滚动时显示滚动条，停止操作 1 秒后淡出。',
     {
       "slivers · List<Widget>": "必填，传入 SliverList 等 sliver。",
       "controller · ScrollController?": "可选，与 TrBackToTop 等滚动组件共用；不传时由组件内部创建。",
+      "TrListView.itemCount / itemBuilder": "必填，条目数和条目构建器。",
+      "TrListView.lazy · bool":
+          "默认 true，仅构建视口与缓存范围内的条目。设为 false 会预先创建全部条目的 Widget 配置。",
+      "TrListView.itemExtent / padding / physics / empty":
+          "可选固定行高、内边距、滚动物理效果和空状态。",
     },
     ScrollDemo(),
   ),
@@ -867,6 +883,7 @@ const entries = [
       "badgeWidget · Widget?": "可选，替换数字显示。",
       "offset · Offset": "徽标相对右上角的位置偏移。",
       "maxCount / backgroundColor": "数量上限默认 99，可覆盖徽标背景色。",
+      "foregroundColor · Color?": "可选，覆盖徽标文字色，默认按底色自动选择对比色。",
     },
     BadgeDemo(),
   ),

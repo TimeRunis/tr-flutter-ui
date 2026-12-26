@@ -48,6 +48,24 @@ class _PickerField extends StatelessWidget {
   );
 }
 
+Future<T?> _showLivePickerDialog<T>(
+  BuildContext context,
+  WidgetBuilder builder, {
+  bool useSafeArea = true,
+}) {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  return navigator.push<T>(
+    DialogRoute<T>(
+      context: context,
+      // Keep the root app theme live while retaining local inherited themes.
+      themes: themes,
+      useSafeArea: useSafeArea,
+      builder: builder,
+    ),
+  );
+}
+
 class _DatePickerHoverInset extends StatefulWidget {
   const _DatePickerHoverInset({required this.child, this.entryMode});
 
@@ -250,19 +268,20 @@ class TrDatePicker extends StatelessWidget {
               final entryMode = ValueNotifier(DatePickerEntryMode.calendar);
               DateTime? next;
               try {
-                next = await showDatePicker(
-                  context: context,
-                  initialDate: initial.isBefore(first)
-                      ? first
-                      : initial.isAfter(last)
-                      ? last
-                      : initial,
-                  firstDate: first,
-                  lastDate: last,
-                  onDatePickerModeChange: (mode) => entryMode.value = mode,
-                  builder: (context, child) => _DatePickerHoverInset(
+                next = await _showLivePickerDialog<DateTime>(
+                  context,
+                  (_) => _DatePickerHoverInset(
                     entryMode: entryMode,
-                    child: child ?? const SizedBox.shrink(),
+                    child: DatePickerDialog(
+                      initialDate: initial.isBefore(first)
+                          ? first
+                          : initial.isAfter(last)
+                          ? last
+                          : initial,
+                      firstDate: first,
+                      lastDate: last,
+                      onDatePickerModeChange: (mode) => entryMode.value = mode,
+                    ),
                   ),
                 );
               } finally {
@@ -294,9 +313,9 @@ class TrTimePicker extends StatelessWidget {
     onChanged == null
         ? null
         : () async {
-            final next = await showTimePicker(
-              context: context,
-              initialTime: value ?? TimeOfDay.now(),
+            final next = await _showLivePickerDialog<TimeOfDay>(
+              context,
+              (_) => TimePickerDialog(initialTime: value ?? TimeOfDay.now()),
             );
             if (context.mounted && next != null) onChanged!(next);
           },
@@ -335,14 +354,16 @@ class TrDateRangePicker extends StatelessWidget {
       onChanged == null
           ? null
           : () async {
-              final next = await showDateRangePicker(
-                context: context,
-                firstDate: first,
-                lastDate: last,
-                initialDateRange: valid ? value : null,
-                builder: (context, child) => _DatePickerHoverInset(
-                  child: child ?? const SizedBox.shrink(),
+              final next = await _showLivePickerDialog<DateTimeRange>(
+                context,
+                (_) => _DatePickerHoverInset(
+                  child: DateRangePickerDialog(
+                    firstDate: first,
+                    lastDate: last,
+                    initialDateRange: valid ? value : null,
+                  ),
                 ),
+                useSafeArea: false,
               );
               if (context.mounted && next != null) onChanged!(next);
             },

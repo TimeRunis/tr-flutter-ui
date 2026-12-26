@@ -178,6 +178,55 @@ void main() {
     expect(controller.offset, 160);
   });
 
+  testWidgets('TrListView can switch between lazy and eager item creation', (
+    tester,
+  ) async {
+    var lazyBuilds = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            height: 240,
+            child: TrListView(
+              itemCount: 100,
+              itemExtent: 48,
+              itemBuilder: (_, index) {
+                lazyBuilds++;
+                return Text('Lazy $index');
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(lazyBuilds, lessThan(100));
+
+    var eagerBuilds = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            height: 240,
+            child: TrListView(
+              itemCount: 100,
+              itemExtent: 48,
+              lazy: false,
+              itemBuilder: (_, index) {
+                eagerBuilds++;
+                return Text('Eager $index');
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(eagerBuilds, 100);
+  });
+
   testWidgets('Date picker landscape input header stays compact', (
     tester,
   ) async {
@@ -416,6 +465,252 @@ void main() {
       lessThan(tester.getRect(secondTab).height),
     );
     await mouse.removePointer();
+  });
+
+  testWidgets('Floating filter tabs have a visible gap', (tester) async {
+    await tester.pumpWidget(
+      app(
+        SizedBox(
+          height: 300,
+          child: TrFloatingFilters(
+            const [
+              TrFilterTab('全部', LucideIcons.layers),
+              TrFilterTab('收藏', LucideIcons.star),
+            ],
+            0,
+            (_) {},
+            glass: false,
+            pageBuilder: (_, index) => Center(child: Text('页面 $index')),
+          ),
+        ),
+      ),
+    );
+    final first = tester.getRect(find.byKey(const ValueKey('floating-tab-0')));
+    final second = tester.getRect(find.byKey(const ValueKey('floating-tab-1')));
+    expect(second.left - first.right, 8);
+  });
+
+  testWidgets('Floating filter bar fills parent width minus its margin', (
+    tester,
+  ) async {
+    Widget host(List<TrFilterTab> tabs) => MaterialApp(
+      theme: trTheme(),
+      home: Scaffold(
+        body: SizedBox(
+          width: 600,
+          height: 300,
+          child: TrFloatingFilters(
+            tabs,
+            0,
+            (_) {},
+            glass: false,
+            pageBuilder: (_, _) => const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(
+      host(const [
+        TrFilterTab('A', LucideIcons.home),
+        TrFilterTab('B', LucideIcons.settings),
+      ]),
+    );
+    final shortWidth = tester
+        .getSize(find.byKey(const ValueKey('floating-bar-surface')))
+        .width;
+    expect(shortWidth, 576);
+
+    await tester.pumpWidget(
+      host(const [
+        TrFilterTab('所有项目和最近更新', LucideIcons.home),
+        TrFilterTab('待处理的提醒', LucideIcons.settings),
+      ]),
+    );
+    final longWidth = tester
+        .getSize(find.byKey(const ValueKey('floating-bar-surface')))
+        .width;
+    expect(longWidth, shortWidth);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            height: 300,
+            child: TrFloatingFilters(
+              const [TrFilterTab('A', LucideIcons.home)],
+              0,
+              (_) {},
+              glass: false,
+              pageBuilder: (_, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('floating-bar-surface'))).width,
+      276,
+    );
+  });
+
+  testWidgets('Floating filter margin can be customized', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 600,
+            height: 300,
+            child: TrFloatingFilters(
+              const [TrFilterTab('A', LucideIcons.home)],
+              0,
+              (_) {},
+              glass: false,
+              margin: const EdgeInsets.fromLTRB(20, 8, 30, 16),
+              pageBuilder: (_, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
+    final bar = tester.widget<Container>(
+      find.byKey(const ValueKey('floating-bar-container')),
+    );
+    expect(bar.margin, const EdgeInsets.fromLTRB(20, 8, 30, 16));
+    expect(
+      tester
+          .widget<Padding>(
+            find.byKey(const ValueKey('floating-content-padding')),
+          )
+          .padding,
+      const EdgeInsets.all(7),
+    );
+    expect(
+      tester
+          .widget<Padding>(find.byKey(const ValueKey('floating-tab-padding-0')))
+          .padding,
+      const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+    );
+  });
+
+  testWidgets('Tabs and floating filters accept custom inner padding', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: Column(
+            children: [
+              TrTabs(
+                const ['A', 'B'],
+                0,
+                (_) {},
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+              ),
+              SizedBox(
+                height: 180,
+                child: TrFloatingFilters(
+                  const [TrFilterTab('A', LucideIcons.home)],
+                  0,
+                  (_) {},
+                  glass: false,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  pageBuilder: (_, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester
+          .widget<Container>(find.byKey(const ValueKey('tr-tabs-track')))
+          .padding,
+      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    );
+    expect(
+      tester
+          .widget<Padding>(
+            find.byKey(const ValueKey('floating-content-padding')),
+          )
+          .padding,
+      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    );
+  });
+
+  testWidgets('TrTabs label builder replaces the default text', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: TrTabs(
+            const ['全部', '待办'],
+            1,
+            (_) {},
+            labelBuilder: (index, label, active) => Text(
+              '$label ${active ? '选中' : '未选中'}',
+              key: ValueKey('custom-tab-$index'),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('全部 未选中'), findsOneWidget);
+    expect(find.text('待办 选中'), findsOneWidget);
+    expect(find.byKey(const ValueKey('custom-tab-1')), findsOneWidget);
+  });
+
+  testWidgets('TrTabs tab padding can vary by content and available width', (
+    tester,
+  ) async {
+    final widths = <int, double>{};
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            child: TrTabs(
+              const ['短', '带徽标的长标签'],
+              0,
+              (_) {},
+              tabPaddingBuilder: (_, index, label, selected, width) {
+                widths[index] = width;
+                final horizontal = (width / (label.length + 5))
+                    .clamp(3.0, 14.0)
+                    .toDouble();
+                return EdgeInsets.symmetric(
+                  horizontal: horizontal,
+                  vertical: selected ? 3 : 2,
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    final buttons = tester.widgetList<TextButton>(
+      find.descendant(
+        of: find.byType(TrTabs),
+        matching: find.byType(TextButton),
+      ),
+    );
+    final first = buttons.first.style!.padding!.resolve({}) as EdgeInsets;
+    final second = buttons.last.style!.padding!.resolve({}) as EdgeInsets;
+    expect(widths.keys, containsAll([0, 1]));
+    expect(widths[0], widths[1]);
+    expect(first.left, greaterThan(second.left));
   });
 
   testWidgets('Custom primary fill keeps a legible foreground', (tester) async {
@@ -699,6 +994,57 @@ void main() {
       const Color(0xff202020),
     );
   });
+  testWidgets('TrMasonry can switch between lazy and eager item creation', (
+    tester,
+  ) async {
+    var lazyBuilds = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            height: 240,
+            child: TrMasonry(
+              minWidth: 120,
+              animation: TrMasonryAnimation.none,
+              itemCount: 100,
+              itemBuilder: (_, index) {
+                lazyBuilds++;
+                return SizedBox(height: 60, child: Text('Lazy $index'));
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(lazyBuilds, lessThan(100));
+
+    var eagerBuilds = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            height: 240,
+            child: TrMasonry(
+              minWidth: 120,
+              animation: TrMasonryAnimation.none,
+              itemCount: 100,
+              lazy: false,
+              itemBuilder: (_, index) {
+                eagerBuilds++;
+                return SizedBox(height: 60, child: Text('Eager $index'));
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(eagerBuilds, 100);
+  });
+
   testWidgets(
     'TrMasonry packs variable-height items into the shortest column',
     (tester) async {
@@ -1241,6 +1587,7 @@ void main() {
       ),
     )) {
       expect(button.style?.backgroundColor?.resolve({}), isNull);
+      expect(button.style?.padding?.resolve({}), const EdgeInsets.all(2));
       expect(
         button.style?.overlayColor?.resolve({WidgetState.hovered}),
         isNot(Colors.transparent),
@@ -1249,12 +1596,32 @@ void main() {
     expect(find.byKey(const ValueKey('tab-inset-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('tab-inset-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('tab-inset-2')), findsOneWidget);
+    expect(
+      tester
+          .widget<Container>(find.byKey(const ValueKey('tr-tabs-track')))
+          .padding,
+      const EdgeInsets.all(5),
+    );
     await tester.tap(find.text('待办'));
     await tester.pump();
     expect(selected, 1);
     expect(tester.widget<AnimatedAlign>(thumb).alignment, Alignment.center);
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+  testWidgets('TrTabs fill available parent width', (tester) async {
+    Widget host(Widget tabs) => MaterialApp(
+      theme: trTheme(),
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 320, child: tabs),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(host(TrTabs(const ['A', 'B'], 0, (_) {})));
+    expect(tester.getSize(find.byType(TrTabs)).width, 320);
   });
 
   testWidgets(
@@ -1302,6 +1669,21 @@ void main() {
     expect(find.text('3'), findsOneWidget);
     expect(find.text('99+'), findsOneWidget);
     expect(find.bySemanticsLabel('123'), findsOneWidget);
+  });
+
+  testWidgets('Badge foreground can override automatic contrast', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const TrBadge(
+          3,
+          backgroundColor: Color(0xffff3b30),
+          foregroundColor: Colors.white,
+        ),
+      ),
+    );
+    expect(tester.widget<Text>(find.text('3')).style?.color, Colors.white);
   });
 
   testWidgets('Reduced motion takes precedence over local duration', (

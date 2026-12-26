@@ -193,11 +193,8 @@ Future<T?> showTrDrawer<T>(
 }) {
   assert(width > 0);
   final left = fromStart == (Directionality.of(context) == TextDirection.ltr);
-  final background = context.ui.canvas;
-  final themes = InheritedTheme.capture(
-    from: context,
-    to: Navigator.of(context, rootNavigator: true).context,
-  );
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
@@ -212,17 +209,18 @@ Future<T?> showTrDrawer<T>(
         child: child,
       ),
     ),
-    pageBuilder: (_, _, _) => themes.wrap(
+    pageBuilder: (routeContext, _, _) => themes.wrap(
       Align(
         alignment: left ? Alignment.centerLeft : Alignment.centerRight,
         child: SizedBox(
-          width: context.trAdaptive.componentSize(width),
+          width: routeContext.trAdaptive.componentSize(width),
           height: double.infinity,
           child: Material(
-            color: background,
+            key: const ValueKey('tr-drawer-surface'),
+            color: routeContext.ui.canvas,
             child: SafeArea(
               child: _PanelBody(
-                titleWidget ?? TrText(title, style: context.ui.title),
+                titleWidget ?? TrText(title, style: routeContext.ui.title),
                 builder,
               ),
             ),
@@ -238,23 +236,34 @@ Future<T?> showTrSheet<T>(
   required String title,
   required WidgetBuilder builder,
   Widget? titleWidget,
-}) => showModalBottomSheet<T>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  sheetAnimationStyle: context.dialogMotion,
-  shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(
-      top: Radius.circular(context.trAdaptive.componentSize(24)),
+}) {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final radius = context.trAdaptive.componentSize(24);
+  return navigator.push<T>(
+    ModalBottomSheetRoute<T>(
+      // Keep the route attached to the navigator's live theme. The inner
+      // Material reads TrPalette on every build so an open sheet can recolor.
+      capturedThemes: themes,
+      isScrollControlled: true,
+      useSafeArea: true,
+      sheetAnimationStyle: context.dialogMotion,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+      ),
+      backgroundColor: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      builder: (routeContext) => Material(
+        key: const ValueKey('tr-sheet-surface'),
+        color: routeContext.ui.canvas,
+        child: SafeArea(
+          top: false,
+          child: _PanelBody(
+            titleWidget ?? TrText(title, style: routeContext.ui.title),
+            builder,
+          ),
+        ),
+      ),
     ),
-  ),
-  backgroundColor: context.ui.canvas,
-  clipBehavior: Clip.antiAlias,
-  builder: (_) => SafeArea(
-    top: false,
-    child: _PanelBody(
-      titleWidget ?? TrText(title, style: context.ui.title),
-      builder,
-    ),
-  ),
-);
+  );
+}

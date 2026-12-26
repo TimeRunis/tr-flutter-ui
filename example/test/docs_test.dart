@@ -42,7 +42,7 @@ void main() {
         setSize(tester, width);
         await tester.pumpWidget(const DocsApp());
         await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('avatar')), findsOneWidget);
+        expect(find.text('组件总览'), findsWidgets);
         await tester.tap(find.widgetWithText(TextButton, '基础'));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('avatar')), findsNothing);
@@ -63,6 +63,88 @@ void main() {
       },
     );
   }
+
+  testWidgets('Gallery preview text style follows dark theme changes', (
+    tester,
+  ) async {
+    setSize(tester, 1280);
+    await tester.pumpWidget(const DocsApp());
+    await tester.pumpAndSettle();
+    final scrollable = find
+        .descendant(
+          of: find.byType(CustomScrollView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final label = find.text('接收通知');
+    await tester.scrollUntilVisible(label, 160, scrollable: scrollable);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(label).style?.color, const TrPalette(false).ink);
+
+    await tester.tap(find.byTooltip('切换深色'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Text>(label).style?.color, const TrPalette(true).ink);
+  });
+
+  testWidgets('Gallery mounts offscreen previews when they enter view', (
+    tester,
+  ) async {
+    setSize(tester, 1280);
+    await tester.pumpWidget(const DocsApp());
+    await tester.pumpAndSettle();
+    final tray = find.byKey(const ValueKey('system_tray'));
+    expect(tray, findsNothing);
+
+    final scrollable = find
+        .descendant(
+          of: find.byType(CustomScrollView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(tray, 220, scrollable: scrollable);
+    expect(tray, findsOneWidget);
+
+    await tester.tap(find.byTooltip('切换深色'));
+    await tester.pumpAndSettle();
+    expect(tester.element(tray).ui.dark, isTrue);
+  });
+
+  testWidgets(
+    'Gallery grid fills its parent and previews recolor on theme change',
+    (tester) async {
+      setSize(tester, 1600);
+      await tester.pumpWidget(const DocsApp());
+      await tester.pumpAndSettle();
+
+      final viewport = find.byType(CustomScrollView).first;
+      final viewportWidth = tester.getSize(viewport).width;
+      expect(viewportWidth, greaterThan(1120));
+      final tileWidth = tester
+          .getSize(find.byKey(const ValueKey('button')))
+          .width;
+      expect(tileWidth, closeTo((viewportWidth - 40) / 3, .1));
+
+      await tester.tap(find.byTooltip('切换深色'));
+      await tester.pumpAndSettle();
+      final primary = tester.widget<FilledButton>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('button')),
+              matching: find.byType(FilledButton),
+            )
+            .first,
+      );
+      expect(
+        primary.style!.backgroundColor!.resolve({}),
+        const TrPalette(true).ink,
+      );
+      expect(
+        primary.style!.foregroundColor!.resolve({}),
+        readableOn(const TrPalette(true).ink),
+      );
+    },
+  );
 
   testWidgets(
     'Shortcut searches class names, opens result and resets example',
@@ -126,7 +208,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('请填写账号和密码'), findsOneWidget);
     await route('/');
-    expect(find.byKey(const ValueKey('button')), findsOneWidget);
+    expect(find.text('组件总览'), findsWidgets);
   });
 
   testWidgets(

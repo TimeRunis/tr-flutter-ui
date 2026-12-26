@@ -21,6 +21,7 @@ class _MasonryDemoState extends State<MasonryDemo> {
   bool _loading = false;
   bool _hasMore = true;
   bool _narrow = false;
+  bool _lazy = true;
   int _animation = 0;
 
   Future<void> _loadMore() async {
@@ -57,6 +58,11 @@ class _MasonryDemoState extends State<MasonryDemo> {
             icon: LucideIcons.columns3,
             onPressed: () => setState(() => _narrow = !_narrow),
           ),
+          TrSwitch(
+            '懒加载',
+            value: _lazy,
+            onChanged: (value) => setState(() => _lazy = value),
+          ),
           const SizedBox(height: 10),
           Expanded(
             child: LayoutBuilder(
@@ -69,6 +75,7 @@ class _MasonryDemoState extends State<MasonryDemo> {
                   height: constraints.maxHeight,
                   child: TrMasonry(
                     animation: _animations[_animation],
+                    lazy: _lazy,
                     minWidth: 110,
                     maxColumns: 3,
                     gap: 10,

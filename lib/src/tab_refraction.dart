@@ -137,7 +137,7 @@ class _TabPainter extends SnapshotPainter {
       ..setFloat(6, surface.r)
       ..setFloat(7, surface.g)
       ..setFloat(8, surface.b)
-      ..setImageSampler(0, image, filterQuality: FilterQuality.low);
+      ..setImageSampler(0, image, filterQuality: FilterQuality.medium);
     context.canvas
       ..save()
       ..translate(offset.dx, offset.dy)

@@ -22,6 +22,7 @@ class _FiltersDemoState extends State<FiltersDemo> {
       index,
       (i) => setState(() => index = i),
       glass: true,
+      margin: const EdgeInsets.fromLTRB(20, 8, 20, 18),
       pageBuilder: (_, i) => Padding(
         padding: const EdgeInsets.only(bottom: 72),
         child: Center(child: Text(['全部 12 个项目', '3 个待办项目', '5 个已完成项目'][i])),

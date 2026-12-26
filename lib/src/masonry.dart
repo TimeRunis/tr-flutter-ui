@@ -55,6 +55,7 @@ class TrMasonry extends StatefulWidget {
     this.errorWidget,
     this.endLabelWidget,
     this.animation = TrMasonryAnimation.fade,
+    this.lazy = true,
   }) : assert(itemCount >= 0),
        assert(minWidth > 0),
        assert(maxColumns > 0),
@@ -113,6 +114,12 @@ class TrMasonry extends StatefulWidget {
   /// How width and column-count changes are animated. Respects reduced-motion
   /// settings through `context.feedbackTime`.
   final TrMasonryAnimation animation;
+
+  /// Whether [itemBuilder] runs only for items requested by the viewport.
+  ///
+  /// When false, widget configurations for every item are created up front.
+  /// Child elements and layout remain managed by the sliver viewport.
+  final bool lazy;
 
   @override
   State<TrMasonry> createState() => _TrMasonryState();
@@ -266,6 +273,15 @@ class _TrMasonryState extends State<TrMasonry>
           }
         }
         final reflow = widget.animation == TrMasonryAnimation.reflow;
+        final eagerItems = widget.lazy
+            ? null
+            : List<Widget>.generate(
+                widget.itemCount,
+                (index) => widget.itemBuilder(context, index),
+                growable: false,
+              );
+        Widget buildItem(BuildContext context, int index) =>
+            eagerItems?[index] ?? widget.itemBuilder(context, index);
         final grid = SliverMasonryGrid.count(
           crossAxisCount: columns,
           mainAxisSpacing: gap,
@@ -275,9 +291,9 @@ class _TrMasonryState extends State<TrMasonry>
               ? (context, index) => _ReflowItem(
                   reflow: _reflow,
                   index: index,
-                  child: widget.itemBuilder(context, index),
+                  child: buildItem(context, index),
                 )
-              : widget.itemBuilder,
+              : buildItem,
         );
         final gridSliver = reflow
             ? _ReflowSliver(
@@ -348,6 +364,7 @@ class TrMasonrySliver extends StatefulWidget {
     this.maxColumns = 4,
     this.gap = 12,
     this.animation = TrMasonryAnimation.reflow,
+    this.lazy = true,
   }) : assert(itemCount >= 0),
        assert(minWidth > 0),
        assert(maxColumns > 0),
@@ -359,6 +376,10 @@ class TrMasonrySliver extends StatefulWidget {
   final int maxColumns;
   final double gap;
   final TrMasonryAnimation animation;
+
+  /// Whether [itemBuilder] runs only for items requested by the viewport.
+  /// When false, widget configurations for every item are created up front.
+  final bool lazy;
 
   @override
   State<TrMasonrySliver> createState() => _TrMasonrySliverState();
@@ -385,6 +406,15 @@ class _TrMasonrySliverState extends State<TrMasonrySliver>
     final minWidth = adaptive.componentSize(widget.minWidth);
     final duration = context.feedbackTime;
     final reflow = widget.animation == TrMasonryAnimation.reflow;
+    final eagerItems = widget.lazy
+        ? null
+        : List<Widget>.generate(
+            widget.itemCount,
+            (index) => widget.itemBuilder(context, index),
+            growable: false,
+          );
+    Widget buildItem(BuildContext context, int index) =>
+        eagerItems?[index] ?? widget.itemBuilder(context, index);
     return SliverLayoutBuilder(
       builder: (context, constraints) {
         final innerWidth = constraints.crossAxisExtent;
@@ -403,9 +433,9 @@ class _TrMasonrySliverState extends State<TrMasonrySliver>
               ? (context, index) => _ReflowItem(
                   reflow: _reflow,
                   index: index,
-                  child: widget.itemBuilder(context, index),
+                  child: buildItem(context, index),
                 )
-              : widget.itemBuilder,
+              : buildItem,
         );
         if (!reflow) return grid;
         return _ReflowSliver(

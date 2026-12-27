@@ -137,11 +137,13 @@ const entries = [
     '长文本',
     'TrLongText',
     LucideIcons.alignLeft,
-    '用于说明和阅读型内容。支持段首缩进开关，并可分别调整字号和段落间距。',
+    '用于说明和阅读型内容。支持段首缩进开关、自定义缩进字符，并可分别调整字号和段落间距。',
     {
       'text · String': '必填，按换行拆分段落，空行会被忽略。',
       'indentParagraphs · bool':
-          '默认 true，先去掉段首已有空白，再统一缩进两个全角空格；设为 false 时保留传入的原始缩进。',
+          '默认 true，先去掉段首已有空白，再应用 indentText；设为 false 时保留传入的原始缩进。',
+      'indentText · String':
+          '缩进前缀，默认两个全角空格。可传入目标设备可靠显示的字符串，例如两个半角空格或“··”；空字符串表示不添加缩进。',
       'fontSize · double?': '可选，指定自适应前的字号；省略时继承外层文字字号。',
       'paragraphSpacing · double': '段落间距基准值，默认 12，并随 TrAdaptiveScope 自适应。',
       'style / color / background / autoContrast': '沿用 TrText 的文字样式和对比度设置。',

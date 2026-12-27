@@ -9,7 +9,7 @@ import 'text.dart';
 /// Each non-empty line in [text] is treated as one paragraph. Empty lines are
 /// ignored, and [paragraphSpacing] controls the gap between visible paragraphs.
 /// When indentation is enabled, existing leading whitespace is normalized to
-/// exactly two full-width spaces. When disabled, source indentation is kept.
+/// [indentText]. When disabled, source indentation is kept.
 /// Whitespace inside each paragraph remains unchanged.
 class TrLongText extends StatelessWidget {
   const TrLongText(
@@ -18,6 +18,7 @@ class TrLongText extends StatelessWidget {
     this.fontSize,
     this.paragraphSpacing = 12,
     this.indentParagraphs = true,
+    this.indentText = '\u3000\u3000',
     this.style,
     this.color,
     this.background,
@@ -36,8 +37,15 @@ class TrLongText extends StatelessWidget {
   /// Gap between paragraphs before responsive spacing is applied.
   final double paragraphSpacing;
 
-  /// Whether to indent each paragraph by two full-width spaces.
+  /// Whether to normalize and indent each paragraph using [indentText].
   final bool indentParagraphs;
+
+  /// Text prepended to each paragraph when [indentParagraphs] is true.
+  ///
+  /// The default is two full-width spaces. Provide a string that renders
+  /// reliably with the fonts available on the target devices, such as ASCII
+  /// spaces or a visible marker. An empty string removes the indentation.
+  final String indentText;
 
   /// Additional text styling, merged with the surrounding text style.
   final TextStyle? style;
@@ -77,9 +85,7 @@ class TrLongText extends StatelessWidget {
               height: context.trAdaptive.space(paragraphSpacing),
             ),
           TrText(
-            indentParagraphs
-                ? '\u3000\u3000${paragraph.trimLeft()}'
-                : paragraph,
+            indentParagraphs ? '$indentText${paragraph.trimLeft()}' : paragraph,
             style: paragraphStyle,
             color: color,
             background: background,

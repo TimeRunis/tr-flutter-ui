@@ -11,6 +11,7 @@ class LongTextDemo extends StatefulWidget {
 class _LongTextDemoState extends State<LongTextDemo> {
   late final TextEditingController controller;
   bool indent = true;
+  String indentText = '\u3000\u3000';
   double fontSize = 16;
   double paragraphSpacing = 12;
 
@@ -40,6 +41,12 @@ class _LongTextDemoState extends State<LongTextDemo> {
         '段首缩进',
         value: indent,
         onChanged: (value) => setState(() => indent = value),
+      ),
+      TrInput(
+        label: '自定义缩进字符',
+        initialValue: indentText,
+        hint: '例如：·· 或两个空格',
+        onChanged: (value) => setState(() => indentText = value),
       ),
       TrRow(
         title: const TrText('字体大小'),
@@ -80,6 +87,7 @@ class _LongTextDemoState extends State<LongTextDemo> {
         fontSize: fontSize,
         paragraphSpacing: paragraphSpacing,
         indentParagraphs: indent,
+        indentText: indentText,
         style: const TextStyle(height: 1.55),
       ),
     ],

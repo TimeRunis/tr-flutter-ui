@@ -1030,6 +1030,17 @@ void main() {
     expect(find.text('　　第一段'), findsNothing);
   });
 
+  testWidgets('TrLongText supports a custom indentation prefix', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(const TrLongText('  第一段\n\t第二段', indentText: '··')),
+    );
+
+    expect(find.text('··第一段'), findsOneWidget);
+    expect(find.text('··第二段'), findsOneWidget);
+  });
+
   testWidgets('TrLongTextField supports controlled multi-line input', (
     tester,
   ) async {

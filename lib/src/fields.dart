@@ -82,6 +82,77 @@ class TrInput extends StatelessWidget {
   );
 }
 
+/// A themed multi-line form field intended for longer text.
+///
+/// The controller and initial value are mutually exclusive. The default
+/// visible height is five lines, with additional text scrolling in the field.
+class TrLongTextField extends StatelessWidget {
+  const TrLongTextField({
+    super.key,
+    this.hint,
+    this.label,
+    this.controller,
+    this.initialValue,
+    this.focusNode,
+    this.onChanged,
+    this.onSubmitted,
+    this.validator,
+    this.error,
+    this.enabled = true,
+    this.minLines = 5,
+    this.maxLines = 8,
+    this.keyboardType = TextInputType.multiline,
+    this.textInputAction = TextInputAction.newline,
+    this.labelWidget,
+    this.hintWidget,
+    this.errorWidget,
+  }) : assert(controller == null || initialValue == null),
+       assert(minLines > 0),
+       assert(maxLines == null || maxLines >= minLines);
+
+  final String? hint, label, error, initialValue;
+  final Widget? labelWidget, hintWidget, errorWidget;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onChanged, onSubmitted;
+  final FormFieldValidator<String>? validator;
+  final bool enabled;
+  final int minLines;
+  final int? maxLines;
+  final TextInputType keyboardType;
+  final TextInputAction textInputAction;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: controller,
+    initialValue: initialValue,
+    focusNode: focusNode,
+    onChanged: onChanged,
+    onFieldSubmitted: onSubmitted,
+    validator: validator,
+    enabled: enabled,
+    minLines: minLines,
+    maxLines: maxLines,
+    keyboardType: keyboardType,
+    textInputAction: textInputAction,
+    textAlignVertical: TextAlignVertical.top,
+    style: TextStyle(
+      fontSize: context.trAdaptive.text * 15,
+      color: enabled ? context.ui.ink : context.ui.muted,
+    ),
+    decoration: InputDecoration(
+      alignLabelWithHint: true,
+      label: labelWidget,
+      labelText: labelWidget == null ? label : null,
+      hint: hintWidget,
+      hintText: hintWidget == null ? hint : null,
+      error: errorWidget,
+      errorText: errorWidget == null ? error : null,
+      contentPadding: EdgeInsets.all(context.trAdaptive.space(15)),
+    ),
+  );
+}
+
 /// The clear affordance follows programmatic edits as well as typed input.
 class TrSearchField extends StatelessWidget {
   const TrSearchField({

@@ -16,6 +16,7 @@ export 'src/password_field.dart';
 export 'src/row.dart';
 export 'src/theme.dart';
 export 'src/text.dart';
+export 'src/long_text.dart';
 export 'src/buttons.dart';
 export 'src/fields.dart';
 export 'src/choices.dart';

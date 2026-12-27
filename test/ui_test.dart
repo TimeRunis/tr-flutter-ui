@@ -994,6 +994,66 @@ void main() {
       const Color(0xff202020),
     );
   });
+  testWidgets('TrLongText indents paragraphs and customizes text and spacing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const TrAdaptiveScope(
+          textScale: 1,
+          spacingScale: 1,
+          child: TrLongText(
+            '  第一段   文本\n\n\t　第二段',
+            fontSize: 20,
+            paragraphSpacing: 18,
+          ),
+        ),
+      ),
+    );
+
+    final first = tester.widget<Text>(find.text('　　第一段   文本'));
+    expect(first.style?.fontSize, 20);
+    expect(find.text('　　第二段'), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('tr-long-text-gap-1'))).height,
+      18,
+    );
+  });
+
+  testWidgets('TrLongText can disable paragraph indentation', (tester) async {
+    await tester.pumpWidget(
+      app(const TrLongText('第一段   文本\n  第二段', indentParagraphs: false)),
+    );
+
+    expect(find.text('第一段   文本'), findsOneWidget);
+    expect(find.text('  第二段'), findsOneWidget);
+    expect(find.text('　　第一段'), findsNothing);
+  });
+
+  testWidgets('TrLongTextField supports controlled multi-line input', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    String? changed;
+    await tester.pumpWidget(
+      app(
+        TrLongTextField(
+          controller: controller,
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.minLines, 5);
+    expect(field.maxLines, 8);
+    expect(field.keyboardType, TextInputType.multiline);
+    await tester.enterText(find.byType(TextField), '第一段\n第二段');
+    expect(controller.text, '第一段\n第二段');
+    expect(changed, '第一段\n第二段');
+  });
+
   testWidgets('TrMasonry can switch between lazy and eager item creation', (
     tester,
   ) async {

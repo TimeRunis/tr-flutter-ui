@@ -27,6 +27,8 @@ import 'demos/icon.dart';
 import 'demos/image.dart';
 import 'demos/input.dart';
 import 'demos/link.dart';
+import 'demos/long_text.dart';
+import 'demos/long_text_field.dart';
 import 'demos/login.dart';
 import 'demos/masonry.dart';
 import 'demos/menu.dart';
@@ -128,6 +130,42 @@ const entries = [
       "autoContrast · bool": "默认 true，自动选择对比色；设为 false 时继承外层文字颜色。",
     },
     TextDemo(),
+  ),
+  Entry(
+    'long_text',
+    '基础',
+    '长文本',
+    'TrLongText',
+    LucideIcons.alignLeft,
+    '用于说明和阅读型内容。支持段首缩进开关，并可分别调整字号和段落间距。',
+    {
+      'text · String': '必填，按换行拆分段落，空行会被忽略。',
+      'indentParagraphs · bool':
+          '默认 true，先去掉段首已有空白，再统一缩进两个全角空格；设为 false 时保留传入的原始缩进。',
+      'fontSize · double?': '可选，指定自适应前的字号；省略时继承外层文字字号。',
+      'paragraphSpacing · double': '段落间距基准值，默认 12，并随 TrAdaptiveScope 自适应。',
+      'style / color / background / autoContrast': '沿用 TrText 的文字样式和对比度设置。',
+      'textAlign · TextAlign?': '可选，设置所有段落的对齐方式。',
+    },
+    LongTextDemo(),
+  ),
+  Entry(
+    'long_text_field',
+    '表单',
+    '长文本输入框',
+    'TrLongTextField',
+    LucideIcons.notebookPen,
+    '适合输入说明、备注等多行内容，默认显示五行并支持内部滚动。',
+    {
+      'controller / initialValue': '可选，二者互斥；传入 controller 时由调用方释放。',
+      'minLines / maxLines':
+          '默认显示 5 行，最多扩展到 8 行；超出后在输入框内部滚动。maxLines 可设为 null。',
+      'hint / label / error': '可选的提示、标签和错误文本，也可使用对应 Widget 参数自定义。',
+      'onChanged / onSubmitted / validator': '输入变化、提交和表单校验回调。',
+      'enabled / focusNode': '可用状态和可选焦点控制。',
+      'keyboardType / textInputAction': '默认多行键盘和换行操作。',
+    },
+    LongTextFieldDemo(),
   ),
   Entry(
     'icon',

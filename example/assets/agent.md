@@ -24,6 +24,7 @@
 ## 文字、图标与布局
 
 - 常规界面文本优先使用 `TrText`，默认按最近的纯色背景选择对比色。位于按钮、菜单项或其他状态色容器内时，传 `autoContrast: false` 继承外层颜色。渐变、图片或自绘背景可传 `background`；显式 `color` 或 `style.color` 优先。
+- 阅读型长文本使用 `TrLongText`。每个非空行作为一个段落，默认首行缩进两个全角空格，可通过 `indentParagraphs` 关闭。自动缩进开启时会先清理段首已有空白，再应用统一缩进；关闭时保留源文本段首空白。段内连续空格保留。`fontSize` 和 `paragraphSpacing` 可分别调整字号与段间距，段间距会随 `TrAdaptiveScope` 的间距比例缩放。文字主题与对比度规则和 `TrText` 一致。
 - 使用 `TrIcon` 统一图标尺寸，默认 18px 并继承 `IconTheme` 颜色。`TrImage` 支持 `ImageProvider`，也有 `.asset`、`.network` 和 `.memory` 构造方式，统一图片裁切、圆角、加载占位和错误展示。
 - `TrColumn` 用于带统一间距的纵向排布，默认 `spacing` 为 12。`TrGrid` 按有限宽度、`minWidth`、`gap` 和 `maxColumns` 计算栅格列数。
 - `TrRow` 统一标题、副标题、首尾内容、内边距和最小行高。信息展示使用 `TrRow`，菜单选项使用 `TrMenuRow`。`TrDivider` 默认水平内缩 16px，线条上下分别留 16px，可调 `horizontalInset` 与 `spacing`。
@@ -44,7 +45,7 @@
 ## 操作、表单与选择
 
 - 主操作使用 `TrButton('保存', onPressed: save, loading: busy)`。样式为 `TrButtonStyle.primary`、`secondary`、`ghost` 或 `danger`，可传 `foregroundColor`、`compact` 和 `labelWidget`。加载中会禁用重复提交。工具栏操作使用带无障碍提示的 `TrToolButton`；文字导航用 `TrLink`，路由和 URL 打开由应用处理。
-- `TrInput` 支持 Form 校验、多行输入、键盘动作和自定义提示、标签及错误 Widget。`controller` 与 `initialValue` 二选一。`TrSearchField`、`TrPasswordField` 使用必传 controller，由创建方释放。搜索字段可响应程序化 controller 更新，并提供清空操作。候选输入用 `TrAutocomplete<T>`，按需传 `fieldViewBuilder` 或 `optionsViewBuilder`。
+- `TrInput` 支持 Form 校验、多行输入、键盘动作和自定义提示、标签及错误 Widget。`TrLongTextField` 提供适合长内容的多行输入区，默认最少 5 行、最多 8 行，超出后在字段内滚动。两者的 `controller` 与 `initialValue` 二选一。`TrSearchField`、`TrPasswordField` 使用必传 controller，由创建方释放。搜索字段可响应程序化 controller 更新，并提供清空操作。候选输入用 `TrAutocomplete<T>`，按需传 `fieldViewBuilder` 或 `optionsViewBuilder`。
 - 即时开关用 `TrSwitch`，独立勾选用 `TrCheckbox`，单选用 `TrRadioGroup<T>` 或 `TrSelect<T>`，多选用 `TrMultiSelect<T>`。`TrSelect` 与 `TrMultiSelect` 的 `options` 都是 `Map<T, String>`，多选值是 `Set<T>`。多选可用 `maxSelected` 限制数量。
 - 数值输入可用 `TrStepper`、`TrSlider`、`TrRangeSlider` 和 `TrRating`。`TrRating` 将 `onChanged` 设为 null 可只读。颜色编辑器 `TrColorPicker` 使用 `HSVColor`。
 - `TrDatePicker`、`TrTimePicker`、`TrDateRangePicker` 都是受控组件，确认后才通过 `onChanged` 返回值，取消不更改外部状态。时间和日期的本地化取决于应用配置。应用负责时区、存储与日期业务规则。

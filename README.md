@@ -42,6 +42,16 @@ TrAdaptiveScope(
 
 省略 `textScale` 时，文字仍然响应屏幕宽度。自定义 Widget 的内部尺寸由 Widget 自身与调用方控制。
 
+`TrLongText` 默认按 `2em` 为每个段落的首行留出缩进宽度，宽度随最终字号和系统文字缩放变化。可用 `indentEm` 调整宽度，用 `indentText` 在缩进区开头显示可选字符。字符不会决定缩进宽度，超出预留区域时会裁剪。
+
+```dart
+const TrLongText(
+  '每个非空行会作为一个段落。\n首行缩进宽度不依赖空格字形。',
+  indentEm: 2,
+  indentText: '›',
+)
+```
+
 桌面组件沿用同一套主题与圆角。窗口拖动和系统按钮通过回调连接宿主的窗口管理接口。系统托盘通过 tray_manager 支持 Windows、macOS 和 Linux，浏览器示例使用页面内预览组件。
 
 信息行使用 TrRow，即可统一标题、副标题、前后控件和行高：
@@ -71,7 +81,7 @@ dependencies:
   tr_flutter_ui:
     git:
       url: https://github.com/TimeRunis/tr-flutter-ui.git
-      ref: main
+      ref: v0.1.4
 
 flutter:
   uses-material-design: true

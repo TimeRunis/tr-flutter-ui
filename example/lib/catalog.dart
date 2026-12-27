@@ -128,6 +128,8 @@ const entries = [
       "textAlign / maxLines / overflow": "与 Text 同名参数一致。",
       "semanticsLabel · String?": "可选的语义标签。",
       "autoContrast · bool": "默认 true，自动选择对比色；设为 false 时继承外层文字颜色。",
+      "firstLineIndentEm / firstLineIndentText":
+          "可选的 em 首行缩进和缩进字符，缩进字符显示在预留宽度内。",
     },
     TextDemo(),
   ),
@@ -137,13 +139,14 @@ const entries = [
     '长文本',
     'TrLongText',
     LucideIcons.alignLeft,
-    '用于说明和阅读型内容。支持段首缩进开关、自定义缩进字符，并可分别调整字号和段落间距。',
+    '用于说明和阅读型内容。支持按 em 设置段首缩进宽度、自定义缩进字符，并可分别调整字号和段落间距。',
     {
       'text · String': '必填，按换行拆分段落，空行会被忽略。',
       'indentParagraphs · bool':
-          '默认 true，先去掉段首已有空白，再应用 indentText；设为 false 时保留传入的原始缩进。',
+          '默认 true，先去掉段首已有空白，再按 indentEm 留出首行宽度；设为 false 时保留传入的原始缩进。',
+      'indentEm · double': '首行缩进宽度，单位为 em，默认 2，会随自适应字号和系统文字缩放变化。',
       'indentText · String':
-          '缩进前缀，默认两个全角空格。可传入目标设备可靠显示的字符串，例如两个半角空格或“··”；空字符串表示不添加缩进。',
+          '可选缩进字符，默认空字符串。字符显示在预留宽度起点，不决定缩进宽度，超出预留宽度时会裁剪。',
       'fontSize · double?': '可选，指定自适应前的字号；省略时继承外层文字字号。',
       'paragraphSpacing · double': '段落间距基准值，默认 12，并随 TrAdaptiveScope 自适应。',
       'style / color / background / autoContrast': '沿用 TrText 的文字样式和对比度设置。',

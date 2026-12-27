@@ -8,8 +8,9 @@ import 'text.dart';
 ///
 /// Each non-empty line in [text] is treated as one paragraph. Empty lines are
 /// ignored, and [paragraphSpacing] controls the gap between visible paragraphs.
-/// When indentation is enabled, existing leading whitespace is normalized to
-/// [indentText]. When disabled, source indentation is kept.
+/// When indentation is enabled, existing leading whitespace is normalized and
+/// each paragraph reserves [indentEm] font sizes before its first line. When
+/// disabled, source indentation is kept.
 /// Whitespace inside each paragraph remains unchanged.
 class TrLongText extends StatelessWidget {
   const TrLongText(
@@ -18,13 +19,14 @@ class TrLongText extends StatelessWidget {
     this.fontSize,
     this.paragraphSpacing = 12,
     this.indentParagraphs = true,
-    this.indentText = '\u3000\u3000',
+    this.indentEm = 2,
+    this.indentText = '',
     this.style,
     this.color,
     this.background,
     this.autoContrast = true,
     this.textAlign,
-  });
+  }) : assert(indentEm >= 0);
 
   /// Plain text. Newline-separated non-empty lines become paragraphs.
   final String text;
@@ -37,14 +39,19 @@ class TrLongText extends StatelessWidget {
   /// Gap between paragraphs before responsive spacing is applied.
   final double paragraphSpacing;
 
-  /// Whether to normalize and indent each paragraph using [indentText].
+  /// Whether to normalize and indent each paragraph.
   final bool indentParagraphs;
 
-  /// Text prepended to each paragraph when [indentParagraphs] is true.
+  /// Width of the first-line indentation, measured in effective font sizes.
   ///
-  /// The default is two full-width spaces. Provide a string that renders
-  /// reliably with the fonts available on the target devices, such as ASCII
-  /// spaces or a visible marker. An empty string removes the indentation.
+  /// The default is two font sizes and follows responsive and system text
+  /// scaling.
+  final double indentEm;
+
+  /// Optional text drawn at the start of the reserved [indentEm] width.
+  ///
+  /// This text does not determine the indentation width and is clipped if it
+  /// is wider than the reserved area. An empty string leaves the area blank.
   final String indentText;
 
   /// Additional text styling, merged with the surrounding text style.
@@ -85,11 +92,13 @@ class TrLongText extends StatelessWidget {
               height: context.trAdaptive.space(paragraphSpacing),
             ),
           TrText(
-            indentParagraphs ? '$indentText${paragraph.trimLeft()}' : paragraph,
+            indentParagraphs ? paragraph.trimLeft() : paragraph,
             style: paragraphStyle,
             color: color,
             background: background,
             autoContrast: autoContrast,
+            firstLineIndentEm: indentParagraphs ? indentEm : null,
+            firstLineIndentText: indentText,
             textAlign: textAlign,
           ),
         ],

@@ -1011,9 +1011,17 @@ void main() {
       ),
     );
 
-    final first = tester.widget<Text>(find.text('　　第一段   文本'));
-    expect(first.style?.fontSize, 20);
-    expect(find.text('　　第二段'), findsOneWidget);
+    final paragraphs = tester.widgetList<RichText>(find.byType(RichText));
+    final first = paragraphs.first;
+    final firstSpan = first.text as TextSpan;
+    expect(firstSpan.style?.fontSize, 20);
+    expect((firstSpan.children!.last as TextSpan).text, '第一段   文本');
+    final firstIndent = firstSpan.children!.first as WidgetSpan;
+    expect((firstIndent.child as SizedBox).width, 40);
+    expect(
+      ((paragraphs.last.text as TextSpan).children!.last as TextSpan).text,
+      '第二段',
+    );
     expect(
       tester.getSize(find.byKey(const ValueKey('tr-long-text-gap-1'))).height,
       18,
@@ -1037,8 +1045,16 @@ void main() {
       app(const TrLongText('  第一段\n\t第二段', indentText: '··')),
     );
 
-    expect(find.text('··第一段'), findsOneWidget);
-    expect(find.text('··第二段'), findsOneWidget);
+    final paragraphs = tester.widgetList<RichText>(find.byType(RichText));
+    final firstSpan = paragraphs.first.text as TextSpan;
+    final lastSpan = paragraphs.last.text as TextSpan;
+    expect(find.text('··'), findsNWidgets(2));
+    expect((firstSpan.children!.last as TextSpan).text, '第一段');
+    expect((lastSpan.children!.last as TextSpan).text, '第二段');
+    expect(
+      ((firstSpan.children!.first as WidgetSpan).child as SizedBox).width,
+      28,
+    );
   });
 
   testWidgets('TrLongTextField supports controlled multi-line input', (

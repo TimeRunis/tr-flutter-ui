@@ -1,6 +1,6 @@
 # TR Flutter UI 组件接入指南
 
-本指南对应仓库版本 `0.1.3`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
+本指南对应仓库版本 `0.1.4`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
 
 ## 开始前
 
@@ -13,7 +13,7 @@
     tr_flutter_ui:
       git:
         url: https://github.com/TimeRunis/tr-flutter-ui.git
-        ref: v0.1.3
+        ref: v0.1.4
   ```
 
 - 同级本地开发时可用 `path: ../tr-flutter-ui`。在应用目录运行 `flutter pub get`。更新依赖标签后应重新检查公开 API 与示例。
@@ -24,7 +24,7 @@
 ## 文字、图标与布局
 
 - 常规界面文本优先使用 `TrText`，默认按最近的纯色背景选择对比色。位于按钮、菜单项或其他状态色容器内时，传 `autoContrast: false` 继承外层颜色。渐变、图片或自绘背景可传 `background`；显式 `color` 或 `style.color` 优先。
-- 阅读型长文本使用 `TrLongText`。每个非空行作为一个段落，默认首行缩进两个全角空格，可通过 `indentParagraphs` 关闭。`indentText` 可自定义缩进前缀，默认是两个全角空格，可换成目标设备字体更稳定显示的字符串，例如两个半角空格或“··”；传空字符串不添加缩进。自动缩进开启时会先清理段首已有空白，再应用统一前缀；关闭时保留源文本段首空白。段内连续空格保留。`fontSize` 和 `paragraphSpacing` 可分别调整字号与段间距，段间距会随 `TrAdaptiveScope` 的间距比例缩放。文字主题与对比度规则和 `TrText` 一致。
+- 阅读型长文本使用 `TrLongText`。每个非空行作为一个段落，默认首行缩进 `2em`，宽度基于最终字号计算，不依赖空格字形；`indentEm` 可自定义宽度，`indentParagraphs` 可关闭缩进。`indentText` 可选地在预留缩进区开头显示自定义字符，不影响缩进宽度，超出预留区时会裁剪。自动缩进开启时会先清理段首已有空白；关闭时保留源文本段首空白。段内连续空格保留。`fontSize` 和 `paragraphSpacing` 可分别调整字号与段间距，段间距会随 `TrAdaptiveScope` 的间距比例缩放。文字主题与对比度规则和 `TrText` 一致。
 - 使用 `TrIcon` 统一图标尺寸，默认 18px 并继承 `IconTheme` 颜色。`TrImage` 支持 `ImageProvider`，也有 `.asset`、`.network` 和 `.memory` 构造方式，统一图片裁切、圆角、加载占位和错误展示。
 - `TrColumn` 用于带统一间距的纵向排布，默认 `spacing` 为 12。`TrGrid` 按有限宽度、`minWidth`、`gap` 和 `maxColumns` 计算栅格列数。
 - `TrRow` 统一标题、副标题、首尾内容、内边距和最小行高。信息展示使用 `TrRow`，菜单选项使用 `TrMenuRow`。`TrDivider` 默认水平内缩 16px，线条上下分别留 16px，可调 `horizontalInset` 与 `spacing`。

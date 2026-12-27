@@ -21,6 +21,8 @@ class TrText extends StatelessWidget {
     this.color,
     this.background,
     this.autoContrast = true,
+    this.firstLineIndentEm,
+    this.firstLineIndentText = '',
     this.strutStyle,
     this.textAlign,
     this.textDirection,
@@ -33,13 +35,26 @@ class TrText extends StatelessWidget {
     this.textWidthBasis,
     this.textHeightBehavior,
     this.selectionColor,
-  });
+  }) : assert(firstLineIndentEm == null || firstLineIndentEm >= 0);
 
   final String text;
   final TextStyle? style;
   final Color? color;
   final Color? background;
   final bool autoContrast;
+
+  /// Width reserved before the first line, measured in effective font sizes.
+  ///
+  /// This uses a layout width instead of whitespace glyph metrics, so it is
+  /// consistent across fonts and platforms. [firstLineIndentText] is drawn
+  /// inside the reserved width.
+  final double? firstLineIndentEm;
+
+  /// Optional text drawn at the start of [firstLineIndentEm].
+  ///
+  /// The text does not determine the reserved width and is clipped if it is
+  /// wider than that area.
+  final String firstLineIndentText;
   final StrutStyle? strutStyle;
   final TextAlign? textAlign;
   final TextDirection? textDirection;
@@ -75,11 +90,59 @@ class TrText extends StatelessWidget {
     final responsiveStyle = fontSize == null
         ? effectiveStyle
         : effectiveStyle.copyWith(fontSize: context.trAdaptive.text * fontSize);
+    final indentEm = firstLineIndentEm;
+    final textStyle = ink == null
+        ? responsiveStyle
+        : responsiveStyle.copyWith(color: ink);
+    if (indentEm != null && indentEm > 0) {
+      final direction = textDirection ?? Directionality.of(context);
+      final scaler = textScaler ?? MediaQuery.textScalerOf(context);
+      final effectiveFontSize = scaler.scale(responsiveStyle.fontSize ?? 14);
+      return Text.rich(
+        TextSpan(
+          children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: SizedBox(
+                width: effectiveFontSize * indentEm,
+                child: firstLineIndentText.isEmpty
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          firstLineIndentText,
+                          style: textStyle,
+                          textDirection: direction,
+                          locale: locale,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.clip,
+                          textScaler: textScaler,
+                        ),
+                      ),
+              ),
+            ),
+            TextSpan(text: text),
+          ],
+        ),
+        style: textStyle,
+        strutStyle: strutStyle,
+        textAlign: textAlign,
+        textDirection: direction,
+        locale: locale,
+        maxLines: maxLines,
+        overflow: overflow,
+        softWrap: softWrap,
+        textScaler: textScaler,
+        semanticsLabel: semanticsLabel,
+        textWidthBasis: textWidthBasis,
+        textHeightBehavior: textHeightBehavior,
+        selectionColor: selectionColor,
+      );
+    }
     return Text(
       text,
-      style: ink == null
-          ? responsiveStyle
-          : responsiveStyle.copyWith(color: ink),
+      style: textStyle,
       strutStyle: strutStyle,
       textAlign: textAlign,
       textDirection: textDirection,

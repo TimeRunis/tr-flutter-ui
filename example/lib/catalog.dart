@@ -169,8 +169,9 @@ const entries = [
       'paragraphSpacing · double': '段落间距，默认 12。',
       'indentParagraphs / indentEm / indentText': '控制段落首行缩进、宽度和可选缩进字符。',
       'initialPage · int': '首次显示页码，默认 1。',
+      'controller · TrLongTextPagerController?': '可选外部控制器，提供当前页、总页数、jumpToPage、nextPage 和 previousPage。首次布局前 pageCount 为 0。由调用方创建的控制器也由调用方释放。',
       'onPageChanged · ValueChanged<int>?': '翻页后的回调。',
-      'paginationBuilder': '可选的页码栏构建器，默认使用 TrPagination。',
+      'paginationBuilder': '可选页码栏构建器。省略时使用默认 TrPagination，它仅作为一种默认控制方式。',
       'style / color / background / autoContrast / textAlign':
           '控制正文文字样式、显式颜色、自动对比背景和对齐方式。',
       'layout': '需要有限宽度和高度。放入 Expanded 可使用剩余正文空间。',

@@ -10,7 +10,7 @@
 
 ## 组件目录
 
-文档站包含 67 组 UI 组件。每组均有可交互预览、可复制 Dart 源码和参数说明。顶部工具栏的调色板可以临时修改示例站强调色，方便检查不同颜色下的文本和图标对比度。
+文档站包含 67 组 UI 组件。每组均有可交互预览、可复制 Dart 源码和参数说明。顶部工具栏的调色板可以临时修改示例站背景色和强调色，方便检查不同颜色下的文本和图标对比度。
 
 默认根据窗口逻辑宽度协调组件、文字与留白尺寸。应用不需要额外配置。可用 `TrAdaptiveScope` 在页面或局部固定其中任意比例，组件原有的尺寸参数仍然可用。
 
@@ -57,7 +57,7 @@ const TrLongText(
 
 ### 分页阅读
 
-`TrLongText` 负责段落、缩进、字号、行高和间距。`TrLongTextPager` 独立负责测量分页、页码状态和续段缩进，默认使用已有的 `TrPagination`，也可传 `paginationBuilder` 定制页码栏。
+`TrLongText` 负责段落、缩进、字号、行高和间距。`TrLongTextPager` 独立负责测量分页与续段缩进。默认页码栏使用已有的 `TrPagination`，它只是一种默认控制方式。传入 `TrLongTextPagerController` 后，外部可以读取页码与总页数，并通过 `jumpToPage`、`nextPage` 和 `previousPage` 控制翻页，也可以用 `paginationBuilder` 接入自己的分页 UI。首次布局完成前控制器的 `pageCount` 为 0，一个控制器只能连接一个分页器。
 
 把分页组件放在有界宽高的正文区域中。如下方有描述行，用 `Expanded` 让它使用上下内容之外的剩余高度：
 
@@ -78,9 +78,9 @@ TrColumn(
 )
 ```
 
-`TrLongTextPager` 根据实际正文宽高和 Flutter 文字缩放自动重排。页码栏默认使用 `TrPagination`，可用 `onPageChanged` 得知页码变化。[长文本分页示例](example/lib/demos/long_text_pager.dart) 可以编辑正文并调整阅读区高度、字号、行高与段落间距。
+`TrLongTextPager` 根据实际正文宽高和 Flutter 文字缩放自动重排。可用 `onPageChanged` 得知页码变化。传入外部控制器时，由调用方负责释放。[长文本分页示例](example/lib/demos/long_text_pager.dart) 可以编辑正文并调整阅读区高度、字号、行高与段落间距，也展示外部控制器和自定义分页栏。
 
-桌面组件沿用同一套主题与圆角。窗口拖动和系统按钮通过回调连接宿主的窗口管理接口。系统托盘通过 tray_manager 支持 Windows、macOS 和 Linux，浏览器示例使用页面内预览组件。
+`TrText` 与自动前景色会在白色和深色文字之间选择 WCAG 对比度较高者，因此前景色由具体颜色值决定。示例站调色器显示两种前景色的实时对比度。文本 AA 比值参照 [WCAG 2.2 SC 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)，图形对象比值参照 [SC 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast)。桌面组件沿用同一套主题与圆角。窗口拖动和系统按钮通过回调连接宿主的窗口管理接口。系统托盘通过 tray_manager 支持 Windows、macOS 和 Linux，浏览器示例使用页面内预览组件。
 
 信息行使用 TrRow，即可统一标题、副标题、前后控件和行高：
 
@@ -115,7 +115,7 @@ flutter:
   uses-material-design: true
 ```
 
-需要固定版本时，可将 `ref` 换成具体的提交哈希。当前版本为 `v0.1.5`，包含 `TrLongText.lineHeight` 与独立的 `TrLongTextPager`。以下示例假设两个项目目录同级。
+需要固定版本时，可将 `ref` 换成具体的提交哈希。当前版本为 `v0.1.5`，包含 `TrLongText.lineHeight` 与独立的 `TrLongTextPager`。新加入的 `TrLongTextPagerController` 目前在仓库源码中，尚未包含于 `v0.1.5`。以下示例假设两个项目目录同级。
 
 ```yaml
   tr_flutter_ui:

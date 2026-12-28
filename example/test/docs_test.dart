@@ -146,30 +146,44 @@ void main() {
     },
   );
 
-  testWidgets('Global color setting updates and resets the preview accent', (
-    tester,
-  ) async {
-    setSize(tester, 1280);
-    await tester.pumpWidget(const DocsApp());
-    await tester.pumpAndSettle();
-    final before = tester.element(find.byType(DocsShell)).accent;
+  testWidgets(
+    'Global color setting updates and resets the preview background',
+    (tester) async {
+      setSize(tester, 1280);
+      await tester.pumpWidget(const DocsApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('个性化颜色'));
+      await tester.pumpAndSettle();
+      final plane = find.bySemanticsLabel('饱和度与明度');
+      expect(plane, findsOneWidget);
+      final size = tester.getSize(plane);
+      await tester.tapAt(tester.getTopLeft(plane) + Offset(size.width * .8, 8));
+      await tester.pumpAndSettle();
+      expect(
+        tester.element(find.byType(DocsShell)).ui.canvas,
+        isNot(const TrPalette(false).canvas),
+      );
 
-    await tester.tap(find.byTooltip('个性化颜色'));
-    await tester.pumpAndSettle();
-    final plane = find.bySemanticsLabel('饱和度与明度');
-    expect(plane, findsOneWidget);
-    final size = tester.getSize(plane);
-    await tester.tapAt(tester.getTopLeft(plane) + Offset(size.width * .8, 8));
-    await tester.pumpAndSettle();
-    expect(tester.element(find.byType(DocsShell)).accent, isNot(before));
+      await tester.tapAt(tester.getTopLeft(plane) + const Offset(4, 4));
+      await tester.pumpAndSettle();
+      final sampleFinder = find.text('TrText 会根据此背景自动选择文字对比色');
+      final sampleText = tester.widget<Text>(sampleFinder);
+      final sampleBox = tester.widget<DecoratedBox>(
+        find
+            .ancestor(of: sampleFinder, matching: find.byType(DecoratedBox))
+            .first,
+      );
+      final sampleColor = (sampleBox.decoration as BoxDecoration).color!;
+      expect(sampleText.style?.color, readableOn(sampleColor));
 
-    await tester.tap(find.text('恢复默认'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.element(find.byType(DocsShell)).accent,
-      const TrPalette(false).ink,
-    );
-  });
+      await tester.tap(find.text('恢复默认'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.element(find.byType(DocsShell)).accent,
+        const TrPalette(false).ink,
+      );
+    },
+  );
 
   testWidgets(
     'Shortcut searches class names, opens result and resets example',

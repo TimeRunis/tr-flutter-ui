@@ -6,16 +6,82 @@ import 'long_text.dart';
 import 'navigation.dart';
 import 'text.dart';
 
+/// Controls the current page of a [TrLongTextPager].
+///
+/// The default pagination bar is one way to navigate. Applications can use
+/// this controller to build their own controls and observe the measured page
+/// count. [pageCount] is zero until the first layout. Create it outside the
+/// pager, attach it to only one pager at a time, and dispose it when finished.
+class TrLongTextPagerController extends ChangeNotifier {
+  TrLongTextPagerController({int initialPage = 1})
+    : assert(initialPage >= 1),
+      _page = initialPage;
+
+  int _page;
+  int _pageCount = 0;
+  void Function(int page)? _onPageRequested;
+
+  /// Current one-based page. Before layout, this is the requested page.
+  int get page => _page;
+
+  /// Number of measured pages, or zero before the first layout.
+  int get pageCount => _pageCount;
+
+  /// Whether this controller is attached to a pager.
+  bool get hasClients => _onPageRequested != null;
+
+  /// Requests a page. Requests are clamped to the measured range after layout.
+  void jumpToPage(int page) {
+    if (page < 1) return;
+    final onPageRequested = _onPageRequested;
+    if (onPageRequested != null) {
+      onPageRequested(page);
+    } else if (_page != page) {
+      _page = page;
+      notifyListeners();
+    }
+  }
+
+  /// Requests the next page.
+  void nextPage() => jumpToPage(_page + 1);
+
+  /// Requests the previous page.
+  void previousPage() => jumpToPage(_page - 1);
+
+  void _attach(void Function(int page) onPageRequested) {
+    if (_onPageRequested != null) {
+      throw StateError(
+        'A TrLongTextPagerController can control one pager at a time.',
+      );
+    }
+    _onPageRequested = onPageRequested;
+  }
+
+  void _detach() {
+    _onPageRequested = null;
+    _pageCount = 0;
+  }
+
+  void _update({required int page, required int pageCount}) {
+    if (_page == page && _pageCount == pageCount) return;
+    _page = page;
+    _pageCount = pageCount;
+    notifyListeners();
+  }
+}
+
 /// Displays a long document in measured pages with a [TrPagination] control.
 ///
 /// Give this widget bounded width and height, for example as the expanded
 /// middle section of a reader between its own header and footer. Page breaks
 /// follow [TrLongText]'s paragraph, indentation, font, line-height and spacing
-/// rules. Pagination state belongs to this widget.
+/// rules. Pagination state belongs to this widget unless a controller is
+/// supplied.
 class TrLongTextPager extends StatefulWidget {
   const TrLongTextPager({
     super.key,
     required this.text,
+    this.controller,
     this.fontSize,
     this.lineHeight,
     this.paragraphSpacing = 12,
@@ -37,6 +103,11 @@ class TrLongTextPager extends StatefulWidget {
 
   /// The complete source document. Each non-empty line is a paragraph.
   final String text;
+
+  /// Optional controller for page navigation and state observation.
+  ///
+  /// When omitted, the widget owns an internal controller.
+  final TrLongTextPagerController? controller;
 
   /// Base font size before responsive and accessibility scaling.
   final double? fontSize;
@@ -71,7 +142,7 @@ class TrLongTextPager extends StatefulWidget {
   /// Text alignment for each paragraph.
   final TextAlign? textAlign;
 
-  /// Page selected on first layout.
+  /// Page selected on first layout when [controller] is omitted.
   final int initialPage;
 
   /// Called after the user selects another page.
@@ -91,22 +162,50 @@ class TrLongTextPager extends StatefulWidget {
 }
 
 class _TrLongTextPagerState extends State<TrLongTextPager> {
-  late int _page;
-  late final ValueNotifier<int> _pageCount;
+  late TrLongTextPagerController _controller;
+  late bool _ownsController;
   Object? _layoutKey;
   List<_TextPage>? _pages;
 
   @override
   void initState() {
     super.initState();
-    _page = widget.initialPage;
-    _pageCount = ValueNotifier(1);
+    _useController(widget.controller);
+  }
+
+  void _useController(TrLongTextPagerController? controller) {
+    _ownsController = controller == null;
+    _controller =
+        controller ??
+        TrLongTextPagerController(initialPage: widget.initialPage);
+    _controller._attach(_requestPage);
+  }
+
+  @override
+  void didUpdateWidget(covariant TrLongTextPager oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      _controller._detach();
+      if (_ownsController) _controller.dispose();
+      _layoutKey = null;
+      _pages = null;
+      _useController(widget.controller);
+    }
   }
 
   @override
   void dispose() {
-    _pageCount.dispose();
+    _controller._detach();
+    if (_ownsController) _controller.dispose();
     super.dispose();
+  }
+
+  void _requestPage(int next) {
+    final pageCount = _controller.pageCount;
+    final page = pageCount > 0 ? next.clamp(1, pageCount) : next;
+    if (page == _controller.page) return;
+    setState(() => _controller._update(page: page, pageCount: pageCount));
+    widget.onPageChanged?.call(page);
   }
 
   @override
@@ -135,16 +234,12 @@ class _TrLongTextPagerState extends State<TrLongTextPager> {
               'TrLongTextPager needs finite width and height.',
             );
             final pages = _pagesFor(context, constraints);
-            final page = _page.clamp(1, pages.length);
-            if (page != _page) {
+            final page = _controller.page.clamp(1, pages.length);
+            if (page != _controller.page ||
+                _controller.pageCount != pages.length) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && _page != page) setState(() => _page = page);
-              });
-            }
-            if (_pageCount.value != pages.length) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && _pageCount.value != pages.length) {
-                  _pageCount.value = pages.length;
+                if (mounted) {
+                  _controller._update(page: page, pageCount: pages.length);
                 }
               });
             }
@@ -153,26 +248,23 @@ class _TrLongTextPagerState extends State<TrLongTextPager> {
           },
         ),
       ),
-      ValueListenableBuilder<int>(
-        valueListenable: _pageCount,
-        builder: (context, pageCount, _) {
-          final page = _page.clamp(1, pageCount);
-          void changePage(int next) {
-            if (next == page || next < 1 || next > pageCount) return;
-            setState(() => _page = next);
-            widget.onPageChanged?.call(next);
-          }
+      AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final pageCount = _controller.pageCount;
+          final visiblePageCount = pageCount == 0 ? 1 : pageCount;
+          final page = _controller.page.clamp(1, visiblePageCount);
 
           return widget.paginationBuilder?.call(
                 context,
                 page,
-                pageCount,
-                changePage,
+                visiblePageCount,
+                _requestPage,
               ) ??
               TrPagination(
                 page: page,
-                pageCount: pageCount,
-                onChanged: changePage,
+                pageCount: visiblePageCount,
+                onChanged: _requestPage,
               );
         },
       ),

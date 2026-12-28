@@ -51,18 +51,30 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(TrLongTextPager), findsOneWidget);
-    var pagination = tester.widget<TrPagination>(find.byType(TrPagination));
-    expect(pagination.pageCount, greaterThan(1));
+    int pageCount() => int.parse(
+      tester
+          .widget<TrText>(find.byKey(const ValueKey('long-text-pager-count')))
+          .text
+          .split('/')
+          .last
+          .trim(),
+    );
+
+    expect(pageCount(), greaterThan(1));
     await tester.tap(find.byTooltip('下一页'));
     await tester.pumpAndSettle();
-    pagination = tester.widget<TrPagination>(find.byType(TrPagination));
-    expect(pagination.page, 2);
+    expect(
+      tester
+          .widget<TrText>(find.byKey(const ValueKey('long-text-pager-count')))
+          .text,
+      startsWith('2 / '),
+    );
     expect(find.text('下方描述行 · 第 2 页'), findsOneWidget);
+    final oldPageCount = pageCount();
     final controls = tester.widgetList<TrSlider>(find.byType(TrSlider));
     controls.first.onChanged!(420);
     await tester.pumpAndSettle();
-    pagination = tester.widget<TrPagination>(find.byType(TrPagination));
-    expect(pagination.pageCount, lessThanOrEqualTo(2));
+    expect(pageCount(), lessThanOrEqualTo(oldPageCount));
     final input = find.descendant(
       of: find.byType(TrLongTextField),
       matching: find.byType(TextField),

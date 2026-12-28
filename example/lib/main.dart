@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,10 +20,13 @@ class DocsApp extends StatefulWidget {
 class _DocsAppState extends State<DocsApp> {
   late final _router = _DocsRouter(
     (dark) => setState(() => _mode = dark ? ThemeMode.dark : ThemeMode.light),
-    (color) => setState(() => _primaryColor = color),
+    (color) => setState(() => _backgroundColor = color),
+    () => _mode == ThemeMode.dark
+        ? const TrPalette(true).canvas
+        : const TrPalette(false).canvas,
   );
   ThemeMode _mode = ThemeMode.light;
-  Color? _primaryColor;
+  Color? _backgroundColor;
   @override
   void dispose() {
     _router.dispose();
@@ -32,8 +37,12 @@ class _DocsAppState extends State<DocsApp> {
   Widget build(BuildContext context) => MaterialApp.router(
     title: 'TR Flutter UI',
     debugShowCheckedModeBanner: false,
-    theme: trTheme(primary: _primaryColor),
-    darkTheme: trTheme(dark: true, primary: _primaryColor),
+    theme: trTheme(background: _backgroundColor, primary: _backgroundColor),
+    darkTheme: trTheme(
+      dark: true,
+      background: _backgroundColor,
+      primary: _backgroundColor,
+    ),
     themeMode: _mode,
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     supportedLocales: const [Locale('zh', 'CN')],
@@ -59,9 +68,10 @@ class _Parser extends RouteInformationParser<String> {
 
 class _DocsRouter extends RouterDelegate<String>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<String> {
-  _DocsRouter(this.setDark, this.setPrimary);
+  _DocsRouter(this.setDark, this.setColor, this.defaultBackground);
   final ValueChanged<bool> setDark;
-  final ValueChanged<Color?> setPrimary;
+  final ValueChanged<Color?> setColor;
+  final Color Function() defaultBackground;
   @override
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   @override
@@ -87,7 +97,8 @@ class _DocsRouter extends RouterDelegate<String>
           id: currentConfiguration,
           go: go,
           setDark: setDark,
-          setPrimary: setPrimary,
+          setColor: setColor,
+          defaultBackground: defaultBackground,
         ),
       ),
     ],
@@ -101,12 +112,14 @@ class DocsShell extends StatefulWidget {
     required this.id,
     required this.go,
     required this.setDark,
-    required this.setPrimary,
+    required this.setColor,
+    required this.defaultBackground,
   });
   final String id;
   final ValueChanged<String> go;
   final ValueChanged<bool> setDark;
-  final ValueChanged<Color?> setPrimary;
+  final ValueChanged<Color?> setColor;
+  final Color Function() defaultBackground;
   @override
   State<DocsShell> createState() => _DocsShellState();
 }
@@ -265,9 +278,9 @@ class _DocsShellState extends State<DocsShell> {
                               () => showDialog<void>(
                                 context: context,
                                 builder: (_) => _ThemeColorDialog(
-                                  initialColor: context.accent,
-                                  defaultColor: context.ui.ink,
-                                  onChanged: widget.setPrimary,
+                                  initialColor: context.ui.canvas,
+                                  onChanged: widget.setColor,
+                                  defaultColor: widget.defaultBackground(),
                                 ),
                               ),
                               size: 18,
@@ -362,6 +375,14 @@ class _ThemeColorDialogState extends State<_ThemeColorDialog> {
   String _hex(Color color) =>
       '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
 
+  double _contrastRatio(Color first, Color second) {
+    final firstLuminance = first.computeLuminance();
+    final secondLuminance = second.computeLuminance();
+    final lighter = math.max(firstLuminance, secondLuminance);
+    final darker = math.min(firstLuminance, secondLuminance);
+    return (lighter + .05) / (darker + .05);
+  }
+
   void _update(HSVColor color) {
     setState(() => _color = color);
     widget.onChanged(color.toColor());
@@ -407,7 +428,7 @@ class _ThemeColorDialogState extends State<_ThemeColorDialog> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const TrText(
-                        '选择主题强调色，按钮、选中状态和强调图标会即时更新。',
+                        '选择主题背景色，文字、图标、按钮和选中状态会即时适配。',
                         style: TextStyle(fontSize: 13),
                       ),
                       TrColorPicker(value: _color, onChanged: _update),
@@ -421,6 +442,12 @@ class _ThemeColorDialogState extends State<_ThemeColorDialog> {
                           ),
                           TrBadge(8, backgroundColor: sample),
                         ],
+                      ),
+                      TrText(
+                        'WCAG 对比度  深色 ${_contrastRatio(const Color(0xff202020), sample).toStringAsFixed(2)}:1'
+                        '  ·  白色 ${_contrastRatio(Colors.white, sample).toStringAsFixed(2)}:1'
+                        '  ·  文字 AA 4.5:1，图形 3:1',
+                        style: const TextStyle(fontSize: 12),
                       ),
                       DecoratedBox(
                         decoration: BoxDecoration(

@@ -25,11 +25,15 @@ void main() {
       expect(ratio >= 4.5 || ratio <= 1 / 4.5, isTrue);
     }
   });
-  test('Readable ink prefers white on saturated mid-tone fills', () {
+  test('Readable ink chooses the higher WCAG contrast foreground', () {
     expect(readableOn(const Color(0xff1478e8)), Colors.white);
     expect(readableOn(const Color(0xffe53935)), Colors.white);
     expect(readableOn(const Color(0xff3b9cff)), const Color(0xff202020));
     expect(readableOn(const Color(0xffffde72)), const Color(0xff202020));
+    expect(readableOn(const Color(0xff23735e)), Colors.white);
+    expect(readableOn(const Color(0xff00b2ff)), const Color(0xff202020));
+    expect(readableOn(const Color(0xff666666)), Colors.white);
+    expect(readableOn(const Color(0xff8a8a8a)), const Color(0xff202020));
     for (final fill in [
       const Color(0xff1478e8),
       const Color(0xffe53935),
@@ -724,7 +728,7 @@ void main() {
     expect(button.style!.backgroundColor!.resolve({}), const Color(0xffffde72));
     expect(button.style!.foregroundColor!.resolve({}), const Color(0xff202020));
   });
-  testWidgets('Blue primary buttons automatically use white text', (
+  testWidgets('Blue primary buttons use the higher contrast text color', (
     tester,
   ) async {
     const blue = Color(0xff1478e8);

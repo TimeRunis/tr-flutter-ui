@@ -1,15 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Returns an ink color that stands out on [background].
 ///
-/// Saturated mid-tone fills such as brand blues and reds read better with
-/// white text even when black has a slightly higher contrast ratio, so prefer
-/// white whenever it retains at least 4:1 contrast. Light fills keep dark ink.
+/// Selects the better-contrasting of [Colors.white] and the framework's dark
+/// ink color using the WCAG relative-luminance contrast formula.
 Color readableOn(Color background) {
-  final l = background.computeLuminance();
-  if (l > .27) return const Color(0xff202020);
-  if (l > .2125) return Colors.black;
-  return Colors.white;
+  const darkInk = Color(0xff202020);
+  final luminance = background.computeLuminance();
+  double ratio(Color foreground) {
+    final foregroundLuminance = foreground.computeLuminance();
+    final lighter = math.max(luminance, foregroundLuminance);
+    final darker = math.min(luminance, foregroundLuminance);
+    return (lighter + .05) / (darker + .05);
+  }
+
+  return ratio(Colors.white) > ratio(darkInk) ? Colors.white : darkInk;
 }
 
 // Keep the chosen color for fills. On light or dark surfaces, adjust only

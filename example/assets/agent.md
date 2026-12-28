@@ -1,6 +1,6 @@
 # TR Flutter UI 组件接入指南
 
-本指南描述当前仓库源码。当前版本为 `0.1.5`，包含 `TrLongText.lineHeight` 和独立的 `TrLongTextPager`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
+本指南描述当前仓库源码。当前版本为 `0.1.5`，包含 `TrLongText.lineHeight` 和独立的 `TrLongTextPager`。新增的 `TrLongTextPagerController` 在当前仓库源码中，尚未包含于 `v0.1.5`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
 
 ## 开始前
 
@@ -19,14 +19,14 @@
 - 同级本地开发时可用 `path: ../tr-flutter-ui`。在应用目录运行 `flutter pub get`。更新依赖标签后应重新检查公开 API 与示例。
 - 使用 `import 'package:material_ui/material_ui.dart';` 和 `import 'package:tr_flutter_ui/tr_flutter_ui.dart';`。组件库入口也导出 `LucideIcons`。遇到符号冲突可导入为 `tr` 并写 `tr.TrButton`。应用只能依赖公开入口，避免引用组件库的 `lib/src` 或示例代码。
 - 在 `MaterialApp` 配置 `theme: trTheme()`、`darkTheme: trTheme(dark: true)` 和 `themeMode: ThemeMode.system`。可通过 `primary` 与 `background` 设置品牌强调色和画布色。日期与时间本地化还需配置 `GlobalMaterialLocalizations.delegates` 和 `supportedLocales`。
-- 文档站顶部工具栏的调色板可以临时设置强调色，所有预览会即时重建主题。它只保存在当前页面会话，适合检查 TrText、TrIcon、按钮和徽标在不同强调色下的对比度计算。
+- 文档站顶部工具栏的调色板可以临时设置页面背景色和强调色，所有预览会即时重建主题。它只保存在当前页面会话，适合检查 TrText、TrIcon、按钮和徽标在不同背景色下的对比度计算。
 - 大多数浮层需要有 `MaterialApp`、`Scaffold` 和可用的 `BuildContext`。滚动与布局控件需由父级提供有限宽度或高度，具体要求见下文。
 
 ## 文字、图标与布局
 
-- 常规界面文本优先使用 `TrText`，默认按最近的纯色背景选择对比色。位于按钮、菜单项或其他状态色容器内时，传 `autoContrast: false` 继承外层颜色。渐变、图片或自绘背景可传 `background`；显式 `color` 或 `style.color` 优先。
+- 常规界面文本优先使用 `TrText`，默认按最近的纯色背景计算 WCAG 相对亮度对比度，并在白色与 `#202020` 之间选择对比度较高者。颜色名称或色相本身不能决定前景色，例如 `#00B2FF` 上 `#202020` 文字对比度约为 `6.84:1`，白字约为 `2.38:1`；更深的蓝或绿色则可能适合白字。WCAG 2.2 普通字号文字 AA 最低为 4.5:1，图形对象最低为 3:1，分别见 [SC 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum) 和 [SC 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast)。位于按钮、菜单项或其他状态色容器内时，传 `autoContrast: false` 继承外层颜色。渐变、图片或自绘背景可传 `background`；显式 `color` 或 `style.color` 优先。
 - 阅读型内容使用 `TrLongText`。每个非空行作为一个段落，默认首行缩进 `2em`；`indentEm` 可自定义宽度，`indentParagraphs` 可关闭缩进。`indentText` 可选地在预留缩进区开头显示自定义字符，不影响缩进宽度，超出预留区时会裁剪。`fontSize`、`lineHeight` 和 `paragraphSpacing` 分别控制字号、行高倍数和段间距。组件只负责文本段落排版。
-- 分页阅读使用独立的 `TrLongTextPager`。它在有限宽高内按当前文字、字号、行高、自适应比例及系统文字缩放计算页数和切点，自动保持段落续接状态，页码状态由组件管理。页码栏默认复用 `TrPagination`，可用 `paginationBuilder` 替换，用 `onPageChanged` 观察翻页。推荐置于上下描述行之间的 `Expanded` 中，使其获得正文实际剩余空间。阅读内容的排版参数与 `TrLongText` 一致。
+- 分页阅读使用独立的 `TrLongTextPager`。它在有限宽高内按当前文字、字号、行高、自适应比例及系统文字缩放计算页数和切点，并自动保持段落续接状态。传入 `TrLongTextPagerController` 后，外部可读取 `page`、`pageCount`，并调用 `jumpToPage`、`nextPage` 或 `previousPage` 控制页面。首次布局完成前 `pageCount` 为 0。页码栏默认复用 `TrPagination`，它只是一种默认控制方式；`paginationBuilder` 可接入自定义分页 UI，`onPageChanged` 用于观察翻页。推荐置于上下描述行之间的 `Expanded` 中，使其获得正文实际剩余空间。阅读内容的排版参数与 `TrLongText` 一致。外部创建的控制器由调用方释放，一个控制器同时只用于一个分页器。
 - 使用 `TrIcon` 统一图标尺寸，默认 18px 并继承 `IconTheme` 颜色。`TrImage` 支持 `ImageProvider`，也有 `.asset`、`.network` 和 `.memory` 构造方式，统一图片裁切、圆角、加载占位和错误展示。
 - `TrColumn` 用于带统一间距的纵向排布，默认 `spacing` 为 12。`TrGrid` 按有限宽度、`minWidth`、`gap` 和 `maxColumns` 计算栅格列数。
 - `TrRow` 统一标题、副标题、首尾内容、内边距和最小行高。信息展示使用 `TrRow`，菜单选项使用 `TrMenuRow`。`TrDivider` 默认水平内缩 16px，线条上下分别留 16px，可调 `horizontalInset` 与 `spacing`。

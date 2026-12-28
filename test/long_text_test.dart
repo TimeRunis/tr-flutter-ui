@@ -79,6 +79,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'Pager controller exposes page state and drives custom controls',
+    (tester) async {
+      final controller = TrLongTextPagerController(initialPage: 2);
+      addTearDown(controller.dispose);
+      final changed = <int>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: trTheme(),
+          home: Scaffold(
+            body: SizedBox(
+              width: 252,
+              height: 170,
+              child: TrLongTextPager(
+                text: List.filled(12, '正文内容用于测试控制器对页码的读写。').join(),
+                fontSize: 15,
+                controller: controller,
+                onPageChanged: changed.add,
+                paginationBuilder: (context, page, pageCount, _) =>
+                    Text('$page / $pageCount'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(controller.hasClients, isTrue);
+      expect(controller.page, 2);
+      expect(controller.pageCount, greaterThan(1));
+      expect(find.text('2 / ${controller.pageCount}'), findsOneWidget);
+
+      controller.jumpToPage(controller.pageCount);
+      await tester.pumpAndSettle();
+      expect(controller.page, controller.pageCount);
+      expect(changed.last, controller.pageCount);
+
+      controller.previousPage();
+      await tester.pumpAndSettle();
+      expect(controller.page, controller.pageCount - 1);
+
+      controller.jumpToPage(controller.pageCount + 10);
+      await tester.pumpAndSettle();
+      expect(controller.page, controller.pageCount);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('A continuation page does not restart paragraph indentation', (
     tester,
   ) async {

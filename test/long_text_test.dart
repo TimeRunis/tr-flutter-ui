@@ -46,6 +46,8 @@ void main() {
     tester.view.physicalSize = const Size(300, 500);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final controller = TrLongTextPagerController();
+    addTearDown(controller.dispose);
     var changed = 0;
     await tester.pumpWidget(
       MaterialApp(
@@ -54,27 +56,51 @@ void main() {
           body: SizedBox(
             width: 252,
             height: 170,
-            child: TrLongTextPager(
-              text: List.filled(12, '正文内容用于测试实际分页和可用的阅读高度。').join(),
-              fontSize: 15,
-              lineHeight: 1.4,
-              onPageChanged: (page) => changed = page,
+            child: Column(
+              children: [
+                Expanded(
+                  child: TrLongTextPager(
+                    text: List.filled(12, '正文内容用于测试实际分页和可用的阅读高度。').join(),
+                    fontSize: 15,
+                    lineHeight: 1.4,
+                    controller: controller,
+                    onPageChanged: (page) => changed = page,
+                  ),
+                ),
+                AnimatedBuilder(
+                  animation: controller,
+                  builder: (context, _) {
+                    final pageCount = controller.pageCount;
+                    final visiblePageCount = pageCount == 0 ? 1 : pageCount;
+                    return TrPagination(
+                      page: controller.page.clamp(1, visiblePageCount),
+                      pageCount: visiblePageCount,
+                      onChanged: controller.jumpToPage,
+                    );
+                  },
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    var pager = tester.widget<TrPagination>(find.byType(TrPagination));
-    expect(pager.pageCount, greaterThan(1));
-    expect(pager.page, 1);
+    expect(controller.pageCount, greaterThan(1));
+    expect(controller.page, 1);
+    expect(
+      find.descendant(
+        of: find.byType(TrLongTextPager),
+        matching: find.byType(TrPagination),
+      ),
+      findsNothing,
+    );
     final bodyHeight = tester.getSize(find.byType(TrLongText)).height;
     final availableHeight = tester.getSize(find.byType(TrLongTextPager)).height;
-    expect(bodyHeight, lessThan(availableHeight));
+    expect(bodyHeight, availableHeight);
     await tester.tap(find.byTooltip('下一页'));
     await tester.pumpAndSettle();
-    pager = tester.widget<TrPagination>(find.byType(TrPagination));
-    expect(pager.page, 2);
+    expect(controller.page, 2);
     expect(changed, 2);
     expect(tester.takeException(), isNull);
   });
@@ -97,8 +123,17 @@ void main() {
                 fontSize: 15,
                 controller: controller,
                 onPageChanged: changed.add,
-                paginationBuilder: (context, page, pageCount, _) =>
-                    Text('$page / $pageCount'),
+                pagerBuilder: (context, page, pageCount, _, pageBuilder) =>
+                    Stack(
+                      children: [
+                        pageBuilder(context, page),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Text('$page / $pageCount'),
+                        ),
+                      ],
+                    ),
               ),
             ),
           ),
@@ -108,13 +143,23 @@ void main() {
 
       expect(controller.hasClients, isTrue);
       expect(controller.page, 2);
+      expect(controller.hasPreviousPage, isTrue);
       expect(controller.pageCount, greaterThan(1));
       expect(find.text('2 / ${controller.pageCount}'), findsOneWidget);
+
+      controller.jumpToPage(1);
+      await tester.pumpAndSettle();
+      expect(controller.page, 1);
+      expect(controller.hasPreviousPage, isFalse);
+      expect(controller.hasNextPage, isTrue);
+      controller.previousPage();
+      controller.jumpToPage(1);
+      expect(changed, [1]);
 
       controller.jumpToPage(controller.pageCount);
       await tester.pumpAndSettle();
       expect(controller.page, controller.pageCount);
-      expect(changed.last, controller.pageCount);
+      expect(controller.hasNextPage, isFalse);
 
       controller.previousPage();
       await tester.pumpAndSettle();
@@ -127,9 +172,121 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Read-only page ranges match the original text and rendered pages',
+    (tester) async {
+      final controller = TrLongTextPagerController();
+      addTearDown(controller.dispose);
+      expect(controller.isReady, isFalse);
+      expect(controller.currentPage, isNull);
+      expect(controller.pages, isEmpty);
+      final source = '${List.filled(20, '测试👨‍👩‍👧‍👦和换行。').join()}\r\n第二段。';
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 240,
+              height: 100,
+              child: TrLongTextPager(text: source, controller: controller),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final pages = controller.pages;
+      expect(controller.isReady, isTrue);
+      expect(pages, hasLength(greaterThan(1)));
+      expect(pages.clear, throwsUnsupportedError);
+      expect(pages.first.continuesParagraph, isFalse);
+      expect(pages[1].continuesParagraph, isTrue);
+      var start = 0;
+      for (final (index, range) in pages.indexed) {
+        expect(range.start, start);
+        expect(range.end, greaterThan(start));
+        expect(
+          source.substring(0, range.end).characters.length +
+              source.substring(range.end).characters.length,
+          source.characters.length,
+        );
+        controller.jumpToPage(index + 1);
+        await tester.pumpAndSettle();
+        expect(controller.pages, same(pages));
+        expect(controller.currentPage, same(range));
+        final text = tester
+            .widgetList<TrText>(find.byType(TrText))
+            .map((paragraph) => paragraph.text)
+            .join();
+        expect(text, source.substring(start, range.end).replaceAll('\r\n', ''));
+        start = range.end;
+      }
+      expect(start, source.length);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'A controller receives updated ranges even at the same page count',
+    (tester) async {
+      final first = TrLongTextPagerController();
+      final second = TrLongTextPagerController(initialPage: 99);
+      addTearDown(first.dispose);
+      addTearDown(second.dispose);
+      final changes = <int>[];
+      final ends = <int?>[];
+      first.addListener(() => ends.add(first.currentPage?.end));
+
+      Future<void> show(
+        TrLongTextPagerController controller,
+        String text, {
+        double height = 60,
+      }) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 200,
+                height: height,
+                child: TrLongTextPager(
+                  text: text,
+                  controller: controller,
+                  onPageChanged: changes.add,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show(first, '短文');
+      await show(first, '另一段短文');
+      expect(ends, [2, 5]);
+      expect(changes, isEmpty);
+      await show(second, '另一段短文');
+      expect(first.hasClients, isFalse);
+      expect(first.pages, isEmpty);
+      expect(second.hasClients, isTrue);
+      expect(second.page, 1);
+      expect(second.currentPage?.end, 5);
+      expect(changes, [1]);
+      await show(second, '另一段短文', height: 1);
+      expect(second.isReady, isFalse);
+      expect(second.pageCount, 0);
+      expect(second.currentPage, isNull);
+      await show(second, '恢复');
+      expect(second.isReady, isTrue);
+      await show(second, '');
+      expect(second.pages, isEmpty);
+      expect(find.text('暂无正文'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('A continuation page does not restart paragraph indentation', (
     tester,
   ) async {
+    final controller = TrLongTextPagerController();
+    addTearDown(controller.dispose);
     final source = List.filled(
       8,
       '这是一个长度很长的连续段落，用于确认分页后不会把新的正文再次当成段落首行添加缩进。',
@@ -145,13 +302,14 @@ void main() {
               fontSize: 14,
               lineHeight: 1,
               indentEm: 2,
+              controller: controller,
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('下一页'));
+    controller.nextPage();
     await tester.pumpAndSettle();
     final paragraphs = tester.widgetList<TrText>(
       find.descendant(
@@ -166,29 +324,31 @@ void main() {
   testWidgets('A continuation and its following paragraph keep their indents', (
     tester,
   ) async {
-    const source =
-        '第一段的内容需要足够长，这样分页以后第一行是未结束段落的续文，下一段应该继续首行缩进。\n'
+    final controller = TrLongTextPagerController();
+    addTearDown(controller.dispose);
+    final source =
+        '${List.filled(5, '第一段的内容需要足够长，这样分页以后第一行是未结束段落的续文，下一段应该继续首行缩进。').join()}\n'
         '下一段。';
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
             width: 172,
-            height: 144,
-            child: const TrLongTextPager(
+            height: 88,
+            child: TrLongTextPager(
               text: source,
               fontSize: 14,
               lineHeight: 1,
               indentEm: 2,
+              controller: controller,
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final pager = tester.widget<TrPagination>(find.byType(TrPagination));
-    expect(pager.pageCount, greaterThan(1));
-    await tester.tap(find.byTooltip('下一页'));
+    expect(controller.pageCount, greaterThan(1));
+    controller.nextPage();
     await tester.pumpAndSettle();
     final paragraphs = tester.widgetList<TrText>(
       find.descendant(
@@ -196,15 +356,10 @@ void main() {
         matching: find.byType(TrText),
       ),
     );
-    final continuation = paragraphs.firstWhere(
-      (paragraph) => paragraph.text.startsWith('未结束段落的续文'),
-    );
-    expect(continuation.firstLineIndentEm, isNull);
-    var current = pager.page;
-    while (current < pager.pageCount) {
-      await tester.tap(find.byTooltip('下一页'));
+    expect(paragraphs.first.firstLineIndentEm, isNull);
+    while (controller.page < controller.pageCount) {
+      controller.nextPage();
       await tester.pumpAndSettle();
-      current++;
     }
     final finalParagraph = tester
         .widgetList<TrText>(
@@ -220,6 +375,9 @@ void main() {
   testWidgets('A resized reader recalculates the available pages', (
     tester,
   ) async {
+    final controller = TrLongTextPagerController();
+    addTearDown(controller.dispose);
+    final changed = <int>[];
     var size = const Size(220, 120);
     await tester.pumpWidget(
       MaterialApp(
@@ -237,6 +395,8 @@ void main() {
                   child: TrLongTextPager(
                     text: List.filled(18, '尺寸改变会重新计算页码与每页正文。').join(),
                     fontSize: 14,
+                    controller: controller,
+                    onPageChanged: changed.add,
                   ),
                 ),
               ],
@@ -246,70 +406,74 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final narrowCount = tester
-        .widget<TrPagination>(find.byType(TrPagination))
-        .pageCount;
+    final narrowCount = controller.pageCount;
+    controller.jumpToPage(narrowCount);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('扩大阅读区域'));
     await tester.pumpAndSettle();
-    final wideCount = tester
-        .widget<TrPagination>(find.byType(TrPagination))
-        .pageCount;
+    final wideCount = controller.pageCount;
     expect(wideCount, lessThan(narrowCount));
+    expect(controller.page, wideCount);
+    expect(changed, [narrowCount, wideCount]);
+    expect(controller.currentPage, same(controller.pages.last));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Custom pagination controls can replace TrPagination', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SizedBox(
-            width: 260,
-            height: 180,
-            child: TrLongTextPager(
-              text: List.filled(10, '自定义分页栏依然复用分页长文本内部的排版切点。').join(),
-              paginationBuilder: (context, page, count, onChanged) => Row(
-                children: [
-                  TextButton(
-                    onPressed: page < count ? () => onChanged(page + 1) : null,
-                    child: Text('$page / $count'),
-                  ),
-                ],
+  testWidgets(
+    'A custom PageView builds pages by index and updates the controller',
+    (tester) async {
+      final controller = TrLongTextPagerController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 260,
+              height: 180,
+              child: TrLongTextPager(
+                text: List.filled(10, '自定义分页栏依然复用分页长文本内部的排版切点。').join(),
+                controller: controller,
+                pagerBuilder: (context, page, count, pager, pageBuilder) =>
+                    PageView.builder(
+                      itemCount: count,
+                      onPageChanged: (index) => pager.jumpToPage(index + 1),
+                      itemBuilder: (context, index) =>
+                          pageBuilder(context, index + 1),
+                    ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(TrPagination), findsNothing);
-    final firstPage = find.byWidgetPredicate(
-      (widget) =>
-          widget is Text && RegExp(r'^1 / \d+$').hasMatch(widget.data ?? ''),
-    );
-    expect(firstPage, findsOneWidget);
-    await tester.tap(firstPage);
-    await tester.pumpAndSettle();
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Text && RegExp(r'^2 / \d+$').hasMatch(widget.data ?? ''),
-      ),
-      findsOneWidget,
-    );
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TrPagination), findsNothing);
+      expect(find.byType(PageView), findsOneWidget);
+      expect(controller.pageCount, greaterThan(1));
+      expect(controller.page, 1);
+      await tester.drag(find.byType(PageView), const Offset(-240, 0));
+      await tester.pumpAndSettle();
+      expect(controller.page, 2);
+      expect(controller.currentPage, same(controller.pages[1]));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('Pager handles empty text and a region too small for one line', (
     tester,
   ) async {
+    final controller = TrLongTextPagerController();
+    addTearDown(controller.dispose);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
             width: 100,
             height: 55,
-            child: const TrLongTextPager(text: '正文', fontSize: 40),
+            child: TrLongTextPager(
+              text: '正文',
+              fontSize: 40,
+              controller: controller,
+            ),
           ),
         ),
       ),
@@ -322,7 +486,7 @@ void main() {
           body: SizedBox(
             width: 220,
             height: 100,
-            child: const TrLongTextPager(text: ''),
+            child: TrLongTextPager(text: '', controller: controller),
           ),
         ),
       ),
@@ -335,6 +499,8 @@ void main() {
   testWidgets('Pager honors accessibility and responsive text scaling', (
     tester,
   ) async {
+    final controller = TrLongTextPagerController();
+    addTearDown(controller.dispose);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -350,6 +516,7 @@ void main() {
               child: TrLongTextPager(
                 text: List.filled(10, '字体缩放会影响排版和分页容量。').join(),
                 fontSize: 14,
+                controller: controller,
               ),
             ),
           ),
@@ -357,10 +524,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<TrPagination>(find.byType(TrPagination)).pageCount,
-      greaterThan(1),
-    );
+    expect(controller.pageCount, greaterThan(1));
     expect(tester.takeException(), isNull);
   });
 }

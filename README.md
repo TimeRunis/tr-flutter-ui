@@ -57,28 +57,46 @@ const TrLongText(
 
 ### 分页阅读
 
-`TrLongText` 负责段落、缩进、字号、行高和间距。`TrLongTextPager` 独立负责测量分页与续段缩进。默认页码栏使用已有的 `TrPagination`，它只是一种默认控制方式。传入 `TrLongTextPagerController` 后，外部可以读取页码与总页数，并通过 `jumpToPage`、`nextPage` 和 `previousPage` 控制翻页，也可以用 `paginationBuilder` 接入自己的分页 UI。首次布局完成前控制器的 `pageCount` 为 0，一个控制器只能连接一个分页器。
+`TrLongTextPager` 按可用宽高和文字样式分页，跨页续段不会重复缩进。外部通过 `TrLongTextPagerController` 管理当前页。默认只显示当前页正文，翻页方式由应用选择。
 
-把分页组件放在有界宽高的正文区域中。如下方有描述行，用 `Expanded` 让它使用上下内容之外的剩余高度：
+**旧代码迁移**　现在必须传入 `controller`。把组件的 `initialPage` 移到控制器构造函数。原 `paginationBuilder` 中的分页栏可以作为正文的兄弟组件，使用 `ListenableBuilder` 监听控制器。需要滑动翻页时，使用新的 `pagerBuilder`。
+
+下面的示例在 `State` 中创建控制器，并用 `Expanded` 把两行描述之间的空间留给正文。每页应使用整个正文区域，额外的内边距和控件放在分页组件外。
 
 ```dart
-TrColumn(
+final pagerController = TrLongTextPagerController();
+
+@override
+void dispose() {
+  pagerController.dispose();
+  super.dispose();
+}
+
+Widget buildReader(String content) => TrColumn(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
     const TrText('上方描述行'),
     Expanded(
       child: TrLongTextPager(
         text: content,
+        controller: pagerController,
         fontSize: 18,
         lineHeight: 1.7,
+        pagerBuilder: (context, page, pageCount, controller, pageBuilder) => PageView.builder(
+          itemCount: pageCount,
+          onPageChanged: (index) => controller.jumpToPage(index + 1),
+          itemBuilder: (context, index) => pageBuilder(context, index + 1),
+        ),
       ),
     ),
     const TrText('下方描述行'),
   ],
-)
+);
 ```
 
-`TrLongTextPager` 根据实际正文宽高和 Flutter 文字缩放自动重排。可用 `onPageChanged` 得知页码变化。传入外部控制器时，由调用方负责释放。[长文本分页示例](example/lib/demos/long_text_pager.dart) 可以编辑正文并调整阅读区高度、字号、行高与段落间距，也展示外部控制器和自定义分页栏。
+上例将滑动结果写回控制器。`PageView` 的下标从 0 开始，`page` 和 `pageBuilder` 的页码从 1 开始。需要从按钮跳转到指定页时，应用还需用 Flutter 的 `PageController` 同步视图位置。[完整示例](example/lib/demos/long_text_pager.dart) 展示了滑动、外置 `TrPagination` 和程序跳页的双向联动。
+
+控制器在布局完成后提供只读的 `pages` 列表和当前页信息 `currentPage`。用 `content.substring(range.start, range.end)` 可取出该页原文，`range.continuesParagraph` 表示该页是否从上一段中间开始。首次布局前、正文为空或空间不足时，`isReady` 为 false，`pageCount` 为 0，`currentPage` 为 null。
 
 `TrText` 与自动前景色会在白色和深色文字之间选择 WCAG 对比度较高者，因此前景色由具体颜色值决定。示例站调色器显示两种前景色的实时对比度。文本 AA 比值参照 [WCAG 2.2 SC 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)，图形对象比值参照 [SC 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast)。桌面组件沿用同一套主题与圆角。窗口拖动和系统按钮通过回调连接宿主的窗口管理接口。系统托盘通过 tray_manager 支持 Windows、macOS 和 Linux，浏览器示例使用页面内预览组件。
 

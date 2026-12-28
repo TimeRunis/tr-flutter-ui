@@ -51,37 +51,52 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(TrLongTextPager), findsOneWidget);
-    int pageCount() => int.parse(
-      tester
-          .widget<TrText>(find.byKey(const ValueKey('long-text-pager-count')))
-          .text
-          .split('/')
-          .last
-          .trim(),
-    );
+    TrPagination controls() =>
+        tester.widget<TrPagination>(find.byType(TrPagination));
+    final pager = tester
+        .widget<TrLongTextPager>(find.byType(TrLongTextPager))
+        .controller;
+    final view = tester.widget<PageView>(find.byType(PageView)).controller!;
 
-    expect(pageCount(), greaterThan(1));
+    expect(controls().pageCount, greaterThan(1));
     await tester.tap(find.byTooltip('下一页'));
     await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<TrText>(find.byKey(const ValueKey('long-text-pager-count')))
-          .text,
-      startsWith('2 / '),
-    );
+    expect(controls().page, 2);
+    expect(pager.page, 2);
+    expect(view.page, 1);
     expect(find.text('下方描述行 · 第 2 页'), findsOneWidget);
-    final oldPageCount = pageCount();
-    final controls = tester.widgetList<TrSlider>(find.byType(TrSlider));
-    controls.first.onChanged!(420);
+    await tester.drag(find.byType(PageView), const Offset(280, 0));
     await tester.pumpAndSettle();
-    expect(pageCount(), lessThanOrEqualTo(oldPageCount));
+    expect(controls().page, 1);
+    expect(pager.page, 1);
+    expect(view.page, 0);
+    pager.jumpToPage(pager.pageCount);
+    await tester.pumpAndSettle();
+    expect(view.page, pager.pageCount - 1);
+    expect(controls().page, pager.pageCount);
+    final oldPageCount = controls().pageCount;
+    tester.widget<TrSlider>(find.byType(TrSlider).first).onChanged!(420);
+    await tester.pumpAndSettle();
+    expect(controls().pageCount, lessThanOrEqualTo(oldPageCount));
+    expect(view.page, 0);
     final input = find.descendant(
       of: find.byType(TrLongTextField),
       matching: find.byType(TextField),
     );
     await tester.enterText(input, '新分页正文');
     await tester.pumpAndSettle();
+    expect(controls().pageCount, 1);
+    expect(tester.widget<TrLongText>(find.byType(TrLongText)).text, '新分页正文');
     expect(find.text('下方描述行 · 第 1 页'), findsOneWidget);
+    await tester.enterText(input, '');
+    await tester.pumpAndSettle();
+    expect(pager.isReady, isFalse);
+    expect(find.byType(TrPagination), findsNothing);
+    expect(find.text('暂无正文'), findsOneWidget);
+    await tester.enterText(input, '恢复阅读');
+    await tester.pumpAndSettle();
+    expect(controls().page, 1);
+    expect(view.page, 0);
     expect(tester.takeException(), isNull);
   });
 }

@@ -18,25 +18,27 @@ class PageHeading extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(
+            child: TrText(
               title,
-              style: context.ui.heading.copyWith(
-                fontSize: 30,
-                letterSpacing: -.5,
-              ),
+              variant: TrTextVariant.heading,
+              autoContrast: false,
             ),
           ),
           if (subtitle != null)
-            Text(
+            TrText(
               subtitle!,
-              style: TextStyle(color: context.ui.muted, fontSize: 17),
+              variant: TrTextVariant.title,
+              style: TextStyle(color: context.ui.muted),
+              autoContrast: false,
             ),
         ],
       ),
-      const SizedBox(height: 10),
-      Text(
+      SizedBox(height: context.trAdaptive.space(10)),
+      TrText(
         description,
-        style: TextStyle(color: context.ui.muted, fontSize: 15, height: 1.65),
+        variant: TrTextVariant.body,
+        style: TextStyle(color: context.ui.muted, height: 1.65),
+        autoContrast: false,
       ),
     ],
   );
@@ -114,13 +116,16 @@ class Gallery extends StatelessWidget {
                                     shape: const StadiumBorder(),
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
-                                    textStyle: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
                                   ),
                                   onPressed: () => onFilter(g),
-                                  child: Text(g),
+                                  child: TrText(
+                                    g,
+                                    variant: TrTextVariant.label,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    autoContrast: false,
+                                  ),
                                 ),
                               ),
                           ],
@@ -278,6 +283,19 @@ class _Sample extends StatelessWidget {
     Widget column(List<Widget> children) =>
         Column(mainAxisSize: MainAxisSize.min, spacing: 10, children: children);
     return switch (item.id) {
+      'text' => column(const [
+        TrText('一级标题', variant: TrTextVariant.h1),
+        TrText('三级标题', variant: TrTextVariant.h3),
+        TrText('加粗正文', variant: TrTextVariant.body, bold: true),
+      ]),
+      'icon' => row(const [
+        TrIcon(LucideIcons.house, size: TrIconSize.h1),
+        TrIcon(LucideIcons.folder, size: TrIconSize.h2),
+        TrIcon(LucideIcons.image, size: TrIconSize.h3),
+        TrIcon(LucideIcons.settings, size: TrIconSize.h4),
+        TrIcon(LucideIcons.star, size: TrIconSize.h5),
+        TrIcon(LucideIcons.bell, size: TrIconSize.h6),
+      ]),
       'button' => row([
         TrButton('新建', icon: LucideIcons.plus, onPressed: () {}),
         TrButton('取消', style: TrButtonStyle.secondary, onPressed: () {}),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
 import 'display.dart';
+import 'theme.dart';
 
 import 'controls.dart';
 
@@ -40,12 +41,16 @@ class _PasswordFieldState extends State<TrPasswordField> {
     ],
     enableSuggestions: false,
     autocorrect: false,
-    style: TextStyle(fontSize: context.trAdaptive.text * 15),
+    style: trAdaptiveTextStyle(context, const TextStyle(fontSize: 15)),
     decoration: InputDecoration(
       hint: widget.hintWidget,
       hintText: widget.hintWidget == null
           ? widget.hint ?? (widget.newPassword ? '新密码' : '密码')
           : null,
+      hintStyle: trAdaptiveTextStyle(
+        context,
+        TextStyle(color: context.ui.muted, fontSize: 14),
+      ),
       prefixIcon: const TrIcon(LucideIcons.lockKeyhole, size: 18),
       suffixIcon: TrToolButton(
         hidden ? LucideIcons.eye : LucideIcons.eyeOff,

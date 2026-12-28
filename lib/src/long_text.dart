@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 import 'text.dart';
 
 /// Displays plain text as paragraphs with optional first-line indentation.
@@ -106,7 +105,7 @@ class TrLongText extends StatelessWidget {
     if (paragraphs.isEmpty) return const SizedBox.shrink();
 
     final paragraphStyle = _paragraphStyle;
-    return TrColumn(
+    return Column(
       spacing: 0,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

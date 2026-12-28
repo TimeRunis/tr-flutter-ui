@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -242,7 +241,7 @@ class TrProgress extends StatelessWidget {
   final String? label;
   final Widget? labelWidget;
   @override
-  Widget build(BuildContext context) => TrColumn(
+  Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     spacing: 0,
     children: [

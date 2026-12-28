@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 import 'long_text.dart';
 import 'text.dart';
 
@@ -321,6 +320,8 @@ class _TrLongTextPagerState extends State<TrLongTextPager> {
       Directionality.of(context),
       Localizations.maybeLocaleOf(context),
       adaptive.text,
+      adaptive.lineHeight,
+      adaptive.letterSpacing,
       adaptive.spacing,
     );
     if (_layoutKey == layoutKey) return _pages;
@@ -389,7 +390,7 @@ class _TrLongTextPagerState extends State<TrLongTextPager> {
     }
     final firstParagraph = slice.substring(0, boundary.start);
     final followingParagraphs = slice.substring(boundary.end);
-    return TrColumn(
+    return Column(
       spacing: 0,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

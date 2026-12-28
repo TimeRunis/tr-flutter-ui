@@ -250,6 +250,81 @@ void main() {
     expect(find.text('组件总览'), findsWidgets);
   });
 
+  testWidgets('Global API page documents public helpers and container rules', (
+    tester,
+  ) async {
+    setSize(tester, 375);
+    await tester.pumpWidget(const DocsApp());
+    await tester.pumpAndSettle();
+    final router = tester.widget<Router<Object>>(find.byType(Router<Object>));
+    await (router.routeInformationProvider! as PlatformRouteInformationProvider)
+        .didPushRouteInformation(RouteInformation(uri: Uri.parse('/api')));
+    await tester.pumpAndSettle();
+
+    for (final text in [
+      'TrAdaptiveScope(child: …)',
+      'trTheme({dark, primary, background})',
+      'TrTextVariant.h1 – h6',
+      'TrIconSize.h1 – h6',
+      'showTrToast(context, message)',
+      'TrColumn · 内容分组',
+      'TrRow · 信息行',
+      '嵌套与留白',
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byType(GlobalApiPage),
+          matching: find.text(text),
+        ),
+        findsOneWidget,
+        reason: text,
+      );
+    }
+    expect(
+      find.descendant(
+        of: find.byType(GlobalApiPage),
+        matching: find.text('完整示例'),
+      ),
+      findsWidgets,
+    );
+    final adaptiveLink = tester.widget<TrRow>(
+      find.byKey(const ValueKey('api-nav-自适应尺寸')),
+    );
+    expect(adaptiveLink.minHeight, 44);
+    expect(
+      adaptiveLink.padding,
+      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    );
+    expect(find.byType(TrBusy), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('gallery filter labels keep the theme CJK font fallback', (
+    tester,
+  ) async {
+    setSize(tester, 1280);
+    await tester.pumpWidget(const DocsApp());
+    await tester.pumpAndSettle();
+
+    final label = tester.widget<Text>(find.text('基础'));
+    expect(label.style?.fontFamilyFallback, contains('Noto Sans CJK SC'));
+  });
+
+  testWidgets('Text demo toggles the public bold parameter', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(body: catalog['text']!.demo),
+      ),
+    );
+    final sample = find.text('品牌蓝背景上的自动对比文字');
+    expect(tester.widget<Text>(sample).style!.fontWeight, FontWeight.bold);
+
+    await tester.tap(find.text('加粗正文'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(sample).style!.fontWeight, FontWeight.normal);
+  });
+
   testWidgets(
     'Table sorting, filtering, empty results and pagination stay in sync',
     (tester) async {

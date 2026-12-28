@@ -1,11 +1,11 @@
 # TR Flutter UI 组件接入指南
 
-本指南描述当前仓库源码。当前版本为 `0.1.5`，包含 `TrLongText.lineHeight` 和独立的 `TrLongTextPager`。新增的 `TrLongTextPagerController` 在当前仓库源码中，尚未包含于 `v0.1.5`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
+本指南描述 `v0.1.6` 及当前仓库源码。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
 
 ## 开始前
 
 - 先查看目标应用的 `pubspec.yaml`，确认 Flutter SDK 兼容；当前仓库使用 Flutter 3.50.2、Dart 3.14.2，依赖 `material_ui ^1.13.0`。
-- 当前源码接入示例使用 `main` 分支。需要固定到已发布版本时可使用 `v0.1.5`：
+- 当前源码接入示例使用 `main` 分支。需要固定到已发布版本时可使用 `v0.1.6`：
 
   ```yaml
   dependencies:
@@ -13,7 +13,7 @@
     tr_flutter_ui:
       git:
         url: https://github.com/TimeRunis/tr-flutter-ui.git
-        ref: v0.1.5
+        ref: v0.1.6
   ```
 
 - 同级本地开发时可用 `path: ../tr-flutter-ui`。在应用目录运行 `flutter pub get`。更新依赖标签后应重新检查公开 API 与示例。
@@ -22,7 +22,67 @@
 - 文档站顶部工具栏的调色板可以临时设置页面背景色和强调色，所有预览会即时重建主题。它只保存在当前页面会话，适合检查 TrText、TrIcon、按钮和徽标在不同背景色下的对比度计算。
 - 大多数浮层需要有 `MaterialApp`、`Scaffold` 和可用的 `BuildContext`。滚动与布局控件需由父级提供有限宽度或高度，具体要求见下文。
 
+## 全局 API
+
+文档站 `#/api` 提供按名称搜索的参数表和完整应用示例，源码见 `example/lib/demos/global_api.dart`。默认自适应无需手动开启。需要覆盖全应用时，在 `MaterialApp.builder` 中包住原有的 `child`，让页面和导航器创建的浮层共用配置。读取配置时使用作用域下方的 `BuildContext`。
+
+```dart
+MaterialApp(
+  theme: trTheme(primary: const Color(0xff23735e)),
+  darkTheme: trTheme(dark: true, primary: const Color(0xff69d3a1)),
+  themeMode: ThemeMode.system,
+  builder: (context, child) => TrAdaptiveScope(
+    spacingScale: 1.1,
+    lineHeightScale: 1.05,
+    child: TrMotionScope(
+      duration: const Duration(milliseconds: 300),
+      child: child!,
+    ),
+  ),
+  home: const Scaffold(body: TrText('设置', variant: TrTextVariant.h2)),
+)
+```
+
+- 主题通过 `trTheme(dark: ..., primary: ..., background: ...)` 创建。传入 `background` 后明暗模式由背景对比度决定。主按钮保留 `primary` 的填充色。通过 `context.ui` 读取 `TrPalette`，通过 `context.accent`、`context.highlight`、`context.selectionTint` 读取强调色、链接高亮和选中底色。每次构建时读取当前主题，避免在初始化时缓存颜色。
+- `readableOn(background)` 选择高对比前景色。`readableAccent(color, surface)` 以 4.5:1 为目标调整强调色，无法达到时返回 `readableOn(surface)`。传入最终显示的纯色背景。
+- `TrAdaptiveScope` 中的倍率均为正数。传入数值会替代自动比例，传 `1` 可锁定基准值。`enabled: false` 让当前作用域的全部倍率为 1，保留系统无障碍文字缩放。嵌套时取最近的作用域，未填写的比例在该层重新计算。若要沿用外层的固定倍率，请显式传给内层。
+- `componentScale` 控制组件尺寸和圆角，`iconScale` 默认跟随它。`spacingScale` 控制内外边距及间隔。`textScale` 控制字号，`letterSpacingScale` 默认跟随它并缩放已有字距和词距。`lineHeightScale` 默认 1，乘以合并样式后的行高倍数。未指定行高且倍率不为 1 时以 1.2 为基准。
+- 默认按窗口逻辑宽度缩放。360–420 之间，组件和图标从 0.82、间距从 0.8、字号和字距从 0.94 过渡到 1。420–1280 保持 1。1280–1920 分别增至 1.12、1.1 和 1.05。两端保持边界值。模拟窗口时可用 `TrAdaptiveScale.forWidth(width)` 查看默认倍率。
+- 用 `context.trAdaptive` 或 `TrAdaptiveScope.of(context)` 读取当前 `TrAdaptiveScale`。原生控件按需调用 `componentSize(44)`、`iconSize(24)`、`space(16)`、`fontSize(18)`、`lineHeightValue(1.5)`。`touchTarget(40)` 返回至少 44 逻辑像素，`visualDensity` 可用于 Material 控件。行高倍数不代表最终像素高度。
+- 框架组件直接传基准值，避免先乘倍率再传入。原生 `Text` 可用 `trAdaptiveTextStyle(context, style)`，原生文字主题可用 `trAdaptiveTextTheme(context, theme.textTheme)`。已经换算过的样式不再传给 `TrText`。
+- `TrMotionScope(duration: ..., child: ...)` 设置页面动效时长。`context.motion` 默认 400 毫秒，`context.feedbackTime` 取其 36%，`context.dialogMotion` 返回弹窗用的 `AnimationStyle`。系统减少动画优先，时长为零。自定义过渡可选 `TrMotionBuilder` 和 `TrAppPageTransitions`。
+- 浮层函数包括 `showTrPanel`、`showTrDrawer`、`showTrSheet`、`showTrConfirm` 和 `showTrToast`。前三者用 `Navigator.pop(context, result)` 回传结果，取消时一般返回 null。确认框仅确认时返回 true，短提示需要 `ScaffoldMessenger`。具体参数见文档站全局 API 页。
+
+## TrColumn 与 TrRow 使用原则
+
+- 页面主体、表单或设置分组用 `TrColumn` 管理四周内边距 `padding`、外边距 `margin` 和相邻子项间距 `spacing`，默认分别为 16、0、12。让行铺满可用宽度用 `crossAxisAlignment: CrossAxisAlignment.stretch`。容器按内容收紧时用 `mainAxisSize: MainAxisSize.min`。
+- 单条信息、设置入口和可选项用 `TrRow`。在有限宽度内用 `leading`、`title`、`subtitle`、`trailing` 放置内容，统一行内左右 12、上下 10 的内边距，首尾与正文间距 12，最小高度 64。整行操作交给 `onTap`，用 `selected`、`enabled` 表示状态。自定义标题和副标题用 `TrText(autoContrast: false)` 继承行内颜色。弹出菜单和下拉选项用 `TrMenuRow`。
+- 同一层留白只设置一次。外层 `TrCard` 或页面已给内边距时，内层 `TrColumn` 传 `padding: EdgeInsets.zero`。也可让卡片的 `padding` 为零，由列统一留白。行间距交给列，保留各行自身内边距。连续分割行若由 `TrDivider` 提供上下留白，可将列的 `spacing` 设为 0。
+- 仅做方向排列、对齐或剩余空间分配时用 Flutter `Row`、`Column`、`Expanded`，需换行时用 `Wrap`。长列表按需用 `TrListView` 构建 `TrRow`。示例见 `#/column` 和 `#/row`。
+
+```dart
+const TrCard(
+  child: TrColumn(
+    padding: EdgeInsets.zero,
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      TrText('偏好设置', variant: TrTextVariant.h3),
+      TrRow(
+        leading: TrIcon(LucideIcons.bell, size: TrIconSize.h3),
+        title: TrText('消息通知', bold: true, autoContrast: false),
+        subtitle: TrText('接收提醒', autoContrast: false),
+        trailing: TrIcon(LucideIcons.chevronRight),
+      ),
+    ],
+  ),
+)
+```
+
 ## 文字、图标与布局
+
+- 标题用 `TrText('设置', variant: TrTextVariant.h2)`。`h1` 至 `h6` 对应基准字号 32、26、22、20、17、15，默认字重 600，只控制排版。可用 `Semantics(header: true)` 声明读屏标题。其他角色 `body`、`label`、`caption`、`title`、`heading` 分别使用 15、14、12、17、26。省略 `variant` 时继承外层 `DefaultTextStyle`。
+- 直接用 `TrText('重要', bold: true)` 加粗到 700。`bold: false` 指定常规字重 400。省略时依次保留 `style.fontWeight`、预设或继承字重。`style` 可覆盖预设的其他属性。
 
 - 常规界面文本优先使用 `TrText`，默认按最近的纯色背景计算 WCAG 相对亮度对比度，并在白色与 `#202020` 之间选择对比度较高者。颜色名称或色相本身不能决定前景色，例如 `#00B2FF` 上 `#202020` 文字对比度约为 `6.84:1`，白字约为 `2.38:1`；更深的蓝或绿色则可能适合白字。WCAG 2.2 普通字号文字 AA 最低为 4.5:1，图形对象最低为 3:1，分别见 [SC 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum) 和 [SC 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast)。位于按钮、菜单项或其他状态色容器内时，传 `autoContrast: false` 继承外层颜色。渐变、图片或自绘背景可传 `background`；显式 `color` 或 `style.color` 优先。
 - 阅读型内容使用 `TrLongText`。每个非空行作为一个段落，默认首行缩进 `2em`；`indentEm` 可自定义宽度，`indentParagraphs` 可关闭缩进。`indentText` 可选地在预留缩进区开头显示自定义字符，不影响缩进宽度，超出预留区时会裁剪。`fontSize`、`lineHeight` 和 `paragraphSpacing` 分别控制字号、行高倍数和段间距。组件只负责文本段落排版。
@@ -30,17 +90,24 @@
 - 传入必填的 `controller: TrLongTextPagerController(initialPage: 1)`。在页面的 State 中创建并释放控制器，一个控制器同时只连接一个分页器。旧版的组件参数 `initialPage` 已移到控制器，旧 `paginationBuilder` 的内容移到组件外。默认只显示当前页正文。可用 `ListenableBuilder` 监听控制器并组合 `TrPagination`，通过 `jumpToPage`、`previousPage`、`nextPage` 导航。`hasPreviousPage` 和 `hasNextPage` 可用于禁用边界按钮。
 - `page` 是从 1 开始的页码。布局完成后，控制器发布只读的 `pages` 列表和当前页信息 `currentPage`。每个 `TrLongTextPage` 的 `start` 和 `end` 是原文 UTF-16 偏移量，适用于 `text.substring(start, end)`，不含结束位置。`continuesParagraph` 表示该页从上一段中间开始。布局前、正文为空或空间不足时，`isReady` 为 false，`pageCount` 为 0，`currentPage` 为 null。重排后若页码超过总页数会回到最后一页。页码变化触发 `onPageChanged`，仅分页范围变化时监听控制器获取更新。
 - 滑动翻页使用 `pagerBuilder: (context, page, pageCount, controller, pageBuilder) => ...`。在 `PageView.builder` 中把回调提供的 `pageCount` 传给 `itemCount`，按需调用 `pageBuilder(context, index + 1)` 构建正文。首次测量前回调使用临时页数以便布局初始页，布局后更新实际页数。即使 `controller.isReady` 为 false 也要构建正文，否则无法测量。滑动时调用 `controller.jumpToPage(index + 1)`。外部程序跳页时用 Flutter 的 `PageController` 同步到 `controller.page - 1`，注意避免在滑动回调中重复跳转。完整用法见 `example/lib/demos/long_text_pager.dart`。
-- 使用 `TrIcon` 统一图标尺寸，默认 18px 并继承 `IconTheme` 颜色。`TrImage` 支持 `ImageProvider`，也有 `.asset`、`.network` 和 `.memory` 构造方式，统一图片裁切、圆角、加载占位和错误展示。
-- `TrColumn` 用于带统一间距的纵向排布，默认 `spacing` 为 12。`TrGrid` 按有限宽度、`minWidth`、`gap` 和 `maxColumns` 计算栅格列数。
+- 使用 `TrIcon` 统一图标尺寸，默认 `TrIconSize.h5`，即 18 逻辑像素。`TrIconSize.h1` 至 `h6` 为 32、28、24、20、18、16，或直接传自定义基准数值。二者默认都会随 `iconScale` 自适应；需要固定值时传 `adaptiveSize: false`。颜色继承 `IconTheme`。`TrImage` 支持 `ImageProvider`，也有 `.asset`、`.network` 和 `.memory` 构造方式，统一图片裁切、圆角、加载占位和错误展示。
+- `TrColumn` 是纵向通用内容容器，默认四周内边距 16、子项间距 12，二者都会响应间距比例。可用 `padding: EdgeInsets.zero` 移除内边距。纯排列使用 Flutter `Column` 或 `Row`。`TrGrid` 按有限宽度、`minWidth`、`gap` 和 `maxColumns` 计算栅格列数。
 - `TrRow` 统一标题、副标题、首尾内容、内边距和最小行高。信息展示使用 `TrRow`，菜单选项使用 `TrMenuRow`。`TrDivider` 默认水平内缩 16px，线条上下分别留 16px，可调 `horizontalInset` 与 `spacing`。
 - 通用展示组件保留 String 默认参数，并提供 Widget 自定义入口。常见名称包括 `titleWidget`、`labelWidget`、`labelWidgets`、`labelBuilder`、`messageWidget`、`hintWidget`、`itemBuilder`、`optionBuilder` 和 `fieldViewBuilder`。`TrTabs.labelBuilder` 接收下标、默认文本和选中状态，优先级高于 `labelWidgets`。`tabPaddingBuilder` 可依据每个标签的内容及可用宽度返回独立内边距，默认四周 2px。
-- 框架控件默认按 Flutter 视图的逻辑宽度自适应组件尺寸、文字和间距。极窄手机的 360–420px 之间组件、间距和文字从 `.82`、`.8`、`.94` 平滑过渡到 `1`。420–1280px 保持基准尺寸。1280px 以上逐步增大，1920px 达到 `1.12`、`1.1`、`1.05` 后封顶。文字自适应会继续叠加 Flutter 系统无障碍文字缩放。常用交互目标会保持至少 44px。
-- 需要锁定或微调某类默认比例时，在页面或局部子树外包 `TrAdaptiveScope`。未设置的类别仍根据宽度自适应。传 `1` 保留基准尺寸。自定义组件的原有 `size`、`padding`、`spacing` 等参数可以继续设置，这些值作为自适应前的基准。自定义 Widget 内部的尺寸由调用方处理。
+- 框架控件默认按 Flutter 视图逻辑宽度自适应组件、图标、间距和文字。极窄手机的 360–420px 之间组件、图标、间距和文字从 `.82`、`.82`、`.8`、`.94` 平滑过渡到 `1`。420–1280px 保持基准尺寸。1280px 以上逐步增大，1920px 组件和图标达到 `1.12`、间距达到 `1.1`、文字达到 `1.05` 后封顶。`lineHeightScale` 默认 1，设为其他值后显式行高会相乘，未设置行高的文字按 1.2 基准缩放。文字缩放会继续叠加 Flutter 系统无障碍文字缩放。
+- 可在 `MaterialApp.builder` 中用 `TrAdaptiveScope` 集中覆盖应用比例。支持 `componentScale`、`iconScale`、`spacingScale`、`textScale`、`lineHeightScale` 和 `letterSpacingScale`。省略时使用默认自适应，传 `1` 锁定基准比例。`enabled: false` 会停用此作用域内的框架自适应比例。
+- 框架组件的 `size`、`padding`、`spacing` 等公开值作为基准值并自动缩放。需要固定逻辑像素时使用组件提供的固定尺寸选项，例如 `TrIcon(size: 26, adaptiveSize: false)`。自定义 Widget 可通过 `context.trAdaptive.iconSize(value)`、`componentSize(value)`、`space(value)`、`fontSize(value)` 和 `lineHeightValue(value)` 获取适配后的自定义尺寸。调用 `trAdaptiveTextStyle(context, style)` 或 `trAdaptiveTextTheme(context, theme.textTheme)` 可适配原生 Flutter 文字；直接写固定数值的控件不会自动适配。
+- `TrText.variant` 支持 `h1` 到 `h6` 六级标题，字号从 32 到 15、默认字重 600；也支持 `body`、`label`、`caption`、`title` 和 `heading`。使用 `bold: true` 加粗，`bold: false` 恢复常规字重 400。`style` 可自定义角色样式，字号、字距、字间距和显式行高仍按全局比例处理。省略 `variant` 时继承外层 `DefaultTextStyle`。
 
   ```dart
   TrAdaptiveScope(
+    enabled: true,
     componentScale: 1,
+    iconScale: 1.05,
     spacingScale: 1.1,
+    textScale: 1,
+    lineHeightScale: 1.05,
+    letterSpacingScale: 1,
     child: SettingsPanel(),
   )
   ```
@@ -70,7 +137,7 @@
 - 对话框使用 `showTrPanel` 或 `TrPanelDialog`。`TrPanelAnchor` 从 builder 提供触发位置上下文。危险操作可 `await showTrConfirm(...)`，仅在返回 true 后执行。
 - 侧边面板使用 `showTrDrawer<T>`，底部面板使用 `showTrSheet<T>`。在 builder 子树中调用 `Navigator.pop(context, result)` 返回结果；关闭或取消通常返回 null。面板自带滚动。
 - `TrTooltip` 用于非关键补充说明，重要操作仍应有可见标签。
-- 桌面菜单使用 `TrMenuBar`、`TrMenuBarMenu` 和 `TrMenuBarAction`。快捷键通过 `shortcut` 注册，`shortcutLabel` 只负责显示文字，分组使用 `TrMenuBarAction.separator()`。
+- 桌面菜单使用 `TrMenuBar`、`TrMenuBarMenu` 和 `TrMenuBarAction`。快捷键通过 `shortcut` 注册，`shortcutLabel` 只负责显示文字，分组使用 `TrMenuBarAction.separator()`。`TrAppBar` 的默认高度为固定 56 逻辑像素；Flutter 的 `PreferredSizeWidget` 高度读取没有 `BuildContext`，需要响应当前比例时用 `TrAppBar.adaptive(context, ...)`。
 - `TrWindowFrame` 负责绘制标题栏、边框和窗口按钮，不调用系统窗口 API。应用需把拖动、最小化、最大化和关闭回调连接到宿主窗口管理库。组件本身需要有界尺寸。
 - `TrSystemTray` 是 Windows、macOS、Linux 的原生托盘封装，`iconPath` 指向应用打包资源或绝对路径，菜单项用 `TrTrayMenuItem`。错误可通过 `onError` 接收。Web 示例用 `TrSystemTrayPreview`，它不会注册原生系统托盘。
 

@@ -163,6 +163,7 @@ class _DocsShellState extends State<DocsShell> {
       ),
       'examples' => Gallery(group: '案例', onFilter: (_) {}, go: go),
       'start' => const StartPage(),
+      'api' => GlobalApiPage(go: go),
       'design' => const DesignPage(),
       'agent' => const AgentPage(),
       _ => DetailPage(entry: entry!, go: go),
@@ -424,6 +425,7 @@ class _ThemeColorDialogState extends State<_ThemeColorDialog> {
               Flexible(
                 child: SingleChildScrollView(
                   child: TrColumn(
+                    padding: EdgeInsets.zero,
                     spacing: 14,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -504,6 +506,7 @@ class _ThemeColorDialogState extends State<_ThemeColorDialog> {
 const guideIcons = {
   '': LucideIcons.layoutGrid,
   'start': LucideIcons.bookOpen,
+  'api': LucideIcons.slidersHorizontal,
   'design': LucideIcons.palette,
   'examples': LucideIcons.blocks,
   'agent': LucideIcons.bot,
@@ -602,7 +605,7 @@ class _Side extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '搜索组件',
+                      '搜索文档',
                       style: TextStyle(fontSize: 13, color: ui.muted),
                     ),
                   ),
@@ -647,7 +650,7 @@ class _Side extends StatelessWidget {
               children: [
                 Icon(LucideIcons.box, size: 16, color: ui.muted),
                 const SizedBox(width: 10),
-                Text('v0.1.5', style: ui.caption),
+                Text('v0.1.6', style: ui.caption),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -682,6 +685,7 @@ class _SearchState extends State<_Search> {
           g.key: g.value,
       for (final item in entries)
         if (item.matches(query)) item.id: item.title,
+      if (GlobalApiPage.matches(query)) 'api': guides['api']!,
     };
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
@@ -702,7 +706,7 @@ class _SearchState extends State<_Search> {
                 },
                 decoration: InputDecoration(
                   prefixIcon: const Icon(LucideIcons.search, size: 18),
-                  hintText: '组件名、类名或参数',
+                  hintText: '组件、API 或参数名',
                   suffixIcon: TrToolButton(
                     LucideIcons.x,
                     '关闭搜索',
@@ -713,7 +717,7 @@ class _SearchState extends State<_Search> {
             ),
             Flexible(
               child: results.isEmpty
-                  ? const TrEmptyView('未找到组件', icon: LucideIcons.search)
+                  ? const TrEmptyView('未找到文档', icon: LucideIcons.search)
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       children: [

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -61,7 +60,7 @@ class TrWindowFrame extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: TrColumn(
+        child: Column(
           spacing: 0,
           children: [
             SizedBox(

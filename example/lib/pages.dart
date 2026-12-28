@@ -5,6 +5,8 @@ import 'package:tr_flutter_ui/tr_flutter_ui.dart';
 import 'catalog.dart';
 import 'gallery.dart';
 
+part 'global_api.dart';
+
 class DetailPage extends StatefulWidget {
   const DetailPage({super.key, required this.entry, required this.go});
   final Entry entry;
@@ -140,14 +142,14 @@ class _DetailPageState extends State<DetailPage> {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.title);
+  const _Heading(this.title, {super.key});
   final String title;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 32, bottom: 16),
     child: Semantics(
       header: true,
-      child: Text(title, style: context.ui.title.copyWith(fontSize: 19)),
+      child: TrText(title, variant: TrTextVariant.title, autoContrast: false),
     ),
   );
 }
@@ -411,22 +413,26 @@ class DesignPage extends StatelessWidget {
           ],
         ),
         const _Heading('字号与层级'),
-        TrCard(
-          child: Column(
+        const TrCard(
+          child: TrColumn(
+            padding: EdgeInsets.zero,
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 14,
             children: [
-              Text('主标题  26', style: ui.heading),
-              Text('页面标题  17', style: ui.title),
-              const Text(
-                '页面正文  16，行高 1.55',
-                style: TextStyle(fontSize: 16, height: 1.55),
-              ),
-              const Text('列表与操作  14', style: TextStyle(fontSize: 14)),
-              Text('时间和辅助信息  12', style: ui.caption),
+              TrText('H1  页面标题  32', variant: TrTextVariant.h1),
+              TrText('H2  章节标题  26', variant: TrTextVariant.h2),
+              TrText('H3  区块标题  22', variant: TrTextVariant.h3),
+              TrText('H4  卡片标题  20', variant: TrTextVariant.h4),
+              TrText('H5  分组标题  17', variant: TrTextVariant.h5),
+              TrText('H6  段落标题  15', variant: TrTextVariant.h6),
+              TrText('正文  15，行高 1.5', variant: TrTextVariant.body),
+              TrText('列表与操作  14', variant: TrTextVariant.label),
+              TrText('辅助信息  12，行高 1.4', variant: TrTextVariant.caption),
             ],
           ),
         ),
+        const _Heading('容器使用原则'),
+        const _Table(containerPrinciples),
         const _Heading('布局与交互'),
         const _Table({
           '间距': '以 4 为基本单位，常用 8、12、16、24、32。',

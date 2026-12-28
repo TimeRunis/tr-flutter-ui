@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -49,7 +48,7 @@ class TrTable<T> extends StatelessWidget {
     assert(columns.isNotEmpty);
     return TrCard(
       padding: EdgeInsets.zero,
-      child: TrColumn(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 0,
         children: [
@@ -65,7 +64,10 @@ class TrTable<T> extends StatelessWidget {
                   headingTextStyle: context.ui.caption.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
-                  dataTextStyle: TextStyle(fontSize: 14, color: context.ui.ink),
+                  dataTextStyle: TextStyle(
+                    fontSize: context.trAdaptive.fontSize(14),
+                    color: context.ui.ink,
+                  ),
                   headingRowHeight: context.trAdaptive.componentSize(48),
                   horizontalMargin: context.trAdaptive.space(16),
                   columnSpacing: context.trAdaptive.space(24),

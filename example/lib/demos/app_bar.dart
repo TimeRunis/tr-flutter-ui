@@ -9,8 +9,9 @@ class AppBarDemo extends StatelessWidget {
     context: context,
     removeTop: true,
     child: SizedBox(
-      height: 56,
-      child: TrAppBar(
+      height: context.trAdaptive.componentSize(56),
+      child: TrAppBar.adaptive(
+        context,
         '资源库',
         titleWidget: Row(
           mainAxisSize: MainAxisSize.min,

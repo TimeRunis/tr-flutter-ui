@@ -6,12 +6,25 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'theme.dart';
 
+/// Base sizes for [TrIcon.size], from largest to smallest.
+///
+/// These constants follow the same scaling rules as custom numeric sizes.
+abstract final class TrIconSize {
+  static const double h1 = 32;
+  static const double h2 = 28;
+  static const double h3 = 24;
+  static const double h4 = 20;
+  static const double h5 = 18;
+  static const double h6 = 16;
+}
+
 /// A consistently sized icon that preserves the surrounding IconTheme color.
 class TrIcon extends StatelessWidget {
   const TrIcon(
     this.icon, {
     super.key,
-    this.size = 18,
+    this.size = TrIconSize.h5,
+    this.adaptiveSize = true,
     this.fill,
     this.weight,
     this.grade,
@@ -26,7 +39,17 @@ class TrIcon extends StatelessWidget {
   });
 
   final IconData? icon;
-  final double? size, fill, weight, grade, opticalSize;
+
+  /// A [TrIconSize] preset or a custom logical size before adaptive scaling.
+  /// Pass null to take the size from the surrounding [IconTheme].
+  final double? size;
+  final double? fill, weight, grade, opticalSize;
+
+  /// Whether [size] follows the current responsive icon scale.
+  ///
+  /// Flutter dimensions are logical pixels. Set this to false when an icon
+  /// needs a fixed logical-pixel size in every viewport.
+  final bool adaptiveSize;
   final Color? color;
   final List<Shadow>? shadows;
   final String? semanticLabel;
@@ -36,21 +59,24 @@ class TrIcon extends StatelessWidget {
   final FontWeight? fontWeight;
 
   @override
-  Widget build(BuildContext context) => Icon(
-    icon,
-    size: size == null ? null : context.trAdaptive.componentSize(size!),
-    fill: fill,
-    weight: weight,
-    grade: grade,
-    opticalSize: opticalSize,
-    color: color,
-    shadows: shadows,
-    semanticLabel: semanticLabel,
-    textDirection: textDirection,
-    applyTextScaling: applyTextScaling,
-    blendMode: blendMode,
-    fontWeight: fontWeight,
-  );
+  Widget build(BuildContext context) {
+    final baseSize = size ?? IconTheme.of(context).size ?? 24;
+    return Icon(
+      icon,
+      size: adaptiveSize ? context.trAdaptive.iconSize(baseSize) : baseSize,
+      fill: fill,
+      weight: weight,
+      grade: grade,
+      opticalSize: opticalSize,
+      color: color,
+      shadows: shadows,
+      semanticLabel: semanticLabel,
+      textDirection: textDirection,
+      applyTextScaling: applyTextScaling,
+      blendMode: blendMode,
+      fontWeight: fontWeight,
+    );
+  }
 }
 
 /// An image with consistent clipping, loading feedback and error presentation.

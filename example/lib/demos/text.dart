@@ -16,16 +16,39 @@ class _TextDemoState extends State<TextDemo> {
   ];
   static const _names = ['品牌蓝', '浅黄色', '深绿色', '浅灰色'];
   int _index = 0;
+  bool _bold = true;
 
   @override
   Widget build(BuildContext context) {
     final fill = _fills[_index];
-    return Column(
+    return TrColumn(
+      padding: EdgeInsets.zero,
       mainAxisSize: MainAxisSize.min,
       children: [
+        const TrColumn(
+          padding: EdgeInsets.zero,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            TrText('H1  页面标题', variant: TrTextVariant.h1),
+            TrText('H2  章节标题', variant: TrTextVariant.h2),
+            TrText('H3  区块标题', variant: TrTextVariant.h3),
+            TrText('H4  卡片标题', variant: TrTextVariant.h4),
+            TrText('H5  分组标题', variant: TrTextVariant.h5),
+            TrText('H6  段落标题', variant: TrTextVariant.h6),
+          ],
+        ),
+        TrSwitch(
+          '加粗正文',
+          value: _bold,
+          onChanged: (value) => setState(() => _bold = value),
+        ),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 18, vertical: 16) *
+              context.trAdaptive.spacing,
           decoration: BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(12),
@@ -33,13 +56,13 @@ class _TextDemoState extends State<TextDemo> {
           child: TrText(
             '${_names[_index]}背景上的自动对比文字',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            variant: TrTextVariant.body,
+            bold: _bold,
           ),
         ),
-        const SizedBox(height: 12),
         Wrap(
-          spacing: 10,
-          runSpacing: 8,
+          spacing: context.trAdaptive.space(10),
+          runSpacing: context.trAdaptive.space(8),
           alignment: WrapAlignment.center,
           children: [
             for (final (index, color) in _fills.indexed)
@@ -71,7 +94,6 @@ class _TextDemoState extends State<TextDemo> {
               ),
           ],
         ),
-        const SizedBox(height: 12),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -84,7 +106,7 @@ class _TextDemoState extends State<TextDemo> {
             child: TrText(
               '渐变背景需显式传入 background',
               background: Color(0xff1478e8),
-              style: TextStyle(fontSize: 13),
+              variant: TrTextVariant.caption,
             ),
           ),
         ),

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'theme.dart';
 import 'display.dart';
@@ -15,17 +14,50 @@ class TrAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.automaticallyImplyLeading = true,
     this.titleWidget,
+  }) : height = 56;
+
+  /// Creates an app bar whose preferred height follows the current scope.
+  ///
+  /// Flutter's [PreferredSizeWidget] contract has no build context. This
+  /// constructor reads the current adaptive scale before the bar is passed to
+  /// [Scaffold].
+  factory TrAppBar.adaptive(
+    BuildContext context,
+    String title, {
+    Widget? leading,
+    List<Widget> actions = const [],
+    bool automaticallyImplyLeading = true,
+    Widget? titleWidget,
+    double height = 56,
+  }) => TrAppBar._(
+    title,
+    leading: leading,
+    actions: actions,
+    automaticallyImplyLeading: automaticallyImplyLeading,
+    titleWidget: titleWidget,
+    height: context.trAdaptive.componentSize(height),
+  );
+
+  const TrAppBar._(
+    this.title, {
+    this.leading,
+    this.actions = const [],
+    this.automaticallyImplyLeading = true,
+    this.titleWidget,
+    required this.height,
   });
+
   final String title;
   final Widget? titleWidget;
   final Widget? leading;
   final List<Widget> actions;
   final bool automaticallyImplyLeading;
+  final double height;
   @override
-  Size get preferredSize => const Size.fromHeight(56);
+  Size get preferredSize => Size.fromHeight(height);
   @override
   Widget build(BuildContext context) => AppBar(
-    toolbarHeight: preferredSize.height,
+    toolbarHeight: height,
     leading: leading,
     actions: actions,
     centerTitle: false,
@@ -112,7 +144,7 @@ class TrNavigationBar extends StatelessWidget {
                         Expanded(child: label),
                       ],
                     )
-                  : TrColumn(
+                  : Column(
                       mainAxisSize: MainAxisSize.min,
                       spacing: adaptive.space(4),
                       children: [icon, label],
@@ -129,7 +161,7 @@ class TrNavigationBar extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(adaptive.space(6)),
         child: vertical
-            ? TrColumn(
+            ? Column(
                 mainAxisSize: MainAxisSize.min,
                 spacing: adaptive.space(4),
                 children: [for (int i = 0; i < items.length; i++) tile(i)],

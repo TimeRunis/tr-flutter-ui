@@ -137,6 +137,7 @@ class _LongTextPagerDemoState extends State<LongTextPagerDemo> {
         child: SizedBox(
           height: readerHeight,
           child: TrColumn(
+            padding: EdgeInsets.zero,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 6,
             children: [

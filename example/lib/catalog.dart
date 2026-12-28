@@ -71,6 +71,21 @@ import 'demos/window_frame.dart';
 
 const groups = ['基础', '布局', '表单', '导航', '展示', '反馈', '桌面', '案例'];
 
+const _columnPrinciple =
+    '页面、表单或设置分组用 TrColumn 统一四周留白和相邻子项间距。需要行铺满可用宽度时设 crossAxisAlignment: CrossAxisAlignment.stretch。';
+const _rowPrinciple =
+    '单条信息、设置入口或可选项用 TrRow。把图标、主副标题和尾部控件放在对应位置，整行操作交给 onTap。弹出菜单和下拉选项用 TrMenuRow。';
+const _insetPrinciple =
+    '同一层留白只设置一次。TrCard 已有内边距时，内层 TrColumn 传 padding: EdgeInsets.zero。保留 TrRow 的行内边距，避免文字贴边。';
+const containerPrinciples = {
+  'TrColumn · 内容分组': _columnPrinciple,
+  'TrRow · 信息行': _rowPrinciple,
+  '嵌套与留白': _insetPrinciple,
+  '纯排列 · Column / Row':
+      '按钮并排、图标与文字组合或用 Expanded 分配剩余空间时，可直接用 Flutter 的 Row、Column。只需换行时用 Wrap。',
+  '尺寸与约束': '给 TrRow 有限宽度。框架的 padding、margin 和 spacing 直接填基准值，由组件缩放一次。长列表优先用 TrListView 按需构建行。',
+};
+
 class Entry {
   const Entry(
     this.id,
@@ -119,13 +134,16 @@ const entries = [
     '文字',
     'TrText',
     LucideIcons.type,
-    '根据所在区域的纯色背景自动选择高对比文字色；渐变或图片背景可显式传入 background。',
+    '可选六级标题和常用正文样式，支持直接加粗。文字会根据所在区域的纯色背景选择对比色。',
     {
       "text · String": "必填，显示的文本。",
       "background · Color?":
           "文字所在背景色；省略时自动识别最近的 Material、ColoredBox、DecoratedBox 或 Ink 纯色背景。",
       "color · Color?": "自定义文字颜色，优先于自动对比色。",
-      "style · TextStyle?": "继承 Text 的样式；style.color 同样优先于自动对比色。",
+      "variant · TrTextVariant?": "h1 至 h6 的基准字号依次为 32、26、22、20、17、15，默认字重 600。保留 body、label、caption、title 和 heading。省略时继承外层文字样式。",
+      "bold · bool?": "true 使用 700，false 使用 400。省略时保留 style、预设或外层样式的字重。",
+      "style · TextStyle?":
+          "在框架文字角色或外层样式上自定义。字号、字距、字间距和显式行高仍响应全局自适应比例。style.color 优先于自动对比色。",
       "textAlign / maxLines / overflow": "与 Text 同名参数一致。",
       "semanticsLabel · String?": "可选的语义标签。",
       "autoContrast · bool": "默认 true，自动选择对比色；设为 false 时继承外层文字颜色。",
@@ -204,10 +222,11 @@ const entries = [
     '图标',
     'TrIcon',
     LucideIcons.shapes,
-    '默认尺寸统一为 18px，颜色继承外层 IconTheme，也可显式指定颜色和图标字重。',
+    '默认尺寸统一为 18 逻辑像素，随屏幕宽度自适应。颜色继承外层 IconTheme，也可指定固定尺寸。',
     {
       "icon · IconData?": "必填，通常使用 LucideIcons 中的图标。",
-      "size · double?": "默认 18px，可按图标所在控件覆盖。",
+      "size · double? / TrIconSize": "可传 TrIconSize.h1 至 h6，依次为 32、28、24、20、18、16。默认 h5，也可传自定义数值或用 null 继承 IconTheme 的尺寸。",
+      "adaptiveSize · bool": "默认 true。设为 false 时 size 使用固定逻辑像素，不受自适应比例影响。",
       "color · Color?": "可选，省略时继承外层图标颜色。",
       "semanticLabel · String?": "可选，为图标提供无障碍说明。",
       "fill / weight / grade / opticalSize": "可选，控制支持可变字形轴的图标。",
@@ -235,13 +254,18 @@ const entries = [
   Entry(
     'column',
     '布局',
-    '纵向布局',
+    '纵向容器',
     'TrColumn',
     LucideIcons.panelTop,
-    '沿垂直方向排列内容，默认在相邻子项间留 12px，可统一调整对齐和间距。',
+    '纵向通用内容容器，默认提供 16px 自适应内边距，并在相邻子项间留 12px。纯排列请直接使用 Flutter Column。',
     {
+      "使用原则": _columnPrinciple,
+      "嵌套与留白": _insetPrinciple,
       "children · List<Widget>": "必填，按顺序垂直排列子项。",
-      "spacing · double": "默认 12px，设为 0 可贴合子项。",
+      "padding · EdgeInsetsGeometry":
+          "默认四周 16px，作为内容内边距并随间距比例自适应。传 EdgeInsets.zero 可移除。",
+      "margin · EdgeInsetsGeometry": "默认 0px，控制容器与外部内容的间隔并随间距比例自适应。",
+      "spacing · double": "默认子项间距 12px，设为 0 可贴合子项。",
       "mainAxisAlignment / mainAxisSize": "控制垂直方向的分布和尺寸。",
       "crossAxisAlignment": "控制水平方向的对齐。",
       "textDirection / verticalDirection / textBaseline": "与 Column 同名参数一致。",
@@ -254,14 +278,18 @@ const entries = [
     '自适应尺寸',
     'TrAdaptiveScope',
     LucideIcons.scan,
-    '拖动模拟视图宽度，查看默认组件、间距和文字比例变化。预览使用框架自身布局组件，也可以在局部作用域设置固定比例。',
+    '拖动模拟视图宽度，查看组件、图标、间距和文字变化。可以集中覆盖各比例或关闭作用域自适应。',
     {
-      '默认比例': '组件在 360–1280px 逻辑宽度间从 0.82 过渡到 1.0，宽于 1280px 时平缓增至 1.12。',
+      '默认比例': '组件在 360–420px 逻辑宽度间从 0.82 过渡到 1，420–1280px 保持 1，1280–1920px 再增至 1.12。两端封顶。',
       '间距比例': '在窄屏适度收紧，并在宽屏稍微增加。',
-      '文字比例': '调整幅度较小，并继续遵守系统无障碍文字缩放。',
-      'componentScale / spacingScale / textScale · double?':
-          '可选的固定倍率。省略某项时该项继续按视图宽度自动计算，设置为 1 可保留该类别的基准尺寸。',
-      'TrAdaptiveScope': '放在需要覆盖尺寸比例的子树外层。组件原有尺寸参数仍可自定义，比例统一作用于作用域中的框架组件。',
+      '文字比例': '字号与字距响应文字比例，显式行高由 lineHeightScale 单独调整，并继续遵守系统无障碍文字缩放。',
+      'enabled · bool': '默认 true。设为 false 会在当前子树关闭全部框架自适应比例。',
+      'componentScale / iconScale / spacingScale / textScale / lineHeightScale / letterSpacingScale · double?':
+          '可选固定倍率。省略时按默认比例计算，设为 1 可保持基准值。iconScale 省略时跟随 componentScale。',
+      'TrAdaptiveScale API': '自定义 Widget 可用 componentSize、iconSize、space、fontSize、lineHeightValue 获取适配数值。',
+      '固定尺寸':
+          'TrIcon 可设 adaptiveSize: false 使用固定逻辑像素。TrColumn 和框架组件的自定义数值默认仍会自适应。',
+      'TrAdaptiveScope': '可放在 MaterialApp.builder 中统一覆盖整个应用，也可放在局部子树。',
     },
     AdaptiveDemo(),
   ),
@@ -525,6 +553,9 @@ const entries = [
     LucideIcons.panelTop,
     '统一单行内容的内边距、最小高度、标题副标题层级与首尾对齐。点击查看选中状态。',
     {
+      "使用原则": _rowPrinciple,
+      "布局约束":
+          "父级需提供有限宽度。仅并排放置多个控件时用 Flutter Row，行与行的间距由外层 TrColumn.spacing 控制。",
       "title · Widget": "必填，主内容，可传入任意 Widget。",
       "subtitle · Widget?": "可选，显示在主标题下方。",
       "leading / trailing · Widget?": "可选，分别放在行首和行尾。",
@@ -543,8 +574,9 @@ const entries = [
     '顶部栏',
     'TrAppBar',
     LucideIcons.panelTop,
-    '放在 Scaffold.appBar 中，提供页面标题、返回入口和常用操作。',
+    '放在 Scaffold.appBar 中，提供页面标题、返回入口和常用操作。需要随当前自适应作用域调整高度时使用 TrAppBar.adaptive(context, ...)。',
     {
+      "TrAppBar.adaptive(context, ...)": "读取当前 TrAdaptiveScope 并同步调整 preferredSize 与工具栏高度。Flutter 的 PreferredSizeWidget 本身不接收 BuildContext。",
       "title · String": "必填，过长时自动省略。",
       "titleWidget · Widget?": "可选，替换默认文本标题，以加入图标、状态或其他自定义内容。",
       "leading · Widget?": "可选的前置按钮。",
@@ -1197,6 +1229,7 @@ const entries = [
 const guides = {
   '': '组件总览',
   'start': '快速开始',
+  'api': '全局 API',
   'design': '设计规范',
   'examples': '组合案例',
   'agent': 'AI Agent 指南',

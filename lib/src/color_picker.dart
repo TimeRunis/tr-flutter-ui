@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 /// A saturation/value plane and a separate hue strip. Preserve the hue even
 /// when the user drags to pure white or black.
@@ -15,7 +14,7 @@ class TrColorPicker extends StatelessWidget {
   final ValueChanged<HSVColor> onChanged;
 
   @override
-  Widget build(BuildContext context) => TrColumn(
+  Widget build(BuildContext context) => Column(
     spacing: 0,
     children: [
       _plane(false),

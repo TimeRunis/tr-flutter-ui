@@ -10,16 +10,16 @@
 
 ## 组件目录
 
-文档站包含 67 组 UI 组件。每组均有可交互预览、可复制 Dart 源码和参数说明。顶部工具栏的调色板可以临时修改示例站背景色和强调色，方便检查不同颜色下的文本和图标对比度。
+文档站包含 64 组通用 UI 组件和 3 个组合案例。每组均有可交互预览、可复制 Dart 源码和参数说明。顶部工具栏的调色板可以临时修改示例站背景色和强调色，方便检查不同颜色下的文本和图标对比度。
 
-默认根据窗口逻辑宽度协调组件、文字与留白尺寸。应用不需要额外配置。可用 `TrAdaptiveScope` 在页面或局部固定其中任意比例，组件原有的尺寸参数仍然可用。
+默认根据窗口逻辑宽度协调组件、图标、文字与留白尺寸。应用不需要逐个组件配置自适应。可用 `TrAdaptiveScope` 在 `MaterialApp.builder` 中集中设置比例，也能只覆盖局部区域。组件公开的尺寸参数仍是自定义基准值，会继续按对应比例缩放。
 
-纵向布局使用 `TrColumn`，表格列配置使用 `TrTableColumn<T>`。
+纵向通用内容使用 `TrColumn`，它默认提供四周 16px 自适应内边距和 12px 子项间距。单条信息、设置入口和可选项使用 `TrRow`。同一层留白由一个容器管理，卡片内的列可设 `padding: EdgeInsets.zero`，保留行自身内边距。纯排列使用 Flutter `Row`、`Column`，换行使用 `Wrap`。使用细节见在线文档的 [全局 API 页](https://timerunis.cn/trui/#/api)、`#/column` 和 `#/row`。表格列配置使用 `TrTableColumn<T>`。
 
 | 分类 | 组件 |
 | --- | --- |
 | 基础 | 文字、长文本、分页长文本、图标、图片、按钮、文字链接、图标按钮 |
-| 布局 | 纵向布局、自适应栅格、通用行容器、瀑布流、分割线 |
+| 布局 | 纵向容器、自适应栅格、通用行容器、瀑布流、分割线 |
 | 表单 | 输入框、长文本输入框、开关、复选框、日期选择、滑块、下拉选择、多选标签、单选组、搜索框、自动补全、密码框、时间选择、日期范围、数字步进器、评分、区间滑块、取色器 |
 | 导航 | 分段选择、顶部栏、导航栏、面包屑、步骤条、分页、菜单行、弹出菜单、浮动导航、通用列表、快速滚动、回到顶部 |
 | 展示 | 头像、标签、数据表格、数字徽标、卡片、折叠面板、时间线、树形列表、轮播 |
@@ -28,19 +28,27 @@
 
 ### 响应式尺寸
 
-自动比例在极窄手机宽度 360–420 逻辑像素间平滑过渡。窄屏的组件、间距和文字起始比例分别为 0.82、0.8 和 0.94。420–1280px 保持基准尺寸，宽屏在 1920px 达到 1.12、1.1 和 1.05，之后保持上限。文字缩放继续遵从系统无障碍设置。常用操作目标在收窄时保持至少 44px。
+自动比例在极窄手机宽度 360–420 逻辑像素间平滑过渡。窄屏组件和图标从 0.82 起步，间距从 0.8 起步，字号和字距从 0.94 起步。420–1280px 保持基准尺寸，宽屏在 1920px 达到 1.12、1.1 和 1.05，之后保持上限。`lineHeightScale` 默认 1，修改后会缩放显式行高，未指定行高的文字使用 1.2 基准。文字缩放继续遵从系统无障碍设置。常用操作目标在收窄时保持至少 44px。
 
-所有框架组件都有 `size`、`padding`、`spacing`、`minWidth` 等公开参数可调基准尺寸。需要覆盖自动比例时使用 `TrAdaptiveScope`。设为 `1` 可锁定一类尺寸为基准值，省略的类别仍按窗口宽度适配。
+应用根部可统一调整组件、图标、间距、字号、显式行高和字距比例。`iconScale` 省略时跟随组件比例。设为 `1` 可锁定一类参数为基准值，省略的类别仍按窗口宽度适配。`enabled: false` 会在该作用域内停用所有框架比例。Flutter 系统无障碍文字缩放仍然生效。
 
 ```dart
-TrAdaptiveScope(
-  componentScale: 1,
-  spacingScale: 1.1,
-  child: const SettingsPanel(),
+MaterialApp(
+  builder: (context, child) => TrAdaptiveScope(
+    componentScale: 1,
+    iconScale: 1.05,
+    spacingScale: 1.1,
+    textScale: 1.05,
+    lineHeightScale: 1.1,
+    letterSpacingScale: 1,
+    child: child ?? const SizedBox.shrink(),
+  ),
 )
 ```
 
-省略 `textScale` 时，文字仍然响应屏幕宽度。自定义 Widget 的内部尺寸由 Widget 自身与调用方控制。
+框架组件中的自定义数值默认仍会缩放，例如 `TrIcon(size: 26)`。`TrIconSize.h1` 至 `h6` 提供 32、28、24、20、18、16 六种基准图标尺寸，默认使用 h5。需要固定尺寸时传 `adaptiveSize: false`，数值表示 Flutter 逻辑像素。自定义 Widget 可通过 `context.trAdaptive.iconSize(26)`、`space(16)`、`fontSize(18)` 和 `lineHeightValue(1.6)` 获取框架计算后的值。`trAdaptiveTextStyle(context, style)` 和 `trAdaptiveTextTheme(context, textTheme)` 可适配自定义 Widget 中的原生 Flutter 文字。
+
+`TrText` 可选 `TrTextVariant.h1` 至 `h6` 六级标题，基准字号依次为 32、26、22、20、17、15，默认字重 600。常规角色还有 `body`、`label`、`caption`、`title` 和 `heading`。使用 `bold: true` 加粗、`bold: false` 设为常规字重，不需要创建 `TextStyle`。`style` 可继续调整颜色、字距和其他属性，字号、字距、字间距和行高仍会按全局配置缩放。省略 `variant` 时继承外层文字样式。
 
 `TrLongText` 默认按 `2em` 为每个段落的首行留出缩进宽度，宽度随最终字号和系统文字缩放变化。可用 `indentEm` 调整宽度，用 `indentText` 在缩进区开头显示可选字符。字符不会决定缩进宽度，超出预留区域时会裁剪。`fontSize`、`lineHeight` 和 `paragraphSpacing` 分别控制组件内字号、行高倍数和段落间距。
 
@@ -105,6 +113,8 @@ Widget buildReader(String content) => TrColumn(
 
 `TrText` 与自动前景色会在白色和深色文字之间选择 WCAG 对比度较高者，因此前景色由具体颜色值决定。示例站调色器显示两种前景色的实时对比度。文本 AA 比值参照 [WCAG 2.2 SC 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)，图形对象比值参照 [SC 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast)。桌面组件沿用同一套主题与圆角。窗口拖动和系统按钮通过回调连接宿主的窗口管理接口。系统托盘通过 tray_manager 支持 Windows、macOS 和 Linux，浏览器示例使用页面内预览组件。
 
+`TrAppBar` 默认遵循 Flutter 工具栏的 56 逻辑像素高度。需要响应当前作用域比例时，在构建 `Scaffold` 的位置使用 `TrAppBar.adaptive(context, ...)`，它会同步调整工具栏高度和 `preferredSize`。
+
 信息行使用 TrRow，即可统一标题、副标题、前后控件和行高：
 
 ```dart
@@ -138,7 +148,7 @@ flutter:
   uses-material-design: true
 ```
 
-需要固定版本时，可将 `ref` 换成具体的提交哈希。当前版本为 `v0.1.5`，包含 `TrLongText.lineHeight` 与独立的 `TrLongTextPager`。新加入的 `TrLongTextPagerController` 目前在仓库源码中，尚未包含于 `v0.1.5`。以下示例假设两个项目目录同级。
+需要固定版本时，可将 `ref` 换成具体的提交哈希。当前版本为 `v0.1.6`，包含集中自适应配置、文字与图标预设、通用容器规范和可控制的 `TrLongTextPager`。以下示例假设两个项目目录同级。
 
 ```yaml
   tr_flutter_ui:

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'theme.dart';
 
@@ -98,7 +97,7 @@ class TrRow extends StatelessWidget {
                       child: leading!,
                     ),
                   Expanded(
-                    child: TrColumn(
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 0,

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -67,7 +66,7 @@ class TrDivider extends StatelessWidget {
       padding: EdgeInsets.symmetric(
         horizontal: adaptive.space(horizontalInset),
       ),
-      child: TrColumn(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 0,
         children: [
@@ -117,7 +116,7 @@ class TrAccordion extends StatelessWidget {
     final adaptive = context.trAdaptive;
     return TrCard(
       padding: EdgeInsets.zero,
-      child: TrColumn(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 0,
@@ -197,7 +196,7 @@ class TrTimeline extends StatelessWidget {
   final List<Widget> children;
   final int? current;
   @override
-  Widget build(BuildContext context) => TrColumn(
+  Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     spacing: 0,
     children: [

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'theme.dart';
 import 'text.dart';
@@ -40,8 +39,14 @@ class TrSwitch extends StatelessWidget {
           (subtitle == null
               ? null
               : TrText(subtitle!, style: context.ui.caption)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          context.trAdaptive.componentSize(12),
+        ),
+      ),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: context.trAdaptive.space(12),
+      ),
       activeTrackColor: context.accent,
       activeThumbColor: readableOn(context.accent),
       inactiveTrackColor: context.ui.line,
@@ -80,11 +85,19 @@ class TrCheckbox extends StatelessWidget {
             color: onChanged == null ? context.ui.muted : context.ui.ink,
             autoContrast: false,
           ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          context.trAdaptive.componentSize(12),
+        ),
+      ),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: context.trAdaptive.space(8),
+      ),
       controlAffinity: ListTileControlAffinity.leading,
       checkboxShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(
+          context.trAdaptive.componentSize(5),
+        ),
       ),
       activeColor: context.accent,
       checkColor: readableOn(context.accent),
@@ -117,7 +130,7 @@ class TrRadioGroup<T extends Object> extends StatelessWidget {
       onChanged: (next) {
         if (next != null) onChanged?.call(next);
       },
-      child: TrColumn(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 0,
         children: [
@@ -137,9 +150,13 @@ class TrRadioGroup<T extends Object> extends StatelessWidget {
               enabled: onChanged != null,
               activeColor: context.accent,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(
+                  context.trAdaptive.componentSize(12),
+                ),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: context.trAdaptive.space(8),
+              ),
             ),
         ],
       ),

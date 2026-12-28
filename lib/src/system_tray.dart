@@ -142,7 +142,9 @@ class TrSystemTrayPreview extends StatelessWidget {
                   ),
                   shape: WidgetStatePropertyAll(
                     RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(
+                        adaptive.componentSize(10),
+                      ),
                     ),
                   ),
                 ),

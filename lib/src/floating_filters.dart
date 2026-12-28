@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'theme.dart';
 import 'surfaces.dart';
@@ -376,9 +375,9 @@ class _TabContent extends StatelessWidget {
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: TrColumn(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 4,
+          spacing: context.trAdaptive.space(4),
           children: [
             TrBadge(
               tab.badge,

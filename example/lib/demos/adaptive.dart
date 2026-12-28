@@ -12,8 +12,12 @@ class _AdaptiveDemoState extends State<AdaptiveDemo> {
   static const minimumPreviewWidth = 220.0;
   double previewWidth = minimumPreviewWidth;
   double? componentScale;
+  double? iconScale;
   double? spacingScale;
   double? textScale;
+  double? lineHeightScale;
+  double? letterSpacingScale;
+  bool adaptiveEnabled = true;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -35,6 +39,7 @@ class _AdaptiveDemoState extends State<AdaptiveDemo> {
           ),
           TrCard(
             child: TrColumn(
+              padding: EdgeInsets.zero,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TrRow(
@@ -60,6 +65,7 @@ class _AdaptiveDemoState extends State<AdaptiveDemo> {
             width: simulatedWidth,
             child: TrCard(
               child: TrColumn(
+                padding: EdgeInsets.zero,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TrText('默认自适应预览', style: context.ui.title),
@@ -72,25 +78,35 @@ class _AdaptiveDemoState extends State<AdaptiveDemo> {
                   TrButton('应用设置', icon: LucideIcons.check, onPressed: () {}),
                   TrDivider(label: '默认比例'),
                   _ScaleBar(label: '组件大小', scale: automatic.component),
+                  _ScaleBar(label: '图标大小', scale: automatic.icon),
                   _ScaleBar(label: '间距大小', scale: automatic.spacing),
                   _ScaleBar(label: '文字大小', scale: automatic.text),
+                  _ScaleBar(label: '行高倍率', scale: automatic.lineHeight),
                 ],
               ),
             ),
           ),
           TrCard(
             child: TrColumn(
+              padding: EdgeInsets.zero,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TrText('局部固定倍率', style: context.ui.title),
-                TrText(
-                  '用于需要保持固定密度的区域。省略某项时，该项仍然跟随窗口宽度。',
-                  style: context.ui.caption,
+                TrText('可分别覆盖每一类比例，或关闭此区域的自适应。', style: context.ui.caption),
+                TrSwitch(
+                  '启用自适应',
+                  value: adaptiveEnabled,
+                  onChanged: (value) => setState(() => adaptiveEnabled = value),
                 ),
                 _ScaleControl(
                   label: '组件',
                   value: componentScale ?? context.trAdaptive.component,
                   onChanged: (value) => setState(() => componentScale = value),
+                ),
+                _ScaleControl(
+                  label: '图标',
+                  value: iconScale ?? context.trAdaptive.icon,
+                  onChanged: (value) => setState(() => iconScale = value),
                 ),
                 _ScaleControl(
                   label: '间距',
@@ -102,21 +118,40 @@ class _AdaptiveDemoState extends State<AdaptiveDemo> {
                   value: textScale ?? context.trAdaptive.text,
                   onChanged: (value) => setState(() => textScale = value),
                 ),
+                _ScaleControl(
+                  label: '行高',
+                  value: lineHeightScale ?? context.trAdaptive.lineHeight,
+                  onChanged: (value) => setState(() => lineHeightScale = value),
+                ),
+                _ScaleControl(
+                  label: '字距',
+                  value: letterSpacingScale ?? context.trAdaptive.letterSpacing,
+                  onChanged: (value) =>
+                      setState(() => letterSpacingScale = value),
+                ),
                 TrLink(
                   '恢复窗口自适应',
                   onTap: () => setState(() {
+                    adaptiveEnabled = true;
                     componentScale = null;
+                    iconScale = null;
                     spacingScale = null;
                     textScale = null;
+                    lineHeightScale = null;
+                    letterSpacingScale = null;
                   }),
                 ),
               ],
             ),
           ),
           TrAdaptiveScope(
+            enabled: adaptiveEnabled,
             componentScale: componentScale,
+            iconScale: iconScale,
             spacingScale: spacingScale,
             textScale: textScale,
+            lineHeightScale: lineHeightScale,
+            letterSpacingScale: letterSpacingScale,
             child: TrCard(
               child: TrRow(
                 leading: const TrIcon(LucideIcons.slidersHorizontal),
@@ -178,6 +213,7 @@ class _ScaleControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TrColumn(
+    padding: EdgeInsets.zero,
     spacing: 4,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [

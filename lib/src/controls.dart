@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -126,7 +125,11 @@ class TrToolButton extends StatelessWidget {
     style: IconButton.styleFrom(
       foregroundColor: foregroundColor ?? context.accent,
       minimumSize: Size.square(context.trAdaptive.touchTarget(44)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          context.trAdaptive.componentSize(12),
+        ),
+      ),
     ),
   );
 }
@@ -166,7 +169,7 @@ class TrEmptyView extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: EdgeInsets.all(context.trAdaptive.space(20)),
-        child: TrColumn(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: 0,
           children: [
@@ -293,7 +296,7 @@ class TrTabs extends StatelessWidget {
       padding: padding * adaptive.spacing,
       decoration: BoxDecoration(
         color: ui.soft,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(adaptive.componentSize(12)),
       ),
       child: Stack(
         children: [
@@ -394,7 +397,7 @@ class TrPanelDialog extends StatelessWidget {
             context.trAdaptive.space(22),
             context.trAdaptive.space(24),
           ),
-          child: TrColumn(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 0,

@@ -2,7 +2,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'controls.dart';
 import 'motion.dart';
@@ -115,7 +114,7 @@ class TrTree<T extends Object> extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => TrColumn(
+  Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     spacing: 0,
     children: _rows(context, nodes, 0).toList(),
@@ -176,7 +175,7 @@ class _TrCarouselState extends State<TrCarousel> {
   Widget build(BuildContext context) {
     if (widget.children.isEmpty) return const SizedBox.shrink();
     assert(page < widget.children.length);
-    return TrColumn(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       spacing: 0,
       children: [

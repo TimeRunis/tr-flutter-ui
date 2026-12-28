@@ -61,15 +61,31 @@ class TrInput extends StatelessWidget {
     keyboardType: keyboardType,
     textInputAction: textInputAction,
     autofillHints: autofillHints,
-    style: TextStyle(
-      fontSize: context.trAdaptive.text * 15,
-      color: enabled ? context.ui.ink : context.ui.muted,
+    style: trAdaptiveTextStyle(
+      context,
+      TextStyle(
+        fontSize: 15,
+        color: enabled ? context.ui.ink : context.ui.muted,
+      ),
     ),
     decoration: InputDecoration(
       label: labelWidget,
       labelText: labelWidget == null ? label : null,
       hint: hintWidget,
       hintText: hintWidget == null ? hint : null,
+      hintStyle: trAdaptiveTextStyle(
+        context,
+        TextStyle(color: context.ui.muted, fontSize: 14),
+      ),
+      labelStyle: trAdaptiveTextStyle(
+        context,
+        TextStyle(color: context.ui.muted, fontSize: 12),
+      ),
+      floatingLabelStyle: trAdaptiveTextStyle(
+        context,
+        TextStyle(color: context.ui.muted, fontSize: 12),
+      ),
+      errorStyle: trAdaptiveTextStyle(context, const TextStyle(fontSize: 12)),
       error: errorWidget,
       errorText: errorWidget == null ? error : null,
       prefixIcon: icon == null ? null : TrIcon(icon, size: 18),
@@ -136,9 +152,12 @@ class TrLongTextField extends StatelessWidget {
     keyboardType: keyboardType,
     textInputAction: textInputAction,
     textAlignVertical: TextAlignVertical.top,
-    style: TextStyle(
-      fontSize: context.trAdaptive.text * 15,
-      color: enabled ? context.ui.ink : context.ui.muted,
+    style: trAdaptiveTextStyle(
+      context,
+      TextStyle(
+        fontSize: 15,
+        color: enabled ? context.ui.ink : context.ui.muted,
+      ),
     ),
     decoration: InputDecoration(
       alignLabelWithHint: true,
@@ -146,6 +165,19 @@ class TrLongTextField extends StatelessWidget {
       labelText: labelWidget == null ? label : null,
       hint: hintWidget,
       hintText: hintWidget == null ? hint : null,
+      hintStyle: trAdaptiveTextStyle(
+        context,
+        TextStyle(color: context.ui.muted, fontSize: 14),
+      ),
+      labelStyle: trAdaptiveTextStyle(
+        context,
+        TextStyle(color: context.ui.muted, fontSize: 12),
+      ),
+      floatingLabelStyle: trAdaptiveTextStyle(
+        context,
+        TextStyle(color: context.ui.muted, fontSize: 12),
+      ),
+      errorStyle: trAdaptiveTextStyle(context, const TextStyle(fontSize: 12)),
       error: errorWidget,
       errorText: errorWidget == null ? error : null,
       contentPadding: EdgeInsets.all(context.trAdaptive.space(15)),
@@ -182,10 +214,14 @@ class TrSearchField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       textInputAction: TextInputAction.search,
-      style: TextStyle(fontSize: context.trAdaptive.text * 14),
+      style: trAdaptiveTextStyle(context, const TextStyle(fontSize: 14)),
       decoration: InputDecoration(
         hint: hintWidget,
         hintText: hintWidget == null ? hint : null,
+        hintStyle: trAdaptiveTextStyle(
+          context,
+          TextStyle(color: context.ui.muted, fontSize: 14),
+        ),
         prefixIcon: const TrIcon(LucideIcons.search, size: 17),
         contentPadding: EdgeInsets.symmetric(
           vertical: context.trAdaptive.space(10),
@@ -330,9 +366,12 @@ class TrSelect<T extends Object> extends StatelessWidget {
                     Expanded(
                       child: value == null && hintWidget != null
                           ? DefaultTextStyle.merge(
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: enabled ? ui.ink : ui.muted,
+                              style: trAdaptiveTextStyle(
+                                context,
+                                TextStyle(
+                                  fontSize: 15,
+                                  color: enabled ? ui.ink : ui.muted,
+                                ),
                               ),
                               child: hintWidget!,
                             )

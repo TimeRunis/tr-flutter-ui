@@ -61,8 +61,18 @@ Future<T?> _showLivePickerDialog<T>(
       // Keep the root app theme live while retaining local inherited themes.
       themes: themes,
       useSafeArea: useSafeArea,
-      builder: builder,
+      builder: (routeContext) => Theme(
+        data: _adaptivePickerTheme(routeContext),
+        child: builder(routeContext),
+      ),
     ),
+  );
+}
+
+ThemeData _adaptivePickerTheme(BuildContext context) {
+  final theme = Theme.of(context);
+  return theme.copyWith(
+    textTheme: trAdaptiveTextTheme(context, theme.textTheme),
   );
 }
 
@@ -159,7 +169,7 @@ class _DatePickerHoverInsetState extends State<_DatePickerHoverInset> {
     final compactHeader =
         isLandscape && (isInputMode || widget.entryMode == null);
     final defaultCompactStyle = theme.textTheme.headlineSmall?.copyWith(
-      fontSize: 18,
+      fontSize: context.trAdaptive.fontSize(18),
     );
     final compactStyle =
         datePickerTheme.headerHeadlineStyle?.copyWith(

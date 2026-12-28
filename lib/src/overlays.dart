@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'column.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -64,7 +63,9 @@ class TrPopupMenu<T extends Object> extends StatelessWidget {
                 ),
                 shape: WidgetStatePropertyAll(
                   RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(
+                      adaptive.componentSize(10),
+                    ),
                   ),
                 ),
               ),
@@ -154,7 +155,7 @@ class _PanelBody extends StatelessWidget {
       context.trAdaptive.space(20),
       context.trAdaptive.space(20) + MediaQuery.viewInsetsOf(context).bottom,
     ),
-    child: TrColumn(
+    child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 0,

@@ -3,6 +3,24 @@ import 'package:material_ui/material_ui.dart';
 import 'adaptive.dart';
 import 'theme.dart';
 
+/// Framework typography roles available to [TrText].
+///
+/// The heading presets h1 through h6 use 32, 26, 22, 20, 17 and 15 logical
+/// pixels before scaling. They control typography only.
+enum TrTextVariant {
+  body,
+  label,
+  caption,
+  title,
+  heading,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+}
+
 /// Text whose color contrasts with the surface behind it.
 ///
 /// If neither [color] nor [style]'s color or foreground paint is set, the ink
@@ -18,6 +36,8 @@ class TrText extends StatelessWidget {
     this.text, {
     super.key,
     this.style,
+    this.variant,
+    this.bold,
     this.color,
     this.background,
     this.autoContrast = true,
@@ -39,6 +59,16 @@ class TrText extends StatelessWidget {
 
   final String text;
   final TextStyle? style;
+
+  /// Optional framework typography role. [style] can customize that role.
+  /// When omitted, the inherited text style is used.
+  final TrTextVariant? variant;
+
+  /// Overrides the weight from [style], [variant] or the inherited style.
+  ///
+  /// True selects [FontWeight.bold], false selects [FontWeight.normal], and
+  /// null (the default) keeps the resolved weight.
+  final bool? bold;
   final Color? color;
   final Color? background;
   final bool autoContrast;
@@ -84,11 +114,58 @@ class TrText extends StatelessWidget {
     } else {
       ink = null;
     }
-    final responsiveStyle = trAdaptiveTextStyle(context, style);
+    final palette = context.ui;
+    final baseStyle = switch (variant) {
+      TrTextVariant.body => TextStyle(
+        fontSize: palette.body.fontSize,
+        height: palette.body.height,
+      ),
+      TrTextVariant.label => TextStyle(fontSize: palette.label.fontSize),
+      TrTextVariant.caption => TextStyle(
+        fontSize: palette.caption.fontSize,
+        height: palette.caption.height,
+      ),
+      TrTextVariant.h1 => const TextStyle(
+        fontSize: 32,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -.8,
+      ),
+      TrTextVariant.heading || TrTextVariant.h2 => TextStyle(
+        fontSize: palette.heading.fontSize,
+        fontWeight: palette.heading.fontWeight,
+        letterSpacing: palette.heading.letterSpacing,
+      ),
+      TrTextVariant.h3 => const TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+      ),
+      TrTextVariant.h4 => const TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
+      TrTextVariant.title || TrTextVariant.h5 => TextStyle(
+        fontSize: palette.title.fontSize,
+        fontWeight: palette.title.fontWeight,
+      ),
+      TrTextVariant.h6 => const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
+      null => null,
+    };
+    final responsiveStyle = trAdaptiveTextStyle(
+      context,
+      baseStyle?.merge(style) ?? style,
+    );
     final indentEm = firstLineIndentEm;
-    final textStyle = ink == null
-        ? responsiveStyle
-        : responsiveStyle.copyWith(color: ink);
+    final textStyle = responsiveStyle.copyWith(
+      color: ink,
+      fontWeight: switch (bold) {
+        true => FontWeight.bold,
+        false => FontWeight.normal,
+        null => null,
+      },
+    );
     if (indentEm != null && indentEm > 0) {
       final direction = textDirection ?? Directionality.of(context);
       // Flutter scales the entire WidgetSpan, including its child and width.

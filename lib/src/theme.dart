@@ -84,6 +84,8 @@ class TrPalette extends ThemeExtension<TrPalette> {
       _status(dark ? const Color(0xff69d3a1) : const Color(0xff188456));
   Color get danger =>
       _status(dark ? const Color(0xffff9188) : const Color(0xffbd3737));
+  TextStyle get body => TextStyle(fontSize: 15, color: ink, height: 1.5);
+  TextStyle get label => TextStyle(fontSize: 14, color: ink);
   TextStyle get caption => TextStyle(fontSize: 12, color: muted, height: 1.4);
   TextStyle get title =>
       TextStyle(fontSize: 17, color: ink, fontWeight: FontWeight.w600);

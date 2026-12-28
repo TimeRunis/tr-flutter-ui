@@ -287,14 +287,12 @@ void main() {
       ),
       findsWidgets,
     );
-    final adaptiveLink = tester.widget<TrRow>(
-      find.byKey(const ValueKey('api-nav-自适应尺寸')),
+    final navLinks = tester.widget<TrColumn>(
+      find.byKey(const ValueKey('api-nav-links')),
     );
-    expect(adaptiveLink.minHeight, 44);
-    expect(
-      adaptiveLink.padding,
-      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    );
+    expect(navLinks.children, hasLength(8));
+    expect(navLinks.spacing, 4);
+    expect(navLinks.padding, EdgeInsets.zero);
     expect(find.byType(TrBusy), findsNothing);
     expect(tester.takeException(), isNull);
   });

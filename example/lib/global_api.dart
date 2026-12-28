@@ -98,25 +98,7 @@ class _GlobalApiPageState extends State<GlobalApiPage> {
     '完整示例': GlobalKey(),
   };
 
-  Widget _linkRow(
-    String label,
-    VoidCallback onTap, {
-    required String keyPrefix,
-  }) => TrRow(
-    key: ValueKey('$keyPrefix-$label'),
-    title: TrText(
-      label,
-      color: context.accent,
-      autoContrast: false,
-      style: const TextStyle(decoration: TextDecoration.underline),
-    ),
-    onTap: onTap,
-    minHeight: 44,
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    borderRadius: const BorderRadius.all(Radius.circular(10)),
-    backgroundColor: Colors.transparent,
-    borderColor: Colors.transparent,
-  );
+  Widget _link(String label, VoidCallback onTap) => TrLink(label, onTap: onTap);
 
   @override
   Widget build(BuildContext context) => Column(
@@ -126,17 +108,20 @@ class _GlobalApiPageState extends State<GlobalApiPage> {
         '全局 API',
         '框架默认按窗口宽度自适应。需要统一修改整个应用时，在 MaterialApp 中配置主题，并用 builder 包住原有的 child。',
       ),
-      Wrap(
-        spacing: context.trAdaptive.space(8),
-        runSpacing: context.trAdaptive.space(6),
+      TrColumn(
+        key: const ValueKey('api-nav-links'),
+        padding: EdgeInsets.zero,
+        spacing: 4,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final entry in _anchors.entries)
-            _linkRow(entry.key, () {
+            _link(entry.key, () {
               Scrollable.ensureVisible(
                 entry.value.currentContext!,
                 duration: context.feedbackTime,
               );
-            }, keyPrefix: 'api-nav'),
+            }),
         ],
       ),
       const _Snippet(
@@ -164,9 +149,12 @@ class _GlobalApiPageState extends State<GlobalApiPage> {
         },
       ),
       const _Heading('相关示例'),
-      Wrap(
-        spacing: context.trAdaptive.space(8),
-        runSpacing: context.trAdaptive.space(6),
+      TrColumn(
+        key: const ValueKey('api-related-links'),
+        padding: EdgeInsets.zero,
+        spacing: 4,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final id in [
             'adaptive',
@@ -179,11 +167,7 @@ class _GlobalApiPageState extends State<GlobalApiPage> {
             'sheet',
             'toast',
           ])
-            _linkRow(
-              catalog[id]!.title,
-              () => widget.go(id),
-              keyPrefix: 'api-related',
-            ),
+            _link(catalog[id]!.title, () => widget.go(id)),
         ],
       ),
     ],

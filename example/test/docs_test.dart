@@ -290,9 +290,12 @@ void main() {
     final navLinks = tester.widget<TrColumn>(
       find.byKey(const ValueKey('api-nav-links')),
     );
-    expect(navLinks.children, hasLength(8));
-    expect(navLinks.spacing, 4);
-    expect(navLinks.padding, EdgeInsets.zero);
+    expect(navLinks.children, hasLength(1));
+    expect(navLinks.padding, const EdgeInsets.symmetric(vertical: 8));
+    final navButtons = navLinks.children.single as Wrap;
+    expect(navButtons.children, hasLength(8));
+    expect(navButtons.spacing, greaterThan(0));
+    expect(navButtons.runSpacing, greaterThan(0));
     expect(find.byType(TrBusy), findsNothing);
     expect(tester.takeException(), isNull);
   });

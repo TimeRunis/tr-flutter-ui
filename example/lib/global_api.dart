@@ -110,18 +110,23 @@ class _GlobalApiPageState extends State<GlobalApiPage> {
       ),
       TrColumn(
         key: const ValueKey('api-nav-links'),
-        padding: EdgeInsets.zero,
-        spacing: 4,
+        padding: const EdgeInsets.symmetric(vertical: 8),
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final entry in _anchors.entries)
-            _link(entry.key, () {
-              Scrollable.ensureVisible(
-                entry.value.currentContext!,
-                duration: context.feedbackTime,
-              );
-            }),
+          Wrap(
+            spacing: context.trAdaptive.space(8),
+            runSpacing: context.trAdaptive.space(6),
+            children: [
+              for (final entry in _anchors.entries)
+                _link(entry.key, () {
+                  Scrollable.ensureVisible(
+                    entry.value.currentContext!,
+                    duration: context.feedbackTime,
+                  );
+                }),
+            ],
+          ),
         ],
       ),
       const _Snippet(
@@ -151,23 +156,28 @@ class _GlobalApiPageState extends State<GlobalApiPage> {
       const _Heading('相关示例'),
       TrColumn(
         key: const ValueKey('api-related-links'),
-        padding: EdgeInsets.zero,
-        spacing: 4,
+        padding: const EdgeInsets.symmetric(vertical: 8),
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final id in [
-            'adaptive',
-            'column',
-            'row',
-            'text',
-            'icon',
-            'dialog',
-            'drawer',
-            'sheet',
-            'toast',
-          ])
-            _link(catalog[id]!.title, () => widget.go(id)),
+          Wrap(
+            spacing: context.trAdaptive.space(8),
+            runSpacing: context.trAdaptive.space(6),
+            children: [
+              for (final id in [
+                'adaptive',
+                'column',
+                'row',
+                'text',
+                'icon',
+                'dialog',
+                'drawer',
+                'sheet',
+                'toast',
+              ])
+                _link(catalog[id]!.title, () => widget.go(id)),
+            ],
+          ),
         ],
       ),
     ],

@@ -146,6 +146,31 @@ void main() {
     },
   );
 
+  testWidgets('Global color setting updates and resets the preview accent', (
+    tester,
+  ) async {
+    setSize(tester, 1280);
+    await tester.pumpWidget(const DocsApp());
+    await tester.pumpAndSettle();
+    final before = tester.element(find.byType(DocsShell)).accent;
+
+    await tester.tap(find.byTooltip('个性化颜色'));
+    await tester.pumpAndSettle();
+    final plane = find.bySemanticsLabel('饱和度与明度');
+    expect(plane, findsOneWidget);
+    final size = tester.getSize(plane);
+    await tester.tapAt(tester.getTopLeft(plane) + Offset(size.width * .8, 8));
+    await tester.pumpAndSettle();
+    expect(tester.element(find.byType(DocsShell)).accent, isNot(before));
+
+    await tester.tap(find.text('恢复默认'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.element(find.byType(DocsShell)).accent,
+      const TrPalette(false).ink,
+    );
+  });
+
   testWidgets(
     'Shortcut searches class names, opens result and resets example',
     (tester) async {

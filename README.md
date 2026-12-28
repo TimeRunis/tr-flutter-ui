@@ -10,7 +10,7 @@
 
 ## 组件目录
 
-文档站包含 66 组 UI 组件。每组均有可交互预览、可复制 Dart 源码和参数说明。
+文档站包含 67 组 UI 组件。每组均有可交互预览、可复制 Dart 源码和参数说明。顶部工具栏的调色板可以临时修改示例站强调色，方便检查不同颜色下的文本和图标对比度。
 
 默认根据窗口逻辑宽度协调组件、文字与留白尺寸。应用不需要额外配置。可用 `TrAdaptiveScope` 在页面或局部固定其中任意比例，组件原有的尺寸参数仍然可用。
 
@@ -18,7 +18,7 @@
 
 | 分类 | 组件 |
 | --- | --- |
-| 基础 | 文字、长文本、图标、图片、按钮、文字链接、图标按钮 |
+| 基础 | 文字、长文本、分页长文本、图标、图片、按钮、文字链接、图标按钮 |
 | 布局 | 纵向布局、自适应栅格、通用行容器、瀑布流、分割线 |
 | 表单 | 输入框、长文本输入框、开关、复选框、日期选择、滑块、下拉选择、多选标签、单选组、搜索框、自动补全、密码框、时间选择、日期范围、数字步进器、评分、区间滑块、取色器 |
 | 导航 | 分段选择、顶部栏、导航栏、面包屑、步骤条、分页、菜单行、弹出菜单、浮动导航、通用列表、快速滚动、回到顶部 |
@@ -42,15 +42,43 @@ TrAdaptiveScope(
 
 省略 `textScale` 时，文字仍然响应屏幕宽度。自定义 Widget 的内部尺寸由 Widget 自身与调用方控制。
 
-`TrLongText` 默认按 `2em` 为每个段落的首行留出缩进宽度，宽度随最终字号和系统文字缩放变化。可用 `indentEm` 调整宽度，用 `indentText` 在缩进区开头显示可选字符。字符不会决定缩进宽度，超出预留区域时会裁剪。
+`TrLongText` 默认按 `2em` 为每个段落的首行留出缩进宽度，宽度随最终字号和系统文字缩放变化。可用 `indentEm` 调整宽度，用 `indentText` 在缩进区开头显示可选字符。字符不会决定缩进宽度，超出预留区域时会裁剪。`fontSize`、`lineHeight` 和 `paragraphSpacing` 分别控制组件内字号、行高倍数和段落间距。
 
 ```dart
 const TrLongText(
   '每个非空行会作为一个段落。\n首行缩进宽度不依赖空格字形。',
+  fontSize: 18,
+  lineHeight: 1.7,
+  paragraphSpacing: 16,
   indentEm: 2,
   indentText: '›',
 )
 ```
+
+### 分页阅读
+
+`TrLongText` 负责段落、缩进、字号、行高和间距。`TrLongTextPager` 独立负责测量分页、页码状态和续段缩进，默认使用已有的 `TrPagination`，也可传 `paginationBuilder` 定制页码栏。
+
+把分页组件放在有界宽高的正文区域中。如下方有描述行，用 `Expanded` 让它使用上下内容之外的剩余高度：
+
+```dart
+TrColumn(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    const TrText('上方描述行'),
+    Expanded(
+      child: TrLongTextPager(
+        text: content,
+        fontSize: 18,
+        lineHeight: 1.7,
+      ),
+    ),
+    const TrText('下方描述行'),
+  ],
+)
+```
+
+`TrLongTextPager` 根据实际正文宽高和 Flutter 文字缩放自动重排。页码栏默认使用 `TrPagination`，可用 `onPageChanged` 得知页码变化。[长文本分页示例](example/lib/demos/long_text_pager.dart) 可以编辑正文并调整阅读区高度、字号、行高与段落间距。
 
 桌面组件沿用同一套主题与圆角。窗口拖动和系统按钮通过回调连接宿主的窗口管理接口。系统托盘通过 tray_manager 支持 Windows、macOS 和 Linux，浏览器示例使用页面内预览组件。
 
@@ -81,13 +109,13 @@ dependencies:
   tr_flutter_ui:
     git:
       url: https://github.com/TimeRunis/tr-flutter-ui.git
-      ref: v0.1.4
+      ref: main
 
 flutter:
   uses-material-design: true
 ```
 
-需要固定版本时，可将 `ref` 换成具体的提交哈希。若在本地同时开发应用和组件库，可将上面的 `tr_flutter_ui` 依赖替换为相对路径。以下示例假设两个项目目录同级。
+需要固定版本时，可将 `ref` 换成具体的提交哈希。当前版本为 `v0.1.5`，包含 `TrLongText.lineHeight` 与独立的 `TrLongTextPager`。以下示例假设两个项目目录同级。
 
 ```yaml
   tr_flutter_ui:

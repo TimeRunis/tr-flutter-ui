@@ -28,6 +28,7 @@ import 'demos/image.dart';
 import 'demos/input.dart';
 import 'demos/link.dart';
 import 'demos/long_text.dart';
+import 'demos/long_text_pager.dart';
 import 'demos/long_text_field.dart';
 import 'demos/login.dart';
 import 'demos/masonry.dart';
@@ -139,20 +140,42 @@ const entries = [
     '长文本',
     'TrLongText',
     LucideIcons.alignLeft,
-    '用于说明和阅读型内容。支持按 em 设置段首缩进宽度、自定义缩进字符，并可分别调整字号和段落间距。',
+    '用于说明和阅读型内容。支持局部字号、行高、段落间距和按 em 设置的首行缩进。',
     {
       'text · String': '必填，按换行拆分段落，空行会被忽略。',
       'indentParagraphs · bool':
           '默认 true，先去掉段首已有空白，再按 indentEm 留出首行宽度；设为 false 时保留传入的原始缩进。',
       'indentEm · double': '首行缩进宽度，单位为 em，默认 2，会随自适应字号和系统文字缩放变化。',
-      'indentText · String':
-          '可选缩进字符，默认空字符串。字符显示在预留宽度起点，不决定缩进宽度，超出预留宽度时会裁剪。',
+      'indentText · String': '可选缩进字符，默认空字符串。字符显示在预留宽度起点，不决定缩进宽度，超出预留宽度时会裁剪。',
       'fontSize · double?': '可选，指定自适应前的字号；省略时继承外层文字字号。',
+      'lineHeight · double?':
+          '可选行高倍数，例如 1.7 表示行高约为最终字号的 1.7 倍；省略时沿用 style.height 或继承行高。',
       'paragraphSpacing · double': '段落间距基准值，默认 12，并随 TrAdaptiveScope 自适应。',
       'style / color / background / autoContrast': '沿用 TrText 的文字样式和对比度设置。',
       'textAlign · TextAlign?': '可选，设置所有段落的对齐方式。',
     },
     LongTextDemo(),
+  ),
+  Entry(
+    'long_text_pager',
+    '基础',
+    '分页长文本',
+    'TrLongTextPager',
+    LucideIcons.bookOpenText,
+    '在实际正文高度中测量分页，切换页码，并在续段时延续首行缩进状态。',
+    {
+      'text · String': '必填的完整正文。每个非空行作为一个段落。',
+      'fontSize / lineHeight': '自适应前的字号和行高倍数，测量与显示使用相同设置。',
+      'paragraphSpacing · double': '段落间距，默认 12。',
+      'indentParagraphs / indentEm / indentText': '控制段落首行缩进、宽度和可选缩进字符。',
+      'initialPage · int': '首次显示页码，默认 1。',
+      'onPageChanged · ValueChanged<int>?': '翻页后的回调。',
+      'paginationBuilder': '可选的页码栏构建器，默认使用 TrPagination。',
+      'style / color / background / autoContrast / textAlign':
+          '控制正文文字样式、显式颜色、自动对比背景和对齐方式。',
+      'layout': '需要有限宽度和高度。放入 Expanded 可使用剩余正文空间。',
+    },
+    LongTextPagerDemo(),
   ),
   Entry(
     'long_text_field',

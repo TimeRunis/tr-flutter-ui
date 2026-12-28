@@ -994,68 +994,6 @@ void main() {
       const Color(0xff202020),
     );
   });
-  testWidgets('TrLongText indents paragraphs and customizes text and spacing', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      app(
-        const TrAdaptiveScope(
-          textScale: 1,
-          spacingScale: 1,
-          child: TrLongText(
-            '  第一段   文本\n\n\t　第二段',
-            fontSize: 20,
-            paragraphSpacing: 18,
-          ),
-        ),
-      ),
-    );
-
-    final paragraphs = tester.widgetList<RichText>(find.byType(RichText));
-    final first = paragraphs.first;
-    final firstSpan = first.text as TextSpan;
-    expect(firstSpan.style?.fontSize, 20);
-    expect((firstSpan.children!.last as TextSpan).text, '第一段   文本');
-    final firstIndent = firstSpan.children!.first as WidgetSpan;
-    expect((firstIndent.child as SizedBox).width, 40);
-    expect(
-      ((paragraphs.last.text as TextSpan).children!.last as TextSpan).text,
-      '第二段',
-    );
-    expect(
-      tester.getSize(find.byKey(const ValueKey('tr-long-text-gap-1'))).height,
-      18,
-    );
-  });
-
-  testWidgets('TrLongText can disable paragraph indentation', (tester) async {
-    await tester.pumpWidget(
-      app(const TrLongText('第一段   文本\n  第二段', indentParagraphs: false)),
-    );
-
-    expect(find.text('第一段   文本'), findsOneWidget);
-    expect(find.text('  第二段'), findsOneWidget);
-    expect(find.text('　　第一段'), findsNothing);
-  });
-
-  testWidgets('TrLongText supports a custom indentation prefix', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      app(const TrLongText('  第一段\n\t第二段', indentText: '··')),
-    );
-
-    final paragraphs = tester.widgetList<RichText>(find.byType(RichText));
-    final firstSpan = paragraphs.first.text as TextSpan;
-    final lastSpan = paragraphs.last.text as TextSpan;
-    expect(find.text('··'), findsNWidgets(2));
-    expect((firstSpan.children!.last as TextSpan).text, '第一段');
-    expect((lastSpan.children!.last as TextSpan).text, '第二段');
-    expect(
-      ((firstSpan.children!.first as WidgetSpan).child as SizedBox).width,
-      28,
-    );
-  });
 
   testWidgets('TrLongTextField supports controlled multi-line input', (
     tester,

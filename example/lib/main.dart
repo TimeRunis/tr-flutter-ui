@@ -18,8 +18,10 @@ class DocsApp extends StatefulWidget {
 class _DocsAppState extends State<DocsApp> {
   late final _router = _DocsRouter(
     (dark) => setState(() => _mode = dark ? ThemeMode.dark : ThemeMode.light),
+    (color) => setState(() => _primaryColor = color),
   );
   ThemeMode _mode = ThemeMode.light;
+  Color? _primaryColor;
   @override
   void dispose() {
     _router.dispose();
@@ -30,8 +32,8 @@ class _DocsAppState extends State<DocsApp> {
   Widget build(BuildContext context) => MaterialApp.router(
     title: 'TR Flutter UI',
     debugShowCheckedModeBanner: false,
-    theme: trTheme(),
-    darkTheme: trTheme(dark: true),
+    theme: trTheme(primary: _primaryColor),
+    darkTheme: trTheme(dark: true, primary: _primaryColor),
     themeMode: _mode,
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     supportedLocales: const [Locale('zh', 'CN')],
@@ -57,8 +59,9 @@ class _Parser extends RouteInformationParser<String> {
 
 class _DocsRouter extends RouterDelegate<String>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<String> {
-  _DocsRouter(this.setDark);
+  _DocsRouter(this.setDark, this.setPrimary);
   final ValueChanged<bool> setDark;
+  final ValueChanged<Color?> setPrimary;
   @override
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   @override
@@ -80,7 +83,12 @@ class _DocsRouter extends RouterDelegate<String>
     key: navigatorKey,
     pages: [
       MaterialPage<void>(
-        child: DocsShell(id: currentConfiguration, go: go, setDark: setDark),
+        child: DocsShell(
+          id: currentConfiguration,
+          go: go,
+          setDark: setDark,
+          setPrimary: setPrimary,
+        ),
       ),
     ],
     onDidRemovePage: (_) {},
@@ -93,10 +101,12 @@ class DocsShell extends StatefulWidget {
     required this.id,
     required this.go,
     required this.setDark,
+    required this.setPrimary,
   });
   final String id;
   final ValueChanged<String> go;
   final ValueChanged<bool> setDark;
+  final ValueChanged<Color?> setPrimary;
   @override
   State<DocsShell> createState() => _DocsShellState();
 }
@@ -250,6 +260,19 @@ class _DocsShellState extends State<DocsShell> {
                               ),
                             ],
                             TrToolButton(
+                              LucideIcons.palette,
+                              '个性化颜色',
+                              () => showDialog<void>(
+                                context: context,
+                                builder: (_) => _ThemeColorDialog(
+                                  initialColor: context.accent,
+                                  defaultColor: context.ui.ink,
+                                  onChanged: widget.setPrimary,
+                                ),
+                              ),
+                              size: 18,
+                            ),
+                            TrToolButton(
                               ui.dark ? LucideIcons.sun : LucideIcons.moon,
                               ui.dark ? '切换浅色' : '切换深色',
                               () => widget.setDark(!ui.dark),
@@ -309,6 +332,141 @@ class _DocsShellState extends State<DocsShell> {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeColorDialog extends StatefulWidget {
+  const _ThemeColorDialog({
+    required this.initialColor,
+    required this.defaultColor,
+    required this.onChanged,
+  });
+
+  final Color initialColor;
+  final Color defaultColor;
+  final ValueChanged<Color?> onChanged;
+
+  @override
+  State<_ThemeColorDialog> createState() => _ThemeColorDialogState();
+}
+
+class _ThemeColorDialogState extends State<_ThemeColorDialog> {
+  late HSVColor _color = HSVColor.fromColor(widget.initialColor);
+
+  Color get _selectedColor => _color.toColor();
+
+  String _hex(Color color) =>
+      '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
+
+  void _update(HSVColor color) {
+    setState(() => _color = color);
+    widget.onChanged(color.toColor());
+  }
+
+  void _reset() {
+    setState(() => _color = HSVColor.fromColor(widget.defaultColor));
+    widget.onChanged(null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sample = _selectedColor;
+    return Dialog(
+      insetPadding: const EdgeInsets.all(16),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 500,
+          maxHeight: MediaQuery.sizeOf(context).height * .9,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text('个性化颜色', style: context.ui.title)),
+                  TrToolButton(
+                    LucideIcons.x,
+                    '关闭',
+                    () => Navigator.pop(context),
+                    size: 17,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: TrColumn(
+                    spacing: 14,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const TrText(
+                        '选择主题强调色，按钮、选中状态和强调图标会即时更新。',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      TrColorPicker(value: _color, onChanged: _update),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TrText(
+                              '当前色值 ${_hex(sample)}',
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                          TrBadge(8, backgroundColor: sample),
+                        ],
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: sample,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              IconTheme(
+                                data: IconThemeData(color: readableOn(sample)),
+                                child: const TrIcon(LucideIcons.sparkles),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: TrText(
+                                  'TrText 会根据此背景自动选择文字对比色',
+                                  style: TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const TrText(
+                        '颜色设置仅保存在当前页面会话中，刷新后恢复默认。',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: _reset,
+                    icon: const TrIcon(LucideIcons.rotateCcw, size: 16),
+                    label: const Text('恢复默认'),
+                  ),
+                  const Spacer(),
+                  TrButton('完成', onPressed: () => Navigator.pop(context)),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -462,7 +620,7 @@ class _Side extends StatelessWidget {
               children: [
                 Icon(LucideIcons.box, size: 16, color: ui.muted),
                 const SizedBox(width: 10),
-                Text('v0.1.0', style: ui.caption),
+                Text('v0.1.5', style: ui.caption),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

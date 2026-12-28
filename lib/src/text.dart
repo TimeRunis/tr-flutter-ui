@@ -84,27 +84,22 @@ class TrText extends StatelessWidget {
     } else {
       ink = null;
     }
-    final inherited = DefaultTextStyle.of(context).style;
-    final effectiveStyle = inherited.merge(style);
-    final fontSize = effectiveStyle.fontSize;
-    final responsiveStyle = fontSize == null
-        ? effectiveStyle
-        : effectiveStyle.copyWith(fontSize: context.trAdaptive.text * fontSize);
+    final responsiveStyle = trAdaptiveTextStyle(context, style);
     final indentEm = firstLineIndentEm;
     final textStyle = ink == null
         ? responsiveStyle
         : responsiveStyle.copyWith(color: ink);
     if (indentEm != null && indentEm > 0) {
       final direction = textDirection ?? Directionality.of(context);
-      final scaler = textScaler ?? MediaQuery.textScalerOf(context);
-      final effectiveFontSize = scaler.scale(responsiveStyle.fontSize ?? 14);
+      // Flutter scales the entire WidgetSpan, including its child and width.
+      final baseFontSize = responsiveStyle.fontSize ?? 14;
       return Text.rich(
         TextSpan(
           children: [
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
               child: SizedBox(
-                width: effectiveFontSize * indentEm,
+                width: baseFontSize * indentEm,
                 child: firstLineIndentText.isEmpty
                     ? null
                     : Align(
@@ -117,7 +112,7 @@ class TrText extends StatelessWidget {
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.clip,
-                          textScaler: textScaler,
+                          textScaler: TextScaler.noScaling,
                         ),
                       ),
               ),

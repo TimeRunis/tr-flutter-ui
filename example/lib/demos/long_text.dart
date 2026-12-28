@@ -14,12 +14,13 @@ class _LongTextDemoState extends State<LongTextDemo> {
   double indentEm = 2;
   String indentText = '';
   double fontSize = 16;
+  double lineHeight = 1.55;
   double paragraphSpacing = 12;
 
   static const _content =
       '长文本适合说明、介绍和阅读型内容。组件会按换行拆分段落，并为每一段单独应用首行缩进。\n'
-      '字体大小和段落间距可以单独调整，文字颜色仍遵循 TrText 的主题与对比度规则。\n'
-      '关闭缩进后，段落从容器边缘开始显示。';
+      '字体大小、行高和段落间距可以分别调整，实际折行会根据可用宽度与文字缩放重新计算。\n'
+      '需要分页阅读时，可以使用独立的 TrLongTextPager 组件。';
 
   @override
   void initState() {
@@ -78,6 +79,20 @@ class _LongTextDemoState extends State<LongTextDemo> {
         onChanged: (value) => setState(() => fontSize = value),
       ),
       TrRow(
+        title: const TrText('行高'),
+        trailing: TrText('${lineHeight.toStringAsFixed(2)} ×'),
+        padding: EdgeInsets.zero,
+        minHeight: 0,
+      ),
+      TrSlider(
+        value: lineHeight,
+        min: 1,
+        max: 2.2,
+        divisions: 12,
+        label: '${lineHeight.toStringAsFixed(2)} ×',
+        onChanged: (value) => setState(() => lineHeight = value),
+      ),
+      TrRow(
         title: const TrText('段落间距'),
         trailing: TrText('${paragraphSpacing.round()} px'),
         padding: EdgeInsets.zero,
@@ -100,11 +115,11 @@ class _LongTextDemoState extends State<LongTextDemo> {
       TrLongText(
         controller.text,
         fontSize: fontSize,
+        lineHeight: lineHeight,
         paragraphSpacing: paragraphSpacing,
         indentParagraphs: indent,
         indentEm: indentEm,
         indentText: indentText,
-        style: const TextStyle(height: 1.55),
       ),
     ],
   );

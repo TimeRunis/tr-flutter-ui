@@ -162,7 +162,7 @@ const entries = [
     '分页长文本',
     'TrLongTextPager',
     LucideIcons.bookOpenText,
-    '按正文区域自动分页。滑动正文或点击外置分页栏，观察页码同步和跨页段落的缩进。',
+    '调整页内留白，观察每行字数和总页数的变化。滑动正文或点击分页栏都能翻页。',
     {
       'text · String': '必填的完整正文。每个非空行作为一个段落。',
       'fontSize / lineHeight': '自适应前的字号和行高倍数，测量与显示使用相同设置。',
@@ -171,11 +171,12 @@ const entries = [
       'controller · TrLongTextPagerController': '必传，由调用方创建和释放。通过 initialPage 指定初始页码，默认 1。用 jumpToPage、nextPage 和 previousPage 翻页。',
       'controller.page / pageCount': '当前页码从 1 开始。布局完成前、空正文或空间不足时，pageCount 为 0，isReady 为 false。可用 hasPreviousPage 和 hasNextPage 判断能否翻页。',
       'controller.pages / currentPage': '只读分页列表和当前页信息。每个 TrLongTextPage 包含原文范围 [start, end) 和是否跨页续段的 continuesParagraph。无可读页时 currentPage 为 null。',
-      'pagerBuilder · TrLongTextPagerBuilder?': '接收上下文、当前页码、总页数、控制器和 pageBuilder。可在 PageView.builder 中用 pageBuilder(context, index + 1) 构建任意页。省略时仅显示当前页。',
+      'pagerBuilder · TrLongTextPagerBuilder?': '接收上下文、当前页码、总页数、控制器和 pageBuilder。首次布局使用临时页数，应直接构建正文以获得实际页数。省略时仅显示当前页。',
+      'pageBuilder · TrLongTextPageBuilder': '在 PageView.builder 中用 pageBuilder(context, index + 1) 构建正文。可以在它外面包 Padding 或 SafeArea，组件会按剩余宽高重新分页。',
       'onPageChanged · ValueChanged<int>?': '翻页或重排导致页码变动时触发。仅分页范围变化时可监听控制器。',
       'style / color / background / autoContrast / textAlign':
           '控制正文文字样式、显式颜色、自动对比背景和对齐方式。',
-      'layout': '正文需要有限宽高。将组件放入 Expanded，页码栏、描述行和额外留白放在组件外，确保每页可用尺寸与测量一致。',
+      'layout': '每页正文应使用相同的有限宽高和排版设置。有页眉和页脚时，用 Expanded 把剩余高度分配给正文。',
     },
     LongTextPagerDemo(),
   ),

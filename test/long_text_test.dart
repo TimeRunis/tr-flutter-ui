@@ -458,6 +458,182 @@ void main() {
     },
   );
 
+  testWidgets(
+    'PageView measures each padded body after its header and footer',
+    (tester) async {
+      final pager = TrLongTextPagerController();
+      final reference = TrLongTextPagerController();
+      final view = PageController();
+      addTearDown(pager.dispose);
+      addTearDown(reference.dispose);
+      addTearDown(view.dispose);
+      final source = List.filled(5, '前后段落与跨页续文都应该在正文区域内完整显示。').join('\n');
+
+      Widget reader(
+        TrLongTextPagerController controller, {
+        TrLongTextPagerBuilder? builder,
+      }) => TrLongTextPager(
+        text: source,
+        controller: controller,
+        fontSize: 14,
+        lineHeight: 1.4,
+        paragraphSpacing: 8,
+        pagerBuilder: builder,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Row(
+              children: [
+                SizedBox(
+                  width: 300,
+                  height: 200,
+                  child: reader(
+                    pager,
+                    builder: (context, page, count, controller, buildPage) =>
+                        PageView.builder(
+                          controller: view,
+                          itemCount: count,
+                          onPageChanged: (index) =>
+                              controller.jumpToPage(index + 1),
+                          itemBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 40, 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const SizedBox(height: 28),
+                                Expanded(child: buildPage(context, index + 1)),
+                                const SizedBox(height: 32),
+                              ],
+                            ),
+                          ),
+                        ),
+                  ),
+                ),
+                SizedBox(width: 240, height: 120, child: reader(reference)),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(pager.pageCount, greaterThan(1));
+      expect(
+        pager.pages.map((p) => (p.start, p.end, p.continuesParagraph)),
+        reference.pages.map((p) => (p.start, p.end, p.continuesParagraph)),
+      );
+      final measured = pager.pages;
+      final topLeft =
+          tester.getTopLeft(find.byType(PageView)) + const Offset(20, 36);
+      for (var index = 0; index < pager.pageCount; index++) {
+        view.jumpToPage(index);
+        await tester.pumpAndSettle();
+        expect(pager.page, index + 1);
+        expect(pager.pages, same(measured));
+        final paragraphs = find.descendant(
+          of: find.byType(PageView),
+          matching: find.byType(TrText),
+        );
+        expect(tester.getTopLeft(paragraphs.first), topLeft);
+        expect(
+          tester.getBottomRight(paragraphs.last).dy,
+          lessThanOrEqualTo(topLeft.dy + 120),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets('An adjacent page cannot override the active body layout', (
+    tester,
+  ) async {
+    final controller = TrLongTextPagerController();
+    addTearDown(controller.dispose);
+    var updates = 0;
+    controller.addListener(() => updates++);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 480,
+            height: 150,
+            child: TrLongTextPager(
+              text: List.filled(24, '邻页在翻页期间也可能同时布局。').join(),
+              controller: controller,
+              pagerBuilder: (context, page, count, pager, buildPage) => Row(
+                children: [
+                  SizedBox(width: 240, child: buildPage(context, page)),
+                  if (page < count)
+                    SizedBox(width: 180, child: buildPage(context, page + 1)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(controller.pageCount, greaterThan(1));
+    expect(updates, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Changing only the inner padding reflows content and restores zero-sized pages',
+    (tester) async {
+      final controller = TrLongTextPagerController(initialPage: 2);
+      final inset = ValueNotifier<double>(0);
+      addTearDown(controller.dispose);
+      addTearDown(inset.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 280,
+              height: 160,
+              child: TrLongTextPager(
+                text: List.filled(20, '改变页内留白，正文宽度和高度都应该重新测量。').join(),
+                controller: controller,
+                pagerBuilder: (context, page, count, pager, buildPage) =>
+                    ValueListenableBuilder<double>(
+                      valueListenable: inset,
+                      builder: (context, value, child) =>
+                          Padding(padding: EdgeInsets.all(value), child: child),
+                      child: buildPage(context, page),
+                    ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.page, 2);
+      final oldCount = controller.pageCount;
+      final oldEnd = controller.pages.first.end;
+      inset.value = 32;
+      await tester.pumpAndSettle();
+      expect(controller.pageCount, greaterThan(oldCount));
+      expect(controller.pages.first.end, lessThan(oldEnd));
+      controller.jumpToPage(controller.pageCount);
+      await tester.pumpAndSettle();
+      inset.value = 0;
+      await tester.pumpAndSettle();
+      expect(controller.page, oldCount);
+      expect(controller.pageCount, oldCount);
+      inset.value = 80;
+      await tester.pumpAndSettle();
+      expect(controller.isReady, isFalse);
+      expect(controller.pages, isEmpty);
+      inset.value = 0;
+      await tester.pumpAndSettle();
+      expect(controller.pageCount, oldCount);
+      expect(controller.pages.first.end, oldEnd);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Pager handles empty text and a region too small for one line', (
     tester,
   ) async {

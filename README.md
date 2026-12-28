@@ -61,7 +61,7 @@ const TrLongText(
 
 **旧代码迁移**　现在必须传入 `controller`。把组件的 `initialPage` 移到控制器构造函数。原 `paginationBuilder` 中的分页栏可以作为正文的兄弟组件，使用 `ListenableBuilder` 监听控制器。需要滑动翻页时，使用新的 `pagerBuilder`。
 
-下面的示例在 `State` 中创建控制器，并用 `Expanded` 把两行描述之间的空间留给正文。每页应使用整个正文区域，额外的内边距和控件放在分页组件外。
+下面的示例用 `Expanded` 把两行描述之间的空间留给正文，并在每个滑动页面中设置内边距。组件在 `pageBuilder` 返回的正文实际放置的位置读取宽高，按扣除留白后的空间计算换行和页数。调整内边距时，组件会自动重新分页。
 
 ```dart
 final pagerController = TrLongTextPagerController();
@@ -85,7 +85,10 @@ Widget buildReader(String content) => TrColumn(
         pagerBuilder: (context, page, pageCount, controller, pageBuilder) => PageView.builder(
           itemCount: pageCount,
           onPageChanged: (index) => controller.jumpToPage(index + 1),
-          itemBuilder: (context, index) => pageBuilder(context, index + 1),
+          itemBuilder: (context, index) => Padding(
+            padding: EdgeInsets.all(context.trAdaptive.space(16)),
+            child: pageBuilder(context, index + 1),
+          ),
         ),
       ),
     ),
@@ -94,7 +97,9 @@ Widget buildReader(String content) => TrColumn(
 );
 ```
 
-上例将滑动结果写回控制器。`PageView` 的下标从 0 开始，`page` 和 `pageBuilder` 的页码从 1 开始。需要从按钮跳转到指定页时，应用还需用 Flutter 的 `PageController` 同步视图位置。[完整示例](example/lib/demos/long_text_pager.dart) 展示了滑动、外置 `TrPagination` 和程序跳页的双向联动。
+每页正文应使用相同的有限宽高和排版设置。可以在 `pageBuilder` 返回的正文外包 `Padding` 或 `SafeArea`，也可以将正文放进页内 `Column` 的 `Expanded` 中，为页眉和页脚留出空间。浮在正文上方的 `Stack` 图层不会改变布局约束，需要另外预留空间。
+
+`PageView` 的下标从 0 开始，`page` 和 `pageBuilder` 的页码从 1 开始。首帧用 `pagerBuilder` 提供的临时页数创建视图，让正文先完成布局。实际总页数随后通过控制器更新，切勿等 `isReady` 为 true 才构建正文。需要从按钮跳转到指定页时，用 Flutter 的 `PageController` 同步视图位置。[完整示例](example/lib/demos/long_text_pager.dart) 可以调节正文内边距，并演示滑动与外置 `TrPagination` 的双向联动。
 
 控制器在布局完成后提供只读的 `pages` 列表和当前页信息 `currentPage`。用 `content.substring(range.start, range.end)` 可取出该页原文，`range.continuesParagraph` 表示该页是否从上一段中间开始。首次布局前、正文为空或空间不足时，`isReady` 为 false，`pageCount` 为 0，`currentPage` 为 null。
 

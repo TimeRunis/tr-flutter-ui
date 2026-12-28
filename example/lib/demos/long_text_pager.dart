@@ -16,6 +16,7 @@ class _LongTextPagerDemoState extends State<LongTextPagerDemo> {
   double lineHeight = 1.55;
   double paragraphSpacing = 12;
   double readerHeight = 280;
+  double pagePadding = 12;
 
   static const _content =
       '分页阅读需要根据正文区域的实际高度排版，字号、行高和间距都会改变每页的容量。\n'
@@ -23,7 +24,7 @@ class _LongTextPagerDemoState extends State<LongTextPagerDemo> {
       '当切点落在段落中间时，续页会延续原来的段落缩进状态，后面的段落照常缩进。\n'
       '试试向左滑动正文，或点击下方的下一页。两种操作会更新同一个页码。\n'
       '上下的描述行在组件外部布局，正文会使用分配到的实际剩余空间。\n'
-      '拖动上面的滑块，观察字号、行高和段落间距如何影响总页数。\n'
+      '拖动正文内边距滑块，观察每行文字和每页容量如何随留白变化。\n'
       '也可以粘贴自己的正文，看看换行和段落缩进是否符合预期。\n'
       '内容和排版设置由示例页面管理。每次修改后，阅读位置都会回到第一页。';
 
@@ -72,6 +73,22 @@ class _LongTextPagerDemoState extends State<LongTextPagerDemo> {
         max: 420,
         divisions: 12,
         onChanged: (value) => _updateLayout(() => readerHeight = value),
+      ),
+      TrRow(
+        title: const TrText('正文内边距'),
+        trailing: _value(
+          context,
+          '${context.trAdaptive.space(pagePadding).toStringAsFixed(1)} px',
+        ),
+        padding: EdgeInsets.zero,
+        minHeight: 0,
+      ),
+      TrSlider(
+        value: pagePadding,
+        min: 0,
+        max: 32,
+        divisions: 16,
+        onChanged: (value) => _updateLayout(() => pagePadding = value),
       ),
       TrRow(
         title: const TrText('字体与行高'),
@@ -138,8 +155,12 @@ class _LongTextPagerDemoState extends State<LongTextPagerDemo> {
                             itemCount: pageCount,
                             onPageChanged: (index) =>
                                 pager.jumpToPage(index + 1),
-                            itemBuilder: (context, index) =>
-                                pageBuilder(context, index + 1),
+                            itemBuilder: (context, index) => Padding(
+                              padding: EdgeInsets.all(
+                                context.trAdaptive.space(pagePadding),
+                              ),
+                              child: pageBuilder(context, index + 1),
+                            ),
                           ),
                 ),
               ),

@@ -59,6 +59,17 @@ void main() {
     final view = tester.widget<PageView>(find.byType(PageView)).controller!;
 
     expect(controls().pageCount, greaterThan(1));
+    final endBeforePadding = pager.pages.first.end;
+    final paddingSlider = tester
+        .widgetList<TrSlider>(find.byType(TrSlider))
+        .elementAt(1);
+    paddingSlider.onChanged!(32);
+    await tester.pumpAndSettle();
+    expect(pager.pages.first.end, lessThan(endBeforePadding));
+    expect(controls().pageCount, pager.pageCount);
+    paddingSlider.onChanged!(12);
+    await tester.pumpAndSettle();
+    expect(pager.pages.first.end, endBeforePadding);
     await tester.tap(find.byTooltip('下一页'));
     await tester.pumpAndSettle();
     expect(controls().page, 2);

@@ -94,6 +94,7 @@ class TrWindowFrame extends StatelessWidget {
                                     color: ui.ink,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
+                                    decoration: TextDecoration.none,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,

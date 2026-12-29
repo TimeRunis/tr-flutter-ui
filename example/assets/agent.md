@@ -1,11 +1,11 @@
 # TR Flutter UI 组件接入指南
 
-本指南描述 `v0.1.6` 及当前仓库源码。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
+本指南描述当前仓库源码，当前包版本为 `0.1.7`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
 
 ## 开始前
 
 - 先查看目标应用的 `pubspec.yaml`，确认 Flutter SDK 兼容；当前仓库使用 Flutter 3.50.2、Dart 3.14.2，依赖 `material_ui ^1.13.0`。
-- 当前源码接入示例使用 `main` 分支。需要固定到已发布版本时可使用 `v0.1.6`：
+- 当前源码接入示例使用 `main` 分支。需要固定到已标记版本时可使用 `v0.1.6`：
 
   ```yaml
   dependencies:
@@ -138,7 +138,7 @@ const TrCard(
 - 侧边面板使用 `showTrDrawer<T>`，底部面板使用 `showTrSheet<T>`。在 builder 子树中调用 `Navigator.pop(context, result)` 返回结果；关闭或取消通常返回 null。面板自带滚动。
 - `TrTooltip` 用于非关键补充说明，重要操作仍应有可见标签。
 - 桌面菜单使用 `TrMenuBar`、`TrMenuBarMenu` 和 `TrMenuBarAction`。快捷键通过 `shortcut` 注册，`shortcutLabel` 只负责显示文字，分组使用 `TrMenuBarAction.separator()`。`TrAppBar` 的默认高度为固定 56 逻辑像素；Flutter 的 `PreferredSizeWidget` 高度读取没有 `BuildContext`，需要响应当前比例时用 `TrAppBar.adaptive(context, ...)`。
-- `TrWindowFrame` 负责绘制标题栏、边框和窗口按钮，不调用系统窗口 API。应用需把拖动、最小化、最大化和关闭回调连接到宿主窗口管理库。组件本身需要有界尺寸。
+- `TrWindowFrame` 负责绘制标题栏、边框和窗口按钮，不调用系统窗口 API。标题默认清除继承的文字装饰线，`titleWidget` 可按需提供自定义标题样式。应用需把拖动、最小化、最大化和关闭回调连接到宿主窗口管理库。组件本身需要有界尺寸。
 - `TrSystemTray` 是 Windows、macOS、Linux 的原生托盘封装，`iconPath` 指向应用打包资源或绝对路径，菜单项用 `TrTrayMenuItem`。错误可通过 `onError` 接收。Web 示例用 `TrSystemTrayPreview`，它不会注册原生系统托盘。
 
 ## 状态、生命周期与动效

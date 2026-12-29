@@ -38,6 +38,30 @@ void main() {
     },
   );
 
+  testWidgets('Window frame title clears inherited text decoration', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: DefaultTextStyle(
+          style: const TextStyle(decoration: TextDecoration.underline),
+          child: SizedBox(
+            width: 480,
+            height: 280,
+            child: TrWindowFrame(
+              title: '无下划线标题',
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final title = tester.widget<Text>(find.text('无下划线标题'));
+    expect(title.style?.decoration, TextDecoration.none);
+  });
+
   testWidgets('Menu bar runs a selected desktop command', (tester) async {
     String? selected;
     await tester.pumpWidget(

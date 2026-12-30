@@ -267,6 +267,7 @@ void main() {
       'TrTextVariant.h1 – h6',
       'TrIconSize.h1 – h6',
       'showTrToast(context, message)',
+      'hideTrToast(context, alignment: …)',
       'TrColumn · 内容分组',
       'TrRow · 信息行',
       '嵌套与留白',
@@ -324,6 +325,66 @@ void main() {
     await tester.tap(find.text('加粗正文'));
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(sample).style!.fontWeight, FontWeight.normal);
+  });
+
+  testWidgets('Toast demo previews custom text, positions and duration', (
+    tester,
+  ) async {
+    setSize(tester, 480);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(body: catalog['toast']!.demo),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), '保存成功');
+    await tester.tap(find.byTooltip('减少'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('右上'));
+    await tester.pumpAndSettle();
+    final toast = find.widgetWithText(TrText, '保存成功');
+    expect(tester.getCenter(toast).dx, greaterThan(240));
+    expect(tester.getCenter(toast).dy, lessThan(100));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(toast, findsNothing);
+
+    await tester.tap(find.text('附带撤销操作'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('顶部'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('撤销'));
+    await tester.pumpAndSettle();
+    expect(find.text('已撤销'), findsOneWidget);
+    await tester.tap(find.text('关闭全部提示'));
+    await tester.pumpAndSettle();
+    expect(find.text('已撤销'), findsNothing);
+  });
+
+  testWidgets('Window demo keeps the chosen radius across window states', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: Scaffold(body: catalog['window_frame']!.demo),
+      ),
+    );
+    TrWindowFrame frame() =>
+        tester.widget<TrWindowFrame>(find.byType(TrWindowFrame));
+    expect(frame().adaptiveBorderRadius, isFalse);
+    await tester.tap(find.byTooltip('增加'));
+    await tester.tap(find.text('圆角跟随组件缩放'));
+    await tester.pumpAndSettle();
+    expect(frame().adaptiveBorderRadius, isTrue);
+    expect(frame().borderRadius, BorderRadius.circular(10));
+    await tester.tap(find.byTooltip('最大化'));
+    await tester.pumpAndSettle();
+    expect(frame().isMaximized, isTrue);
+    await tester.tap(find.byTooltip('还原'));
+    await tester.pumpAndSettle();
+    expect(frame().isMaximized, isFalse);
+    expect(frame().borderRadius, BorderRadius.circular(10));
   });
 
   testWidgets(

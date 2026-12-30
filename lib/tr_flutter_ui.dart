@@ -22,6 +22,7 @@ export 'src/buttons.dart';
 export 'src/fields.dart';
 export 'src/choices.dart';
 export 'src/surfaces.dart';
+export 'src/toast.dart';
 export 'src/layout.dart';
 export 'src/system_tray.dart';
 export 'src/masonry.dart';

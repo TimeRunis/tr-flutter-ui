@@ -115,6 +115,10 @@ Widget buildReader(String content) => TrColumn(
 
 `TrAppBar` 默认遵循 Flutter 工具栏的 56 逻辑像素高度。需要响应当前作用域比例时，在构建 `Scaffold` 的位置使用 `TrAppBar.adaptive(context, ...)`，它会同步调整工具栏高度和 `preferredSize`。
 
+`TrWindowFrame` 普通窗口默认使用固定的 8 个逻辑像素圆角。传入宿主的 `isMaximized` 后，最大化自动切成直角，还原后恢复 `borderRadius`。需要沿用原先的普通窗口外观时传 `borderRadius: BorderRadius.circular(12), adaptiveBorderRadius: true`。标题栏和按钮仍独立自适应。原生窗口裁切策略由宿主设置。
+
+轻提示按内容确定宽高，默认底部居中停留 3 秒。使用页面上下文调用 `showTrToast(context, '已保存', alignment: Alignment.topRight, duration: const Duration(seconds: 2))`。默认 `padding` 左右 12、上下 10，`margin` 四周 16，均可修改并跟随间距比例。不同位置可以同时显示，同一位置的新提示会替换旧提示。用 `hideTrToast(context, alignment: Alignment.topRight)` 关闭指定位置，或用 `hideTrToast(context)` 清除最近的 `Overlay` 内全部轻提示。原先用于清除轻提示的 `ScaffoldMessenger.clearSnackBars()` 只管理原生提示条。可在 [轻提示示例](example/lib/demos/toast.dart) 中试用九个位置。
+
 信息行使用 TrRow，即可统一标题、副标题、前后控件和行高：
 
 ```dart
@@ -148,7 +152,7 @@ flutter:
   uses-material-design: true
 ```
 
-需要固定版本时，可将 `ref` 换成具体的提交哈希。当前包版本号为 `0.1.7`，包含集中自适应配置、文字与图标预设、通用容器规范和可控制的 `TrLongTextPager`。以下示例假设两个项目目录同级。
+需要固定版本时，可将 `ref` 换成具体的提交哈希。当前包版本号为 `0.1.8`，新增轻提示多位置显示和时长设置，窗口边框在最大化时自动切换为直角。以下示例假设两个项目目录同级。
 
 ```yaml
   tr_flutter_ui:

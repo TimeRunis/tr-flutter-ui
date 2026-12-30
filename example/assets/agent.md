@@ -1,11 +1,11 @@
 # TR Flutter UI 组件接入指南
 
-本指南描述当前仓库源码，当前包版本为 `0.1.7`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
+本指南描述当前仓库源码，当前包版本为 `0.1.8`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
 
 ## 开始前
 
 - 先查看目标应用的 `pubspec.yaml`，确认 Flutter SDK 兼容；当前仓库使用 Flutter 3.50.2、Dart 3.14.2，依赖 `material_ui ^1.13.0`。
-- 当前源码接入示例使用 `main` 分支。需要固定到已标记版本时可使用 `v0.1.6`：
+- 接入下文的轻提示和窗口圆角 API 时使用 `main` 分支。需要固定版本时，将 `ref` 换成对应的提交哈希。
 
   ```yaml
   dependencies:
@@ -13,7 +13,7 @@
     tr_flutter_ui:
       git:
         url: https://github.com/TimeRunis/tr-flutter-ui.git
-        ref: v0.1.6
+        ref: main
   ```
 
 - 同级本地开发时可用 `path: ../tr-flutter-ui`。在应用目录运行 `flutter pub get`。更新依赖标签后应重新检查公开 API 与示例。
@@ -51,7 +51,7 @@ MaterialApp(
 - 用 `context.trAdaptive` 或 `TrAdaptiveScope.of(context)` 读取当前 `TrAdaptiveScale`。原生控件按需调用 `componentSize(44)`、`iconSize(24)`、`space(16)`、`fontSize(18)`、`lineHeightValue(1.5)`。`touchTarget(40)` 返回至少 44 逻辑像素，`visualDensity` 可用于 Material 控件。行高倍数不代表最终像素高度。
 - 框架组件直接传基准值，避免先乘倍率再传入。原生 `Text` 可用 `trAdaptiveTextStyle(context, style)`，原生文字主题可用 `trAdaptiveTextTheme(context, theme.textTheme)`。已经换算过的样式不再传给 `TrText`。
 - `TrMotionScope(duration: ..., child: ...)` 设置页面动效时长。`context.motion` 默认 400 毫秒，`context.feedbackTime` 取其 36%，`context.dialogMotion` 返回弹窗用的 `AnimationStyle`。系统减少动画优先，时长为零。自定义过渡可选 `TrMotionBuilder` 和 `TrAppPageTransitions`。
-- 浮层函数包括 `showTrPanel`、`showTrDrawer`、`showTrSheet`、`showTrConfirm` 和 `showTrToast`。前三者用 `Navigator.pop(context, result)` 回传结果，取消时一般返回 null。确认框仅确认时返回 true，短提示需要 `ScaffoldMessenger`。具体参数见文档站全局 API 页。
+- 浮层函数包括 `showTrPanel`、`showTrDrawer`、`showTrSheet`、`showTrConfirm` 和 `showTrToast`。前三者用 `Navigator.pop(context, result)` 回传结果，取消时一般返回 null。确认框仅确认时返回 true。轻提示在最近的 `Overlay` 内显示，用 `hideTrToast` 提前关闭。具体参数见文档站全局 API 页。
 
 ## TrColumn 与 TrRow 使用原则
 
@@ -137,8 +137,12 @@ const TrCard(
 - 对话框使用 `showTrPanel` 或 `TrPanelDialog`。`TrPanelAnchor` 从 builder 提供触发位置上下文。危险操作可 `await showTrConfirm(...)`，仅在返回 true 后执行。
 - 侧边面板使用 `showTrDrawer<T>`，底部面板使用 `showTrSheet<T>`。在 builder 子树中调用 `Navigator.pop(context, result)` 返回结果；关闭或取消通常返回 null。面板自带滚动。
 - `TrTooltip` 用于非关键补充说明，重要操作仍应有可见标签。
+- 轻提示使用页面上的 `BuildContext`，例如 `showTrToast(context, '已保存', alignment: Alignment.topRight, duration: const Duration(seconds: 2))`。默认底部居中，停留 3 秒，淡入淡出使用 `context.feedbackTime`。可用九个常规 `Alignment` 位置，按阅读方向定位可传 `AlignmentDirectional`。不同位置独立计时，同一位置替换旧提示并重新计时。
+- 轻提示按内容确定宽高，长文字换行，超出可用高度时可滚动。避开安全区和键盘后，`margin` 默认四周 16，`padding` 默认左右 12、上下 10，均传未缩放的基准值。自定义内容用 `messageWidget`，快捷操作用 `action: SnackBarAction(...)`，点击后关闭对应提示并执行回调。
+- `hideTrToast(context, alignment: Alignment.topRight)` 只关闭指定位置。省略 `alignment` 关闭最近的 `Overlay` 内全部轻提示。原来用 `ScaffoldMessenger.clearSnackBars()` 清除框架提示的地方，改用 `hideTrToast(context)`。内置示例见 `#/toast`。
 - 桌面菜单使用 `TrMenuBar`、`TrMenuBarMenu` 和 `TrMenuBarAction`。快捷键通过 `shortcut` 注册，`shortcutLabel` 只负责显示文字，分组使用 `TrMenuBarAction.separator()`。`TrAppBar` 的默认高度为固定 56 逻辑像素；Flutter 的 `PreferredSizeWidget` 高度读取没有 `BuildContext`，需要响应当前比例时用 `TrAppBar.adaptive(context, ...)`。
 - `TrWindowFrame` 负责绘制标题栏、边框和窗口按钮，不调用系统窗口 API。标题默认清除继承的文字装饰线，`titleWidget` 可按需提供自定义标题样式。应用需把拖动、最小化、最大化和关闭回调连接到宿主窗口管理库。组件本身需要有界尺寸。
+- 将宿主的实际最大化状态传给 `isMaximized`，包括双击标题栏、系统快捷键等操作引起的变化。最大化时边框和内容裁剪自动使用直角，还原后恢复 `borderRadius`。普通窗口默认半径为固定的 8 个 Flutter 逻辑像素，按宿主裁切设置调整，方角传 `BorderRadius.zero`。需要保留之前普通窗口的视觉效果时传 `borderRadius: BorderRadius.circular(12), adaptiveBorderRadius: true`。该开关只影响普通窗口圆角，标题栏高度和按钮照常缩放。Windows DWM 设置、拖动命中区和窗口状态监听仍由宿主负责。示例见 `#/window_frame`。
 - `TrSystemTray` 是 Windows、macOS、Linux 的原生托盘封装，`iconPath` 指向应用打包资源或绝对路径，菜单项用 `TrTrayMenuItem`。错误可通过 `onError` 接收。Web 示例用 `TrSystemTrayPreview`，它不会注册原生系统托盘。
 
 ## 状态、生命周期与动效

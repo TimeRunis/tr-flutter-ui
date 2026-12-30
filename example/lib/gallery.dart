@@ -360,6 +360,21 @@ class _Sample extends StatelessWidget {
         ),
       ),
       'notice' => const TrNotice('已保存所有更改', tone: TrTone.success),
+      'toast' => Center(
+        child: Material(
+          color: ui.ink,
+          borderRadius: BorderRadius.circular(
+            context.trAdaptive.componentSize(14),
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.trAdaptive.space(12),
+              vertical: context.trAdaptive.space(10),
+            ),
+            child: const TrText('已归档'),
+          ),
+        ),
+      ),
       'empty' => const TrEmptyView('暂无数据', icon: LucideIcons.inbox),
       'dialog' => TrCard(
         child: column([

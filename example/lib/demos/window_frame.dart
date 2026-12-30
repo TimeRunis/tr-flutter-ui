@@ -10,43 +10,53 @@ class WindowFrameDemo extends StatefulWidget {
 
 class _WindowFrameDemoState extends State<WindowFrameDemo> {
   bool maximized = false;
-  String status = '窗口可拖动，标题栏按钮通过回调连接宿主窗口';
+  bool adaptiveRadius = false;
+  int radius = 8;
+  String status = '点击最大化或双击标题栏，观察窗口四角。';
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 300,
+    height: 340,
     child: TrWindowFrame(
       title: '偏好设置',
-      titleWidget: const Row(
-        children: [
-          TrIcon(LucideIcons.settings, size: 15),
-          SizedBox(width: 8),
+      titleWidget: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: context.trAdaptive.space(8),
+        children: const [
           TrText('偏好设置', autoContrast: false),
-          SizedBox(width: 8),
           TrTag('示例', tone: TrTone.info),
         ],
       ),
-      leading: Icon(LucideIcons.settings, size: 15, color: context.accent),
+      leading: TrIcon(LucideIcons.settings, size: 15, color: context.accent),
       isMaximized: maximized,
+      borderRadius: BorderRadius.circular(radius.toDouble()),
+      adaptiveBorderRadius: adaptiveRadius,
       onDragStart: () => setState(() => status = '开始拖动窗口'),
       onMinimize: () => setState(() => status = '最小化窗口'),
       onToggleMaximize: () => setState(() {
         maximized = !maximized;
-        status = maximized ? '最大化窗口' : '还原窗口';
+        status = maximized ? '已最大化，边框和内容均使用直角。' : '已还原，重新使用普通窗口的圆角设置。';
       }),
       onClose: () => setState(() => status = '关闭窗口'),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: TrColumn(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('窗口外观', style: context.ui.title),
-            const SizedBox(height: 8),
-            Text(
-              '自绘标题栏与窗口边框可以沿用应用主题。窗口拖动和系统操作由宿主回调处理。',
-              style: TextStyle(color: context.ui.muted, height: 1.5),
+            TrRow(
+              title: const TrText('普通窗口圆角'),
+              trailing: TrStepper(
+                value: radius,
+                max: 24,
+                step: 2,
+                onChanged: (value) => setState(() => radius = value),
+              ),
             ),
-            const SizedBox(height: 12),
+            TrSwitch(
+              '圆角跟随组件缩放',
+              value: adaptiveRadius,
+              onChanged: (value) => setState(() => adaptiveRadius = value),
+            ),
             TrNotice(status),
           ],
         ),

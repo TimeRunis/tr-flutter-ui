@@ -59,8 +59,9 @@ const _apiSections = <String, Map<String, String>>{
     'TrMotionBuilder / TrAppPageTransitions': '前者将传入动画转换为带曲线的进度。后者接收时长，可在 PageTransitionsTheme.builders 中为指定平台配置路由过渡。',
   },
   '弹窗与反馈': {
-    'showTrToast(context, message)':
-        '在 ScaffoldMessenger 下显示 3 秒提示。可传 action 或 messageWidget。',
+    'showTrToast(context, message)': '在最近的 Overlay 中按内容显示提示，默认底部居中停留 3 秒。通过 alignment、duration、padding 和 margin 调整位置、时长和留白。支持 action 与 messageWidget。',
+    'hideTrToast(context, alignment: …)':
+        '关闭指定位置的轻提示，省略 alignment 关闭当前 Overlay 内所有轻提示。',
     'showTrConfirm(context, title, detail, action)':
         '返回 Future<bool>。仅确认时返回 true，取消或关闭返回 false。',
     'showTrPanel<T>(context: …, builder: …)':

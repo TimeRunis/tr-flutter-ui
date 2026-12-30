@@ -7,7 +7,90 @@ Widget desktopApp(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+void expectFrameRadius(WidgetTester tester, BorderRadiusGeometry radius) {
+  final frame = find.byType(TrWindowFrame);
+  final box = tester.widget<DecoratedBox>(
+    find.descendant(of: frame, matching: find.byType(DecoratedBox)).first,
+  );
+  final clip = tester.widget<ClipRRect>(
+    find.descendant(of: frame, matching: find.byType(ClipRRect)).first,
+  );
+  expect((box.decoration as BoxDecoration).borderRadius, radius);
+  expect(clip.borderRadius, radius);
+}
+
 void main() {
+  testWidgets('root window follows host maximize and restore at desktop DPI', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1.5;
+    tester.view.physicalSize = const Size(2880, 1620);
+    addTearDown(tester.view.reset);
+    var maximized = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: trTheme(),
+        home: StatefulBuilder(
+          builder: (context, updateHost) => TrWindowFrame(
+            title: '窗口',
+            isMaximized: maximized,
+            onToggleMaximize: () => updateHost(() => maximized = !maximized),
+            child: const Scaffold(),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(TrWindowFrame)), const Size(1920, 1080));
+    expectFrameRadius(tester, BorderRadius.circular(8));
+    expect(
+      tester.getSize(find.byTooltip('最大化')).height,
+      closeTo(42 * 1.12, .001),
+    );
+    await tester.tap(find.byTooltip('最大化'));
+    await tester.pump();
+    expectFrameRadius(tester, BorderRadius.zero);
+    await tester.tap(find.byTooltip('还原'));
+    await tester.pump();
+    expectFrameRadius(tester, BorderRadius.circular(8));
+  });
+
+  testWidgets('custom corners scale only on request and never when maximized', (
+    tester,
+  ) async {
+    const radius = BorderRadiusDirectional.only(
+      topStart: Radius.circular(6),
+      bottomEnd: Radius.circular(12),
+    );
+    Future<void> pump({bool adaptive = false, bool maximized = false}) =>
+        tester.pumpWidget(
+          desktopApp(
+            TrAdaptiveScope(
+              componentScale: .85,
+              child: TrWindowFrame(
+                title: '自定义窗口',
+                borderRadius: radius,
+                adaptiveBorderRadius: adaptive,
+                isMaximized: maximized,
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        );
+
+    await pump();
+    expectFrameRadius(tester, radius);
+    expect(
+      tester.getSize(find.byTooltip('关闭')).height,
+      closeTo(42 * .85, .001),
+    );
+    await pump(adaptive: true);
+    expectFrameRadius(tester, radius * .85);
+    await pump(adaptive: true, maximized: true);
+    expectFrameRadius(tester, BorderRadius.zero);
+    await pump(adaptive: true);
+    expectFrameRadius(tester, radius * .85);
+  });
+
   testWidgets(
     'Window frame exposes caption actions and updates maximize icon',
     (tester) async {

@@ -133,7 +133,7 @@ class _DocsShellState extends State<DocsShell> {
       scaffold.currentState!.closeDrawer();
     }
     FocusManager.instance.primaryFocus?.unfocus();
-    ScaffoldMessenger.of(context).clearSnackBars();
+    hideTrToast(context);
     widget.go(id);
   }
 
@@ -650,7 +650,7 @@ class _Side extends StatelessWidget {
               children: [
                 Icon(LucideIcons.box, size: 16, color: ui.muted),
                 const SizedBox(width: 10),
-                Text('v0.1.7', style: ui.caption),
+                Text('v0.1.8', style: ui.caption),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

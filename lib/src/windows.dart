@@ -26,7 +26,8 @@ class TrWindowFrame extends StatelessWidget {
     this.onToggleMaximize,
     this.onClose,
     this.titleBarHeight = 42,
-    this.borderRadius = const BorderRadius.all(Radius.circular(12)),
+    this.borderRadius = const BorderRadius.all(Radius.circular(8)),
+    this.adaptiveBorderRadius = false,
     this.titleWidget,
   }) : assert(titleBarHeight >= 36);
 
@@ -35,31 +36,40 @@ class TrWindowFrame extends StatelessWidget {
   final Widget child;
   final Widget? leading;
   final List<Widget> actions;
+
+  /// Set from the host's window state. Maximized frames always have square
+  /// corners. Restoring the window reapplies [borderRadius].
   final bool isMaximized;
   final VoidCallback? onDragStart;
   final VoidCallback? onMinimize;
   final VoidCallback? onToggleMaximize;
   final VoidCallback? onClose;
   final double titleBarHeight;
+
+  /// Restored window outline and clip, in Flutter logical pixels.
+  /// Match the host's native corners or pass [BorderRadius.zero] for square ones.
   final BorderRadiusGeometry borderRadius;
+
+  /// Opt in to scaling the restored radius with the component scale.
+  /// Title bar controls remain adaptive independently of this setting.
+  final bool adaptiveBorderRadius;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
     final adaptive = context.trAdaptive;
     final titleBarHeight = adaptive.componentSize(this.titleBarHeight);
-    final borderRadius = this.borderRadius * adaptive.component;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ui.canvas,
-        border: Border.all(color: ui.line),
-        borderRadius: borderRadius,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 18),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: borderRadius,
+    final radius = isMaximized
+        ? BorderRadius.zero
+        : adaptiveBorderRadius
+        ? borderRadius * adaptive.component
+        : borderRadius;
+    // Keep ink above the frame's painted background, including when the
+    // window itself is mounted outside the page's Scaffold.
+    final content = ClipRRect(
+      borderRadius: radius,
+      child: Material(
+        type: MaterialType.transparency,
         child: Column(
           spacing: 0,
           children: [
@@ -143,6 +153,17 @@ class TrWindowFrame extends StatelessWidget {
         ),
       ),
     );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ui.canvas,
+        border: Border.all(color: ui.line),
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 18),
+        ],
+      ),
+      child: content,
+    );
   }
 }
 
@@ -166,7 +187,6 @@ class _WindowCaptionButton extends StatelessWidget {
     final ui = context.ui;
     final adaptive = context.trAdaptive;
     final width = adaptive.componentSize(46);
-    final height = adaptive.componentSize(this.height);
     return SizedBox(
       width: width,
       height: height,

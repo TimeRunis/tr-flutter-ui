@@ -273,26 +273,3 @@ class TrProgress extends StatelessWidget {
     ],
   );
 }
-
-void showTrToast(
-  BuildContext context,
-  String message, {
-  SnackBarAction? action,
-  Widget? messageWidget,
-}) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            context.trAdaptive.componentSize(14),
-          ),
-        ),
-        duration: const Duration(seconds: 3),
-        action: action,
-        content: messageWidget ?? TrText(message),
-      ),
-    );
-}

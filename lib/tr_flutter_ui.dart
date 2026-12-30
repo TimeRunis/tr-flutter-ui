@@ -10,6 +10,7 @@ export 'src/controls.dart';
 export 'src/display.dart';
 export 'src/fast_scroll_view.dart';
 export 'src/floating_filters.dart';
+export 'src/liquid_glass_style.dart';
 export 'src/menu_row.dart';
 export 'src/motion.dart';
 export 'src/password_field.dart';

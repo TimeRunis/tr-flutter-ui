@@ -6,6 +6,11 @@ uniform float uWidth;
 uniform float uHeight;
 uniform float uLift;
 uniform vec3 uSurface;
+uniform float uRefractiveIndex;
+uniform float uCenterZoom;
+uniform float uEdgeWidth;
+uniform float uEdgeDisplacement;
+uniform float uDispersion;
 uniform sampler2D uTabs;
 out vec4 fragColor;
 
@@ -23,15 +28,19 @@ void main() {
     vec2 q = p - vec2(clamp(p.x, -axis, axis), 0.0);
     float depth = radius - length(q);
     vec2 normal = q / max(length(q), 0.001);
-    float rim = (1.0 - smoothstep(0.0, 22.0, depth)) * uLift;
-    // Stronger magnification and a wider curved edge make the selected tab
-    // read as a lens while the sampled texture stays limited to the tab row.
+    // Approximate the bend with 1 - 1/n, normalized to the original lens
+    // at n = 1.5. An index of 1 leaves the texture unchanged.
+    float bend = 3.0 * (1.0 - 1.0 / max(1.0, uRefractiveIndex)) * uLift;
+    float rim = uEdgeWidth > 0.0
+        ? (1.0 - smoothstep(0.0, uEdgeWidth, depth)) * bend
+        : 0.0;
     vec4 color = tab(pos);
     if (depth > 0.0) {
-        vec2 samplePos = pos - p * (0.105 * uLift) - normal * (12.0 * rim);
+        vec2 samplePos = pos - p * min(uCenterZoom * bend, 0.99)
+            - normal * (uEdgeDisplacement * rim);
         vec4 glass = tab(samplePos);
-        if (rim > 0.001) {
-            vec2 split = normal * (3.2 * rim);
+        if (rim > 0.001 && uDispersion > 0.0) {
+            vec2 split = normal * (uDispersion * rim);
             vec4 red = tab(samplePos - split);
             vec4 blue = tab(samplePos + split);
             float a = max(glass.a, max(red.a, blue.a));

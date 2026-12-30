@@ -1796,6 +1796,61 @@ void main() {
       isNull,
     );
   });
+  testWidgets('Multi-select uses the current fill on the first selection', (
+    tester,
+  ) async {
+    Set<int> selected = {};
+    Future<void> host(ThemeData theme) => tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (_, update) => TrMultiSelect<int>(
+              options: const {1: '设计', 2: '开发', 3: '测试'},
+              value: selected,
+              maxSelected: 2,
+              onChanged: (value) => update(() => selected = value),
+            ),
+          ),
+        ),
+      ),
+    );
+    void check(String label, bool selected) {
+      final chip = tester.widget<FilterChip>(
+        find.widgetWithText(FilterChip, label),
+      );
+      final fill = selected ? chip.selectedColor! : chip.backgroundColor!;
+      expect(chip.selected, selected);
+      final text = tester.widget<Text>(find.text(label));
+      expect(text.style!.color, readableOn(fill), reason: label);
+      if (selected) expect(chip.checkmarkColor, readableOn(fill));
+    }
+
+    await host(trTheme());
+    check('设计', false);
+    await tester.tap(find.widgetWithText(FilterChip, '设计'));
+    await tester.pump();
+    check('设计', true);
+    await tester.pumpAndSettle();
+    check('设计', true);
+    check('开发', false);
+    await tester.tap(find.widgetWithText(FilterChip, '开发'));
+    await tester.pumpAndSettle();
+    check('设计', true);
+    check('开发', true);
+    await host(trTheme(dark: true));
+    await tester.pumpAndSettle();
+    check('设计', true);
+    await tester.tap(find.widgetWithText(FilterChip, '设计'));
+    await tester.pumpAndSettle();
+    check('设计', false);
+    check('开发', true);
+    await host(trTheme(background: const Color(0xff00b2ff)));
+    await tester.pumpAndSettle();
+    check('设计', false);
+    check('开发', true);
+  });
+
   testWidgets(
     'Multi-select copies its input and enforces the selection limit',
     (tester) async {

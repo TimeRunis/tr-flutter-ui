@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
+import 'liquid_glass_style.dart';
 
 import 'theme.dart';
 import 'surfaces.dart';
@@ -29,6 +30,7 @@ class TrFloatingFilters extends StatefulWidget {
     super.key,
     required this.glass,
     required this.pageBuilder,
+    this.glassStyle = const TrLiquidGlassStyle(),
     this.margin,
     this.padding = const EdgeInsets.all(7),
     this.tabPaddingBuilder,
@@ -37,6 +39,10 @@ class TrFloatingFilters extends StatefulWidget {
   final int index;
   final ValueChanged<int> select;
   final bool glass;
+
+  /// Customizes the frosted bar and moving selection lens when [glass] is
+  /// enabled. Changes apply without resetting the selected page.
+  final TrLiquidGlassStyle glassStyle;
   final IndexedWidgetBuilder pageBuilder;
 
   /// Margin around the floating navigation bar.
@@ -98,6 +104,7 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
   @override
   void didUpdateWidget(TrFloatingFilters oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.glass && !widget.glass) _lift.value = 0;
     if (widget.index == oldWidget.index &&
         widget.tabs.length == oldWidget.tabs.length) {
       return;
@@ -203,7 +210,7 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
         clipBehavior: Clip.none,
         fit: StackFit.expand,
         children: [
-          _BarSurface(glass: widget.glass),
+          _BarSurface(glass: widget.glass, style: widget.glassStyle),
           Padding(
             key: const ValueKey('floating-content-padding'),
             padding: widget.padding * adaptive.spacing,
@@ -239,6 +246,7 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
                                 : Curves.easeOut.transform(_lift.value))
                           : 0.0;
                       final stretch = (x - x.round()).abs() * width * 1.15;
+                      final expansion = lift * widget.glassStyle.lensExpansion;
                       final hoverInset = width < 4
                           ? width / 2
                           : adaptive.componentSize(2);
@@ -247,10 +255,10 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
                           x * (width + tabGap) + width / 2,
                           constraints.maxHeight / 2,
                         ),
-                        width: width + (width * .38 + stretch) * lift,
+                        width: width + (width * .38 + stretch) * expansion,
                         height:
                             constraints.maxHeight +
-                            adaptive.componentSize(32) * lift,
+                            adaptive.componentSize(32) * expansion,
                       );
                       return Stack(
                         clipBehavior: Clip.none,
@@ -279,7 +287,11 @@ class _FloatingFiltersState extends State<TrFloatingFilters>
                             child: _SelectionLens(lift),
                           ),
                           TrTabRefraction(
-                            enabled: widget.glass && !_reduceMotion,
+                            enabled:
+                                widget.glass &&
+                                !_reduceMotion &&
+                                widget.glassStyle.refractiveIndex > 1,
+                            style: widget.glassStyle,
                             lift: lift,
                             lens: lens,
                             selected: x.round(),
@@ -408,8 +420,9 @@ class _TabContent extends StatelessWidget {
 }
 
 class _BarSurface extends StatelessWidget {
-  const _BarSurface({required this.glass});
+  const _BarSurface({required this.glass, required this.style});
   final bool glass;
+  final TrLiquidGlassStyle style;
 
   @override
   Widget build(BuildContext context) {
@@ -417,6 +430,8 @@ class _BarSurface extends StatelessWidget {
     final radius = BorderRadius.circular(context.trAdaptive.componentSize(48));
     final fill =
         ui.background ?? (ui.dark ? const Color(0xff333337) : Colors.white);
+    Color tint(double opacity) =>
+        fill.withValues(alpha: opacity * style.tintOpacity);
     final surface = DecoratedBox(
       key: const ValueKey('floating-bar-surface'),
       decoration: BoxDecoration(
@@ -432,9 +447,9 @@ class _BarSurface extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  fill.withValues(alpha: ui.dark ? .85 : .98),
-                  fill.withValues(alpha: ui.dark ? .68 : .88),
-                  fill.withValues(alpha: ui.dark ? .8 : .96),
+                  tint(ui.dark ? .85 : .98),
+                  tint(ui.dark ? .68 : .88),
+                  tint(ui.dark ? .8 : .96),
                 ],
               )
             : null,
@@ -452,11 +467,14 @@ class _BarSurface extends StatelessWidget {
           ),
         ],
       ),
-      child: glass
+      child: glass && style.blurSigma > 0
           ? ClipRRect(
               borderRadius: radius,
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                filter: ImageFilter.blur(
+                  sigmaX: style.blurSigma,
+                  sigmaY: style.blurSigma,
+                ),
                 child: surface,
               ),
             )

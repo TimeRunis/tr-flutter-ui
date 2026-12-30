@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'liquid_glass_style.dart';
 import 'theme.dart';
 
 /// Only the transparent icon and label strip is sampled. The page and
@@ -15,12 +16,14 @@ class TrTabRefraction extends StatefulWidget {
     required this.lift,
     required this.selected,
     required this.enabled,
+    required this.style,
   });
   final Widget child;
   final Rect lens;
   final double lift;
   final int selected;
   final bool enabled;
+  final TrLiquidGlassStyle style;
 
   @override
   State<TrTabRefraction> createState() => _TabRefractionState();
@@ -65,7 +68,7 @@ class _TabRefractionState extends State<TrTabRefraction> {
   void _sync() {
     controller.allowSnapshotting =
         widget.enabled && widget.lift > 0 && painter.shader != null;
-    painter.update(widget.lens, widget.lift);
+    painter.update(widget.lens, widget.lift, widget.style);
   }
 
   @override
@@ -99,11 +102,13 @@ class _TabPainter extends SnapshotPainter {
   late Color surface;
   Rect lens = Rect.zero;
   double lift = 0;
+  TrLiquidGlassStyle style = const TrLiquidGlassStyle();
 
-  void update(Rect rect, double amount) {
-    if (lens == rect && lift == amount) return;
+  void update(Rect rect, double amount, TrLiquidGlassStyle nextStyle) {
+    if (lens == rect && lift == amount && style == nextStyle) return;
     lens = rect;
     lift = amount;
+    style = nextStyle;
     notifyListeners();
   }
 
@@ -137,6 +142,11 @@ class _TabPainter extends SnapshotPainter {
       ..setFloat(6, surface.r)
       ..setFloat(7, surface.g)
       ..setFloat(8, surface.b)
+      ..setFloat(9, style.refractiveIndex)
+      ..setFloat(10, style.centerZoom)
+      ..setFloat(11, style.edgeWidth)
+      ..setFloat(12, style.edgeDisplacement)
+      ..setFloat(13, style.dispersion)
       ..setImageSampler(0, image, filterQuality: FilterQuality.medium);
     context.canvas
       ..save()

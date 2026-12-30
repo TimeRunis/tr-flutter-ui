@@ -8,7 +8,7 @@ class MultiSelectDemo extends StatefulWidget {
 }
 
 class _MultiSelectDemoState extends State<MultiSelectDemo> {
-  Set<int> selected = {1};
+  Set<int> selected = {};
 
   @override
   Widget build(BuildContext context) => TrMultiSelect<int>(

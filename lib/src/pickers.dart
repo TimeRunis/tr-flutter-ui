@@ -457,55 +457,61 @@ class TrMultiSelect<T extends Object> extends StatelessWidget {
   final Set<T> value;
   final ValueChanged<Set<T>>? onChanged;
   final int? maxSelected;
+
+  /// Use `TrText(label, autoContrast: false)` to inherit the chip's state color.
   final Widget Function(T value, String label)? labelBuilder;
+
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: context.trAdaptive.space(8),
-    runSpacing: context.trAdaptive.space(6),
-    children: [
-      for (final option in options.entries)
-        Theme(
-          data: Theme.of(context)
-              .copyWith(visualDensity: context.trAdaptive.visualDensity),
-          child: FilterChip(
-            label:
-                labelBuilder?.call(option.key, option.value) ??
-                TrText(option.value),
-            labelStyle: TextStyle(
-              color: value.contains(option.key)
-                  ? context.ui.canvas
-                  : context.ui.ink,
-              fontSize: 14,
-            ),
-            checkmarkColor: context.ui.canvas,
-            selectedColor: context.ui.ink,
-            backgroundColor: context.ui.canvas,
-            shape: const StadiumBorder(),
-            side: BorderSide(
-              color: value.contains(option.key)
-                  ? context.ui.ink
-                  : context.ui.line,
-            ),
-            selected: value.contains(option.key),
-            onSelected:
-                onChanged == null ||
-                    (!value.contains(option.key) &&
-                        maxSelected != null &&
-                        value.length >= maxSelected!)
-                ? null
-                : (selected) {
-                    final result = Set<T>.of(value);
-                    if (selected) {
-                      result.add(option.key);
-                    } else {
-                      result.remove(option.key);
-                    }
-                    onChanged!(result);
-                  },
-          ),
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final adaptive = context.trAdaptive;
+    final selectedInk = readableOn(ui.ink);
+    final normalInk = readableOn(ui.canvas);
+    final atLimit = maxSelected != null && value.length >= maxSelected!;
+
+    Widget chip(T key, String label) {
+      final selected = value.contains(key);
+      return FilterChip(
+        // FilterChip animates its Ink independently of the label. Sampling
+        // that ancestor here would use the previous selection's background.
+        label:
+            labelBuilder?.call(key, label) ??
+            TrText(label, autoContrast: false),
+        labelStyle: TextStyle(
+          color: selected ? selectedInk : normalInk,
+          fontSize: 14,
         ),
-    ],
-  );
+        checkmarkColor: selectedInk,
+        selectedColor: ui.ink,
+        backgroundColor: ui.canvas,
+        shape: const StadiumBorder(),
+        side: BorderSide(color: selected ? ui.ink : ui.line),
+        selected: selected,
+        onSelected: onChanged == null || (!selected && atLimit)
+            ? null
+            : (next) {
+                final result = Set<T>.of(value);
+                if (next) {
+                  result.add(key);
+                } else {
+                  result.remove(key);
+                }
+                onChanged!(result);
+              },
+      );
+    }
+
+    return Theme(
+      data: Theme.of(context).copyWith(visualDensity: adaptive.visualDensity),
+      child: Wrap(
+        spacing: adaptive.space(8),
+        runSpacing: adaptive.space(6),
+        children: [
+          for (final option in options.entries) chip(option.key, option.value),
+        ],
+      ),
+    );
+  }
 }
 
 class TrRangeSlider extends StatelessWidget {

@@ -63,6 +63,27 @@ const TrLongText(
 )
 ```
 
+### 浮动导航的液态玻璃
+
+`TrFloatingFilters` 开启 `glass` 后可通过 `glassStyle` 调整镜片和背景。省略时保持原有效果。下面的示例增强折射并减弱彩边。
+
+```dart
+TrFloatingFilters(
+  tabs,
+  index,
+  onSelected,
+  glass: true,
+  glassStyle: const TrLiquidGlassStyle(
+    refractiveIndex: 1.8,
+    dispersion: 2,
+    blurSigma: 16,
+  ),
+  pageBuilder: buildPage,
+)
+```
+
+拖动底栏或切换标签时可以看到文字和图标的折射。模拟折射率默认为 1.5，设为 1 可保留毛玻璃和镜片形变并关闭折射。还可调节中心放大、边缘宽度、边缘偏移、底色不透明度和镜片形变，详见[交互示例](example/lib/demos/filters.dart)。
+
 ### 分页阅读
 
 `TrLongTextPager` 按可用宽高和文字样式分页，跨页续段不会重复缩进。外部通过 `TrLongTextPagerController` 管理当前页。默认只显示当前页正文，翻页方式由应用选择。
@@ -152,7 +173,7 @@ flutter:
   uses-material-design: true
 ```
 
-需要固定版本时，可将 `ref` 换成具体的提交哈希。当前包版本号为 `0.1.8`，新增轻提示多位置显示和时长设置，窗口边框在最大化时自动切换为直角。以下示例假设两个项目目录同级。
+需要固定版本时，可将 `ref` 换成具体的提交哈希。当前包版本号为 `0.1.9`，支持通过 `TrLiquidGlassStyle` 自定义浮动导航的玻璃效果，并修复了多选标签首次选中时文字颜色未更新的问题。以下示例假设两个项目目录同级。
 
 ```yaml
   tr_flutter_ui:

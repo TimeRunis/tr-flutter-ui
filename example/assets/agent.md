@@ -1,6 +1,6 @@
 # TR Flutter UI 组件接入指南
 
-本指南描述当前仓库源码，当前包版本为 `0.1.8`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
+本指南描述当前仓库源码，当前包版本为 `0.1.9`。文档站的 `#/agent` 直接加载此文件。组件 API 以 `lib/tr_flutter_ui.dart` 和公开构造函数为准，示例与参数说明以 `example/lib/catalog.dart` 为索引，完整示例源码位于 `example/lib/demos/`。
 
 ## 开始前
 
@@ -119,6 +119,7 @@ const TrCard(
 - 主操作使用 `TrButton('保存', onPressed: save, loading: busy)`。样式为 `TrButtonStyle.primary`、`secondary`、`ghost` 或 `danger`，可传 `foregroundColor`、`compact` 和 `labelWidget`。加载中会禁用重复提交。工具栏操作使用带无障碍提示的 `TrToolButton`；文字导航用 `TrLink`，路由和 URL 打开由应用处理。
 - `TrInput` 支持 Form 校验、多行输入、键盘动作和自定义提示、标签及错误 Widget。`TrLongTextField` 提供适合长内容的多行输入区，默认最少 5 行、最多 8 行，超出后在字段内滚动。两者的 `controller` 与 `initialValue` 二选一。`TrSearchField`、`TrPasswordField` 使用必传 controller，由创建方释放。搜索字段可响应程序化 controller 更新，并提供清空操作。候选输入用 `TrAutocomplete<T>`，按需传 `fieldViewBuilder` 或 `optionsViewBuilder`。
 - 即时开关用 `TrSwitch`，独立勾选用 `TrCheckbox`，单选用 `TrRadioGroup<T>` 或 `TrSelect<T>`，多选用 `TrMultiSelect<T>`。`TrSelect` 与 `TrMultiSelect` 的 `options` 都是 `Map<T, String>`，多选值是 `Set<T>`。多选可用 `maxSelected` 限制数量。
+- `TrMultiSelect` 的默认标签和勾选标记按当前选中状态的目标底色计算对比色。使用 `labelBuilder` 时可返回 `TrText(label, autoContrast: false)` 继承该颜色。若自行指定颜色，请同时检查选中和未选中的背景。
 - 数值输入可用 `TrStepper`、`TrSlider`、`TrRangeSlider` 和 `TrRating`。`TrRating` 将 `onChanged` 设为 null 可只读。颜色编辑器 `TrColorPicker` 使用 `HSVColor`。
 - `TrDatePicker`、`TrTimePicker`、`TrDateRangePicker` 都是受控组件，确认后才通过 `onChanged` 返回值，取消不更改外部状态。时间和日期的本地化取决于应用配置。应用负责时区、存储与日期业务规则。
 
@@ -128,6 +129,9 @@ const TrCard(
 - 无限瀑布流 `TrMasonry` 需要有界宽高，按子项自然高度放入当前最短列。`lazy` 默认 true，设为 false 会预先创建全部条目的 Widget 配置。通过 `onLoadMore`、`hasMore`、`loading` 和 `error` 管理分页加载状态。宽度变化默认淡入，`animation` 可选 `fade`、`reflow` 或 `none`。已有 `CustomScrollView` 时用 `TrMasonrySliver`，它不创建自己的滚动视图，也支持 `lazy` 开关。
 - `TrBackToTop` 需要与内部纵向滚动组件共用 `ScrollController`，默认超过 320px 显示按钮。可通过 `threshold`、`alignment`、`padding`、`duration`、`curve` 和 `buttonBuilder` 自定义。
 - `TrNavigationBar` 与 `TrDestination` 表示受控的底部或侧边导航。短标签分段使用 `TrTabs`，宽度填充父级。`TrTabs.padding` 可调整轨道边缘留白，默认 5px，标签各自默认再留 2px。需要页面内容与底部浮动导航联动时使用 `TrFloatingFilters` 和 `TrFilterTab`，页面区域由父级尺寸决定，导航条填充父级可用宽度。可通过 `margin` 自定义导航条外边距，默认水平 12px、上 4px、下 14px，通过 `padding` 自定义玻璃表面与标签内容之间的内部留白，默认 7px。悬浮导航每个标签默认水平留白 4px、垂直留白 2px，标签之间默认间隔 8px。
+- `TrFloatingFilters` 在 `glass: true` 时可传 `glassStyle: const TrLiquidGlassStyle(refractiveIndex: 1.8, dispersion: 2, blurSigma: 16)`。默认模拟折射率为 1.5，最小为 1。设为 1 仅停用折射和色散。设置 `glass: false` 关闭完整玻璃效果。用 `style.copyWith(...)` 局部调整参数，无需重建页面控制器。
+- `centerZoom` 默认 0.105，范围 0–1。`edgeWidth`、`edgeDisplacement`、`dispersion` 默认分别为 22、12、3.2 个逻辑像素，控制折射边缘宽度、边缘采样偏移和红蓝通道偏移。`edgeWidth: 0` 停止边缘偏移与色散。`blurSigma` 默认 20，传 0 跳过模糊。`tintOpacity` 默认 1，范围 0–1，乘以主题底色的不透明度。`lensExpansion` 默认 1，传 0 取消镜片拉伸。距离和倍率均非负。示例见 `#/filters`。
+- 折射只作用于切换和拖动中的导航图标与文字。系统减少动画时不抬升镜片，着色器不可用时保留基础玻璃外观。框架的着色器随包注册，接入应用无需额外声明。
 - 层级路径用 `TrBreadcrumbs`，流程用 `TrSteps`，低频操作用 `TrPopupMenu<T>`。表格用 `TrTable<T>` 与 `TrTableColumn<T>`；可排序列由 `onSort` 通知应用，筛选、排序及分页数据由应用管理。分页 `TrPagination` 从 1 开始计数，窄于 280px 时自动隐藏首页和末页按钮。
 - 层级数据用 `TrTree<T>` 和 `TrTreeNode<T>`。节点值应唯一，展开状态与选中值由父级分别维护。`TrAccordion` 同样是受控展开状态。时间线使用 `TrTimeline`，可滑动内容使用 `TrCarousel`，后者按用户滑动或按钮操作切换，不会自动轮播。
 - 展示与反馈组件包括 `TrAvatar`、`TrPresenceDot`、`TrTag`、`TrBadge`、`TrCard`、`TrSkeleton`、`TrEmptyView`、`TrErrorLine`、`TrNotice`、`TrProgress` 和 `TrBusy`。`TrBadge` 默认按底色自动选择文字对比色，也可用 `foregroundColor` 覆盖。短时操作反馈使用 `showTrToast`。
